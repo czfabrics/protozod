@@ -338,7 +338,7 @@ protobuf ones — see [Compatibility](#runtime) for the full table:
   (`full_name`)
 - enums are their string names (`'VIEWER'`), not their numeric ids
 - `oneof` values are `{ $case, value }`, as produced by `pz.oneOfUnion`
-- 64-bit integers are `number`
+- 64-bit integers are `number` for `z.int()` and `bigint` for `z.int64()`
 - an absent `optional` field is an absent key
 
 Only the `protobufjs` well-known google types resolve at runtime. Any other imported
@@ -791,7 +791,7 @@ unaffected — a message encoded here is byte-identical to one produced from the
 | `bool`                                              | `boolean`                    |                                                                       |
 | `bytes`                                             | `Uint8Array`                 |                                                                       |
 | `int32`<br>`uint32`<br>`sint32`<br>`fixed32`<br>`sfixed32`<br>`float`<br>`double` | `number` |                                                            |
-| `int64`<br>`uint64`<br>`sint64`<br>`fixed64`<br>`sfixed64` | `number`              | Loses precision past 2^53. See the note below.                        |
+| `int64`<br>`uint64`<br>`sint64`<br>`fixed64`<br>`sfixed64` | `number` or `bigint`  | `number` for `z.int()`, `bigint` for `z.int64()`/`z.uint64()`.        |
 | `enum`                                              | `string`                     | The value name (`'VIEWER'`), not its id.                              |
 | `repeated`                                          | `Array`                      | Absent means `[]`.                                                    |
 | `map`                                               | `Record`                     | Keys are passed through verbatim, never camel cased.                  |
@@ -803,10 +803,8 @@ is declared `full_name` and decodes back to `fullName`. The inverse is derived, 
 whose casing does not round trip through `snakeCase`/`camelCase` — an acronym such as
 `HTTPRequest` — comes back as `httpRequest`.
 
-**Note on 64-bit integers.** `z.int()` (a JS `number`) and `z.int64()` (a JS `bigint`)
-both convert to Proto3 `int64`, so the definition cannot say which JS type a field came
-from. The runtime always decodes to `number`, which is correct for `z.int()` and loses
-precision for `z.int64()` values above 2^53.
+**Note on 64-bit integers.** A value outside the safe integer range sent to a `z.int()`
+field is rejected by validation.
 
 Only the `protobufjs` well-known google types (`any`, `duration`, `empty`, `field_mask`,
 `struct`, `timestamp`, `wrappers`) resolve at runtime. The conversions above do **not**

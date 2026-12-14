@@ -49,6 +49,30 @@ const getMethod = function () {
     return result.services[SERVICE_FULL_NAME]?.['PostAsyncTasks']
 }
 
+const BigIntSchema = z.object({
+    id: z.int64(),
+})
+
+const getBigIntMethod = function () {
+    const result = zodToRuntime({
+        syntax: 'proto3',
+        packageName: 'services.synchronization.v1',
+        services: [
+            {
+                name: 'SynchronizationService',
+                functions: [
+                    {
+                        name: 'GetTask',
+                        in: MessageIn.new(BigIntSchema),
+                    },
+                ],
+            },
+        ],
+    })
+
+    return result.services[SERVICE_FULL_NAME]?.['GetTask']
+}
+
 describe('`zodToRuntime` test suite', () => {
     test('Testing a round trip that the source Zod schema still accepts', async ({
         expect,
@@ -106,4 +130,16 @@ describe('`zodToRuntime` test suite', () => {
         expect(typeof decoded.retryCount).toBe('number')
     })
 
+    test('Testing that a z.int64() field round trips as a bigint the schema accepts', async ({
+        expect,
+    }) => {
+        const method = getBigIntMethod()
+
+        const value = { id: 2n ** 60n + 7n }
+
+        const decoded = method?.requestDeserialize(method.requestSerialize(value))
+
+        expect(decoded).toStrictEqual(value)
+        expect(BigIntSchema.safeParse(decoded).success).toBe(true)
+    })
 })

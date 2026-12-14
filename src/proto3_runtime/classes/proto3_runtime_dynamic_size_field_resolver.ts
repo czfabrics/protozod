@@ -2,8 +2,11 @@ import type { UnknownRecord } from '#core/types/unknown_record'
 import type { ReadOnlyProto3DynamicSizeType } from '#proto3_definition/types/dynamic_size'
 import type {
     ReadOnlyProto3MessageField,
+    ReadOnlyProto3MessageFieldType,
     ReadOnlyProto3MessageOneOfFieldSubField,
 } from '#proto3_definition/types/fields'
+import { Proto3RuntimeBigIntField } from '#proto3_runtime/classes/proto3_runtime_bigint_field'
+import { Proto3RuntimeBigIntMapField } from '#proto3_runtime/classes/proto3_runtime_bigint_map_field'
 import { Proto3RuntimeScalarFieldResolver } from '#proto3_runtime/classes/proto3_runtime_scalar_field_resolver'
 import { makeNotDynamicSizeError } from '#proto3_runtime/factories/make_not_dynamic_size_error'
 import { getTypeReference } from '#proto3_runtime/helpers/get_type_reference'
@@ -14,6 +17,10 @@ import { match } from 'ts-pattern'
 export class Proto3RuntimeDynamicSizeFieldResolver {
     private readonly scalarFieldResolver = new Proto3RuntimeScalarFieldResolver()
 
+    private isBigIntType(type: ReadOnlyProto3MessageFieldType): boolean {
+        return 'jsType' in type && type.jsType === 'bigint'
+    }
+
     public resolveType(
         field: ReadOnlyProto3MessageField | ReadOnlyProto3MessageOneOfFieldSubField,
         type: ReadOnlyProto3DynamicSizeType
@@ -21,7 +28,11 @@ export class Proto3RuntimeDynamicSizeFieldResolver {
         return match(type)
             .returnType<protobuf.Field | protobuf.MapField>()
             .with({ internalName: 'map' }, (map) => {
-                return new protobuf.MapField(
+                const MapFieldClass = this.isBigIntType(map.value)
+                    ? Proto3RuntimeBigIntMapField
+                    : protobuf.MapField
+
+                return new MapFieldClass(
                     field.key,
                     field.index,
                     getTypeReference(map.key),
@@ -29,10 +40,15 @@ export class Proto3RuntimeDynamicSizeFieldResolver {
                 )
             })
             .with({ internalName: 'repeated' }, (repeated) => {
-                return new protobuf.Field(
+                const innerType = repeated.getDeepInnerType()
+                const FieldClass = this.isBigIntType(innerType)
+                    ? Proto3RuntimeBigIntField
+                    : protobuf.Field
+
+                return new FieldClass(
                     field.key,
                     field.index,
-                    getTypeReference(repeated.getDeepInnerType()),
+                    getTypeReference(innerType),
                     'repeated'
                 )
             })

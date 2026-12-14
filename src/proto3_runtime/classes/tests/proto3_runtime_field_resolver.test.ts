@@ -7,9 +7,11 @@ import {
 import { Proto3Enum, Proto3Message } from '#proto3_definition/types/messages'
 import {
     Proto3Int32Type,
+    Proto3Int64Type,
     Proto3StringType,
 } from '#proto3_definition/types/scalar_standalones'
 import { Proto3RuntimeFieldResolver } from '#proto3_runtime/classes/proto3_runtime_field_resolver'
+import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
 import type { ReadOnlyProto3MessageFieldType } from '#proto3_definition/types/fields'
 import type { Proto3OptionalState } from '#proto3_definition/types/fields'
 import * as protobuf from 'protobufjs'
@@ -28,6 +30,31 @@ const getField = function (
         extensions: [],
         comments: [],
     })
+}
+
+const getValueType = function (type: ReadOnlyProto3MessageFieldType) {
+    const message = Proto3Message.new({
+        name: 'Holder',
+        fields: [
+            Proto3MessageField.new({
+                key: 'value',
+                index: 1,
+                optionalState: 'NONE',
+                type,
+                extensions: [],
+                comments: [],
+            }),
+        ],
+        extensions: [],
+        comments: [],
+    })
+
+    const root = new protobuf.Root()
+
+    root.define('demo.v1').add(new Proto3RuntimeMessageResolver().resolveType(message))
+    root.resolveAll()
+
+    return root.lookupType('demo.v1.Holder')
 }
 
 const getUserMessage = function () {
@@ -161,5 +188,30 @@ describe('`Proto3RuntimeFieldResolver` test suite', () => {
 
         expect(result.name).toBe('synchronize_users')
         expect(result.toJSON()).toStrictEqual({ id: 3, type: 'User' })
+    })
+
+    test('Testing that a bigint int64 field round trips past 2^53', async ({ expect }) => {
+        const Holder = getValueType(Proto3Int64Type.new('bigint'))
+
+        const value = { value: 2n ** 60n + 7n }
+
+        const decoded = Holder.decode(Holder.encode(value).finish()) as unknown as {
+            value: unknown
+        }
+
+        expect(typeof decoded.value).toBe('bigint')
+        expect(decoded).toStrictEqual(value)
+    })
+
+    test('Testing that a number int64 field still decodes to a number', async ({
+        expect,
+    }) => {
+        const Holder = getValueType(Proto3Int64Type.new('number'))
+
+        const value = { value: 3 }
+
+        const decoded = Holder.decode(Holder.encode(value).finish())
+
+        expect(decoded).toStrictEqual(value)
     })
 })

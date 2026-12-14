@@ -2,7 +2,9 @@ import type {
     ReadOnlyProto3MessageField,
     ReadOnlyProto3MessageOneOfFieldSubField,
 } from '#proto3_definition/types/fields'
+import { Proto3RuntimeBigIntField } from '#proto3_runtime/classes/proto3_runtime_bigint_field'
 import { getTypeReference } from '#proto3_runtime/helpers/get_type_reference'
+import { isBigIntField } from '#proto3_runtime/helpers/is_bigint_field'
 import { isOptionalField } from '#proto3_runtime/helpers/is_optional_field'
 import type { Proto3RuntimeLongValue } from '#proto3_runtime/types/codec'
 import * as protobuf from 'protobufjs'
@@ -13,9 +15,13 @@ export class Proto3RuntimeScalarFieldResolver {
         field: ReadOnlyProto3MessageField | ReadOnlyProto3MessageOneOfFieldSubField
     ): protobuf.Field {
         const typeReference = getTypeReference(field.type)
+        const FieldClass =
+            'jsType' in field.type && field.type.jsType === 'bigint'
+                ? Proto3RuntimeBigIntField
+                : protobuf.Field
 
         if (field.optionalState === 'PRESENT') {
-            return new protobuf.Field(
+            return new FieldClass(
                 field.key,
                 field.index,
                 typeReference,
@@ -25,7 +31,7 @@ export class Proto3RuntimeScalarFieldResolver {
             )
         }
 
-        return new protobuf.Field(field.key, field.index, typeReference)
+        return new FieldClass(field.key, field.index, typeReference)
     }
 
     public getAbsentValue(field: protobuf.Field): unknown {
@@ -51,6 +57,10 @@ export class Proto3RuntimeScalarFieldResolver {
 
         if (field.type === 'bytes') {
             return new Uint8Array()
+        }
+
+        if (isBigIntField(field)) {
+            return 0n
         }
 
         return 0
@@ -92,6 +102,10 @@ export class Proto3RuntimeScalarFieldResolver {
             return this.resolveProtoEnumValue(field, field.resolvedType, value)
         }
 
+        if (typeof value === 'bigint') {
+            return value.toString()
+        }
+
         return value
     }
 
@@ -100,7 +114,14 @@ export class Proto3RuntimeScalarFieldResolver {
         return enumType.valuesById[value] ?? value
     }
 
-    private resolveJsLongValue(value: Proto3RuntimeLongValue): number {
+    private resolveJsLongValue(
+        field: protobuf.Field,
+        value: Proto3RuntimeLongValue
+    ): number | bigint {
+        if (isBigIntField(field)) {
+            return BigInt(value.toString())
+        }
+
         return value.toNumber()
     }
 
@@ -117,9 +138,8 @@ export class Proto3RuntimeScalarFieldResolver {
             return value
         }
 
-        //// z.int() and z.int64() both convert to int64, so bigint fields lose precision past 2^53
         if (this.isLongValue(value)) {
-            return this.resolveJsLongValue(value)
+            return this.resolveJsLongValue(field, value)
         }
 
         return value

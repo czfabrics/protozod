@@ -200,7 +200,7 @@ protobuf ones — see [Compatibility](#runtime) for the full table:
   (`full_name`)
 - enums are their string names (`'VIEWER'`), not their numeric ids
 - `oneof` values are `{ $case, value }`, as produced by `pz.oneOfUnion`
-- 64-bit integers are `number`
+- 64-bit integers are `number` for `z.int()` and `bigint` for `z.int64()`
 - an absent `optional` field is an absent key
 
 Only the `protobufjs` well-known google types resolve at runtime. Any other imported

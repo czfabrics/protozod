@@ -1,4 +1,5 @@
 import { Proto3ScalarType } from '#proto3_definition/types/scalars'
+import type { Proto3ScalarJsType } from '#proto3_definition/types/scalars'
 
 export const Proto3StringType = {
     new: function () {
@@ -19,8 +20,8 @@ export const Proto3Int32Type = {
 } as const
 
 export const Proto3Int64Type = {
-    new: function () {
-        return Proto3ScalarType.new('int64')
+    new: function (jsType: Proto3ScalarJsType) {
+        return Proto3ScalarType.new('int64', jsType)
     },
 } as const
 
@@ -31,8 +32,8 @@ export const Proto3UInt32Type = {
 } as const
 
 export const Proto3UInt64Type = {
-    new: function () {
-        return Proto3ScalarType.new('uint64')
+    new: function (jsType: Proto3ScalarJsType) {
+        return Proto3ScalarType.new('uint64', jsType)
     },
 } as const
 
