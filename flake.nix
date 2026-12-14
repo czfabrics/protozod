@@ -18,12 +18,27 @@
             config.allowUnfree = true;
           };
 
+          update_external_protos = pkgs.writeShellApplication {
+            name = "update-external-protos";
+            runtimeInputs = [
+              pkgs.coreutils
+              pkgs.curl
+              pkgs.git
+              pkgs.protobuf
+            ];
+            runtimeEnv = {
+              PROTOC_INCLUDE = "${pkgs.protobuf}/include";
+            };
+            text = builtins.readFile ./dev/external_proto/update.sh;
+          };
+
           default_shell = pkgs.mkShellNoCC {
             packages = [
               pkgs.bun
               pkgs.nodejs
               pkgs.protobuf
               pkgs.claude-code
+              update_external_protos
             ];
           };
         in
