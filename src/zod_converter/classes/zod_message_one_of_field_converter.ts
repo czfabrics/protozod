@@ -5,6 +5,7 @@ import {
     ReadOnlyProto3MessageOneOfFieldSubField,
 } from '#proto3_definition/types/fields'
 import type { ReadOnlyProto3Message } from '#proto3_definition/types/messages'
+import { assertsReversibleFieldKey } from '#zod_converter/asserts/reversible_field_key'
 import { assertsZodMessageFieldType } from '#zod_converter/asserts/zod_message_field_type'
 import { ZodMessageFieldConverter } from '#zod_converter/classes/zod_message_field_converter'
 import { getZodSchemaComments } from '#zod_converter/helpers/get_zod_schema_comments'
@@ -54,6 +55,8 @@ export class ZodMessageOneOfFieldConverter {
         key: string,
         rootSchema: WithMaybeZodPassthrough<ZodMessageOneOfFieldType>
     ): ReadOnlyProto3MessageOneOfField {
+        assertsReversibleFieldKey(key, rootSchema)
+
         const deepSchema = ZodPassthroughType.pass(this.context.direction, rootSchema)
 
         let subFields: ReadOnlyProto3MessageOneOfFieldSubField[] = []

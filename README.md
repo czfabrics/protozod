@@ -866,9 +866,9 @@ unaffected — a message encoded here is byte-identical to one produced from the
 | `optional`                                          | absent key                   | A non-optional absent field decodes to its proto3 default instead.    |
 
 Field keys are camelCase at runtime and snake_case in the `.proto`: a Zod `fullName`
-is declared `full_name` and decodes back to `fullName`. The inverse is derived, so a key
-whose casing does not round trip through `snakeCase`/`camelCase` — an acronym such as
-`HTTPRequest` — comes back as `httpRequest`.
+is declared `full_name` and decodes back to `fullName`. A key whose casing does not round
+trip through `snakeCase`/`camelCase` — an acronym such as `userID`, or a snake_case key —
+makes the conversion throw: write it `userId`.
 
 **Note on 64-bit integers.** A value outside the safe integer range sent to a `z.int()`
 field is rejected by validation.

@@ -674,4 +674,32 @@ describe('`zodToProto` test suite', () => {
         expect(result).toContain('enum GetUsersInputRole {')
         expect(result).toContain('enum AccessRole {')
     })
+
+    test('Testing that a key not surviving the snake case round trip is rejected', async ({
+        expect,
+    }) => {
+        const convert = (input: z.ZodObject) =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                    },
+                ],
+            })
+
+        expect(() => convert(z.object({ userID: z.string() }))).toThrowError(
+            /"userID".*"user_id".*"userId"/
+        )
+        expect(() => convert(z.object({ full_name: z.string() }))).toThrowError(
+            /"full_name"/
+        )
+        expect(() =>
+            convert(z.object({ task: pz.oneOfUnion([['syncHTTP', z.string()]]) }))
+        ).toThrowError(/"syncHTTP"/)
+        expect(() =>
+            convert(z.object({ field1: z.string(), address2Line: z.string() }))
+        ).not.toThrow()
+    })
 })
