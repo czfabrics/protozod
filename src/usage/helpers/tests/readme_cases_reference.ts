@@ -2,6 +2,7 @@ import { getExternalDescriptorRoot } from '#proto3_protoset/helpers/get_external
 import { zodToProto } from '#usage/helpers/zod_to_proto'
 import type { ReadmeCase } from '#usage/helpers/tests/readme_cases'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
@@ -55,6 +56,32 @@ export const decodeDescriptorSet = function (bytes: Uint8Array): DescriptorFile[
     })
 
     return (set as { file: DescriptorFile[] }).file
+}
+
+export const compileWithProtoc = function (proto: string): void {
+    const packageName = /^package (.+);$/m.exec(proto)![1]!
+    const fileName = `${packageName.replaceAll('.', '/')}.proto`
+    const caseDirectory = join(
+        REPOSITORY_DIRECTORY,
+        '.cache/protoc',
+        createHash('sha256').update(proto).digest('hex').slice(0, 16)
+    )
+    const protoDirectory = join(caseDirectory, 'proto')
+
+    rmSync(caseDirectory, { recursive: true, force: true })
+    mkdirSync(dirname(join(protoDirectory, fileName)), { recursive: true })
+    writeFileSync(join(protoDirectory, fileName), proto)
+
+    execFileSync(
+        'protoc',
+        [
+            `--proto_path=${protoDirectory}`,
+            `--proto_path=${EXTERNAL_PROTO_DIRECTORY}`,
+            `--descriptor_set_out=${join(caseDirectory, 'protoc.binpb')}`,
+            fileName,
+        ],
+        { stdio: 'pipe' }
+    )
 }
 
 export const getReferenceOutput = function (

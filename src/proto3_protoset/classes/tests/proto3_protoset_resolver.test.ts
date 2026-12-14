@@ -41,6 +41,7 @@ const PostAsyncTasksInputSchema = z.object({
     role: z.enum(['ADMIN', 'VIEWER']),
     tags: z.array(z.string()),
     scores: z.record(z.string(), z.int()),
+    owner: TargetSchema,
     task: pz.oneOfUnion([
         ['synchronizeUsers', TargetSchema],
         ['createWorkspace', TargetSchema],
@@ -130,6 +131,7 @@ describe('`Proto3ProtosetResolver` test suite', () => {
             'role',
             'tags',
             'scores',
+            'owner',
             'synchronizeUsers',
             'createWorkspace',
         ])
@@ -142,14 +144,43 @@ describe('`Proto3ProtosetResolver` test suite', () => {
         expect,
     }) => {
         const input = getInputMessage(getDescriptorSet())
-        const fullName = input?.field?.find((field) => field.name === 'full_name')
+        const owner = input?.field?.find((field) => field.name === 'owner')
 
-        expect(fullName?.options?.['.buf.validate.field']).toStrictEqual({
+        expect(owner?.options?.['.buf.validate.field']).toStrictEqual({
             required: true,
         })
         expect(input?.oneof_decl?.[0]?.options?.['.buf.validate.oneof']).toStrictEqual({
             required: true,
         })
+    })
+
+    test('Testing that scalar and enum fields without presence carry no required', async ({
+        expect,
+    }) => {
+        const input = getInputMessage(getDescriptorSet())
+        const scalars = input?.field?.filter((field) =>
+            ['full_name', 'retry_count', 'role'].includes(field.name)
+        )
+
+        expect(scalars?.map((field) => field.options)).toStrictEqual([
+            undefined,
+            undefined,
+            undefined,
+        ])
+    })
+
+    test('Testing that the sub-fields of a oneof carry no required', async ({
+        expect,
+    }) => {
+        const input = getInputMessage(getDescriptorSet())
+        const subFields = input?.field?.filter((field) =>
+            ['synchronize_users', 'create_workspace'].includes(field.name)
+        )
+
+        expect(subFields?.map((field) => field.options)).toStrictEqual([
+            undefined,
+            undefined,
+        ])
     })
 
     test('Testing that an enum is nested in a wrapper message of its name', async ({

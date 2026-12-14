@@ -5,7 +5,7 @@ import type {
     ReadOnlyProto3ImportedType,
 } from '#proto3_definition/types/types'
 
-export type Proto3ExtensionScalarValue = string | number | boolean
+export type Proto3ExtensionScalarValue = string | number | bigint | boolean
 export type Proto3ExtensionRepeatedValue = readonly (
     | Proto3ExtensionScalarValue
     | Proto3ExtensionMessageValue

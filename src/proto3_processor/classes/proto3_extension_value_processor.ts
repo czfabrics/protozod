@@ -55,7 +55,7 @@ export class Proto3ExtensionValueProcessor {
 
             this.content.writeRecord(...recordContentEntries)
         } else if (typeof extensionValue === 'string') {
-            this.content.write(`"${extensionValue}"`)
+            this.content.write(JSON.stringify(extensionValue))
         } else {
             this.content.write('' + extensionValue)
         }
