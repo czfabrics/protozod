@@ -68,6 +68,9 @@ Add new rules below as their own subsection — this file is already imported fr
 - **`README.md` is generated, never edited by hand.** `.blueprint.md` assembles it from
   `{{ load:... }}` lines; change the source file, then run `bun run generate:readme` and
   commit the regenerated `README.md` with it.
+- **A doc loaded into the README lives in `.docs/`, never in `docs/`.** Name it
+  `<n>-<subject>.md` in kebab-case, `<n>` being its place in the load order, and renumber
+  the files after it when one is inserted. `docs/` holds only what the README links to.
 - **A new doc meant for the README gets its `{{ load:... }}` line in `.blueprint.md`** in
   the same change, placed where the reader needs it. A loaded file starts at `##` and
   nests below it, like the files in `.docs/`.
