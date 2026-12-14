@@ -17,14 +17,24 @@ describe('CheckZodSchemaCompatibility', () => {
     test('Testing that a repeated element nested in another is rejected', () => {
         const arrayOfArray = z.object({ rows: z.array(z.array(z.string())) })
         const arrayOfSet = z.object({ rows: z.array(z.set(z.string())) })
+        const setOfArray = z.object({ rows: z.set(z.array(z.string())) })
+        const setOfSet = z.object({ rows: z.set(z.set(z.string())) })
         const arrayOfOptionalArray = z.object({
             rows: z.array(z.array(z.string()).optional()),
         })
 
         expectTypeOf<Check<typeof arrayOfArray>>().toExtend<TypeDebuggingError<string>>()
         expectTypeOf<Check<typeof arrayOfSet>>().toExtend<TypeDebuggingError<string>>()
+        expectTypeOf<Check<typeof setOfArray>>().toExtend<TypeDebuggingError<string>>()
+        expectTypeOf<Check<typeof setOfSet>>().toExtend<TypeDebuggingError<string>>()
         expectTypeOf<Check<typeof arrayOfOptionalArray>>().toExtend<
             TypeDebuggingError<string>
         >()
+    })
+
+    test('Testing that a map in a repeated element is rejected', () => {
+        const setOfMap = z.object({ rows: z.set(z.record(z.string(), z.string())) })
+
+        expectTypeOf<Check<typeof setOfMap>>().toExtend<TypeDebuggingError<string>>()
     })
 })

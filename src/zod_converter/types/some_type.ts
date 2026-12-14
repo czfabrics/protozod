@@ -58,7 +58,7 @@ export type SomeZodArray<TElement extends SomeType = SomeType> = SomeZodType<'ar
 export type SomeZodSet<TValueType extends SomeType = SomeType> = SomeZodType<'set'> & {
     _zod: {
         def: {
-            element: TValueType
+            valueType: TValueType
         }
     }
 }

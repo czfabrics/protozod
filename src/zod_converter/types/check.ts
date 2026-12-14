@@ -190,23 +190,26 @@ type GetChildZodType<
                 ? GetTwoChildren<TZodType>
                 : []
 
+type RepeatedChildCondition =
+    | IntoSomeZodType<ZodCategoryNoChild>
+    | IntoSomeZodType<ZodCategoryChildRecord>
+    | IntoSomeZodType<ExcludeZodType<ZodCategoryTwoChildren, 'record'>>
+
+type RepeatedChildConditionError<TParent extends 'array' | 'set'> =
+    TypeDebuggingError<`${TParent}'s children should be of these types '${ArrayToStringDisplay<
+        TuplifyUnion<GetZodTypeValue<RepeatedChildCondition>>
+    >}'`>
+
 type OneChildConditions = readonly [
     {
         parent: SomeZodType<'array'>
-        childConditions: readonly [
-            | IntoSomeZodType<ZodCategoryNoChild>
-            | IntoSomeZodType<ZodCategoryChildRecord>
-            | IntoSomeZodType<ExcludeZodType<ZodCategoryTwoChildren, 'record'>>,
-        ]
-        error: TypeDebuggingError<`${GetZodTypeValue<SomeZodType<'array'>>}'s children should be of these types '${ArrayToStringDisplay<
-            TuplifyUnion<
-                GetZodTypeValue<
-                    | IntoSomeZodType<ZodCategoryNoChild>
-                    | IntoSomeZodType<ZodCategoryChildRecord>
-                    | IntoSomeZodType<ExcludeZodType<ZodCategoryTwoChildren, 'record'>>
-                >
-            >
-        >}'`>
+        childConditions: readonly [RepeatedChildCondition]
+        error: RepeatedChildConditionError<'array'>
+    },
+    {
+        parent: SomeZodType<'set'>
+        childConditions: readonly [RepeatedChildCondition]
+        error: RepeatedChildConditionError<'set'>
     },
 ]
 
