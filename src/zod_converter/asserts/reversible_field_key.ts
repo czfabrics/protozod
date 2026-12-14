@@ -1,4 +1,4 @@
-import { getJsonName } from '#proto3_protoset/helpers/get_json_name'
+import { getJsonName } from '#core/helpers/get_json_name'
 import { SchemaError } from '#zod_converter/types/error'
 import { camelCase, snakeCase } from 'change-case'
 import type { SomeType } from 'zod/v4/core'

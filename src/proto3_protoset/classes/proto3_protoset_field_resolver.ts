@@ -1,9 +1,9 @@
+import { getJsonName } from '#core/helpers/get_json_name'
 import type {
     ReadOnlyProto3MessageField,
     ReadOnlyProto3MessageFieldType,
     ReadOnlyProto3MessageOneOfFieldSubField,
 } from '#proto3_definition/types/fields'
-import { getJsonName } from '#proto3_protoset/helpers/get_json_name'
 import { getProtosetOptions } from '#proto3_protoset/helpers/get_protoset_options'
 import type {
     Proto3ProtosetContext,
