@@ -84,7 +84,7 @@ const getInputMessage = function (set: DescriptorSet) {
 }
 
 describe('`Proto3ProtosetResolver` test suite', () => {
-    test('Testing that the generated file comes last and depends on its imports', async ({
+    test('Testing that the generated file comes last, after only the files it imports', async ({
         expect,
     }) => {
         const set = getDescriptorSet()
@@ -98,9 +98,14 @@ describe('`Proto3ProtosetResolver` test suite', () => {
             'google/protobuf/empty.proto',
         ])
 
-        for (const dependency of generated?.dependency ?? []) {
-            expect(externalNames).toContain(dependency)
-        }
+        expect(externalNames).toStrictEqual([
+            'google/protobuf/empty.proto',
+            'google/protobuf/descriptor.proto',
+            'google/protobuf/duration.proto',
+            'google/protobuf/field_mask.proto',
+            'google/protobuf/timestamp.proto',
+            'buf/validate/validate.proto',
+        ])
     })
 
     test('Testing that map fields get a <Field>Entry nested type', async ({ expect }) => {

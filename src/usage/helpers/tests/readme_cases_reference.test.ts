@@ -15,14 +15,6 @@ import type { ZodRuntimeDefinition } from '#usage/types/runtime'
 import { camelCase } from 'change-case'
 import { beforeAll, describe, test } from 'vitest'
 
-const CASES_SHIPPING_UNUSED_IMPORTS = new Set([
-    'Basic',
-    'gRPC Service',
-    'gRPC runtime',
-    'Type prefix',
-    'Enforced typecheck',
-])
-
 type CodecPair = {
     label: string
     value: unknown
@@ -99,18 +91,12 @@ describe.for(README_CASES)(
             )
         })
 
-        test(
-            'Testing that the protoset ships the same files as protoc',
-            { fails: CASES_SHIPPING_UNUSED_IMPORTS.has(readmeCase.name) },
-            ({ expect }) => {
-                const getSortedNames = (files: DescriptorFile[]) =>
-                    files.map((file) => file.name).toSorted()
+        test('Testing that the protoset ships the same files as protoc', ({ expect }) => {
+            const getSortedNames = (files: DescriptorFile[]) =>
+                files.map((file) => file.name).toSorted()
 
-                expect(getSortedNames(ourFiles)).toStrictEqual(
-                    getSortedNames(protocFiles)
-                )
-            }
-        )
+            expect(getSortedNames(ourFiles)).toStrictEqual(getSortedNames(protocFiles))
+        })
 
         const getCodecPairs = function (): CodecPair[] {
             const messagePairs = readmeCase.messages.map((sample) => {
