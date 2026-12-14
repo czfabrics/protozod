@@ -16,6 +16,7 @@ export type GetNewParams<T> =
           | 'getDeepImportedTypesWithoutExtensions'
           | 'getDeepInnerType'
           | 'getNextIndex'
+          | 'getProtosetOptionName'
       >
     | ReadOnly<
           Omit<
@@ -33,6 +34,7 @@ export type GetNewParams<T> =
               | 'getDeepImportedTypesWithoutExtensions'
               | 'getDeepInnerType'
               | 'getNextIndex'
+              | 'getProtosetOptionName'
           >
       >
 
@@ -51,6 +53,7 @@ export type GetOverrideParams<T> =
           | 'getDeepImportedTypesWithoutExtensions'
           | 'getDeepInnerType'
           | 'getNextIndex'
+          | 'getProtosetOptionName'
       >
     | ReadOnly<
           Omit<
@@ -67,6 +70,7 @@ export type GetOverrideParams<T> =
               | 'getDeepImportedTypesWithoutExtensions'
               | 'getDeepInnerType'
               | 'getNextIndex'
+              | 'getProtosetOptionName'
           >
       >
 
@@ -84,4 +88,5 @@ export type GetAnyNewParams<T> = Omit<
     | 'getDeepImportedTypesWithoutExtensions'
     | 'getDeepInnerType'
     | 'getNextIndex'
+    | 'getProtosetOptionName'
 >
