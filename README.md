@@ -329,7 +329,16 @@ const UserClient = makeClientConstructor(definition, 'UserService')
 
 Methods are keyed by their Proto3 name (`PostUsers`) with `originalName` holding the
 camelCase form, matching what `@grpc/proto-loader` produces. The definition is accepted
-as-is by `nice-grpc`.
+as-is by `nice-grpc`, and its `validation` middleware checks every request and response
+against the Zod schemas:
+
+```ts
+const { services, validation } = zodToRuntime(raw)
+
+const server = createServer().use(validation)
+```
+
+A plain `@grpc/grpc-js` server gets no validation: the middleware needs `nice-grpc`.
 
 Values crossing the codecs use the JS shapes the Zod schemas were written in, not the
 protobuf ones — see [Compatibility](#runtime) for the full table:
@@ -815,7 +824,10 @@ instance rather than a plain `{}`, and a `google.protobuf.Timestamp` decodes to
 or an rpc input/output throws, naming its import path. Extension imports (protovalidate,
 gateway annotations) are ignored by the runtime.
 
-Protovalidate annotations carry no wire-format meaning and are not enforced by the codecs.
+Values are validated by the Zod schemas instead of protovalidate. `validation`, returned
+by `zodToRuntime`, is a `nice-grpc` server middleware: a request failing its schema
+answers `INVALID_ARGUMENT`, a response failing its schema answers `INTERNAL`. Handlers
+receive the schema's parsed output, so transforms and defaults apply.
 
 
 [![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/dark.png)](#plugin)

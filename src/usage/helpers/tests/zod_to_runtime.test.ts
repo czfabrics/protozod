@@ -3,6 +3,8 @@ import { zodToProto } from '#usage/helpers/zod_to_proto'
 import { zodToRuntime } from '#usage/helpers/zod_to_runtime'
 import { pz } from '#zod/helpers/zod_one_of_union'
 import type { Proto3RawFile } from '#usage/types/file'
+import { Status } from 'nice-grpc'
+import type { CallContext, ServerMiddlewareCall } from 'nice-grpc'
 import { describe, test } from 'vitest'
 import z from 'zod'
 
@@ -47,6 +49,36 @@ const getMethod = function () {
     const result = zodToRuntime(getRawFile())
 
     return result.services[SERVICE_FULL_NAME]?.['PostAsyncTasks']
+}
+
+const runValidation = async function (path: string, request: unknown) {
+    const { validation } = zodToRuntime(getRawFile())
+    const received: unknown[] = []
+
+    const call = {
+        method: { path, requestStream: false, responseStream: false, options: {} },
+        requestStream: false,
+        responseStream: false,
+        request,
+        next: async function* (nextRequest: unknown) {
+            received.push(nextRequest)
+            return {}
+        },
+    } as unknown as ServerMiddlewareCall<unknown, unknown>
+
+    const result = await validation(call, {} as CallContext).next()
+
+    return { result, received }
+}
+
+const getValidRequest = function () {
+    return {
+        fullName: 'Ada',
+        retryCount: 3,
+        role: 'VIEWER',
+        tags: [],
+        task: { $case: 'synchronizeUsers', value: { externalId: 'w-1' } },
+    }
 }
 
 const BigIntSchema = z.object({
@@ -128,6 +160,39 @@ describe('`zodToRuntime` test suite', () => {
         ) as { retryCount: unknown }
 
         expect(typeof decoded.retryCount).toBe('number')
+    })
+
+    test('Testing that the validation middleware passes a valid request through', async ({
+        expect,
+    }) => {
+        const { result, received } = await runValidation(
+            `/${SERVICE_FULL_NAME}/PostAsyncTasks`,
+            getValidRequest()
+        )
+
+        expect(result).toStrictEqual({ done: true, value: {} })
+        expect(received).toStrictEqual([getValidRequest()])
+    })
+
+    test('Testing that the validation middleware rejects an invalid request with INVALID_ARGUMENT', async ({
+        expect,
+    }) => {
+        await expect(
+            runValidation(`/${SERVICE_FULL_NAME}/PostAsyncTasks`, {
+                ...getValidRequest(),
+                fullName: 42,
+            })
+        ).rejects.toMatchObject({ code: Status.INVALID_ARGUMENT })
+    })
+
+    test('Testing that the validation middleware passes an unknown path through', async ({
+        expect,
+    }) => {
+        const request = { anything: 42 }
+
+        const { received } = await runValidation('/unknown.v1.Service/Method', request)
+
+        expect(received).toStrictEqual([request])
     })
 
     test('Testing that a z.int64() field round trips as a bigint the schema accepts', async ({
