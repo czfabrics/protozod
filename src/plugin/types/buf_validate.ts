@@ -1,4 +1,7 @@
-import { Proto3Extension } from '#proto3_definition/types/extension'
+import {
+    Proto3Extension,
+    type Proto3ExtensionMessageValue,
+} from '#proto3_definition/types/extension'
 import { Proto3ImportedType } from '#proto3_definition/types/types'
 
 export const Proto3ValidateFieldAnnotation = {
@@ -8,7 +11,7 @@ export const Proto3ValidateFieldAnnotation = {
             typeReference: 'buf.validate.field',
         })
     },
-    useExtension: function (value: { required?: boolean }) {
+    useExtension: function (value: Proto3ExtensionMessageValue) {
         return Proto3Extension.new({
             key: this.useType(),
             value,

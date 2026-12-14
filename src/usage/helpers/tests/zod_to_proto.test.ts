@@ -741,3 +741,104 @@ describe('`zodToProto` test suite', () => {
         expect(result).toMatch(/oneof task \{\n(?! +option deprecated)/)
     })
 })
+
+describe('Protovalidate rules', () => {
+    const convert = (input: z.ZodObject) =>
+        zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                },
+            ],
+        })
+
+    test('Testing number bounds', async ({ expect }) => {
+        const result = convert(z.object({ age: z.int32().gte(0).lt(150) }))
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain(
+            '    (buf.validate.field).int32 = {\n      gte: 0,\n      lt: 150\n    }'
+        )
+    })
+
+    test('Testing bigint bounds', async ({ expect }) => {
+        const result = convert(z.object({ count: z.int64().gt(10n) }))
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain('(buf.validate.field).int64 = {\n      gt: 10\n    }')
+    })
+
+    test('Testing string formats and an escaped prefix', async ({ expect }) => {
+        const result = convert(
+            z.object({
+                id: z.uuid(),
+                net: z.cidrv6(),
+                code: z.string().startsWith('A"\\'),
+            })
+        )
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain('uuid: true')
+        expect(result).toContain('ipv6_with_prefixlen: true')
+        expect(result).toContain('prefix: "A\\"\\\\"')
+    })
+
+    test('Testing string literals', async ({ expect }) => {
+        const result = convert(z.object({ kind: z.literal(['a', 'b']) }))
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain('in: [\n        "a",\n        "b"\n      ]')
+    })
+
+    test('Testing enum defined_only', async ({ expect }) => {
+        const result = convert(z.object({ role: z.enum(['ADMIN', 'VIEWER']) }))
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain(
+            '(buf.validate.field).enum = {\n      defined_only: true\n    }'
+        )
+    })
+
+    test('Testing repeated sizes and items', async ({ expect }) => {
+        const result = convert(
+            z.object({ tags: z.array(z.string().endsWith('!')).min(1).max(3) })
+        )
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain('min_items: 1')
+        expect(result).toContain('max_items: 3')
+        expect(result).toContain('items: {\n        string: {\n          suffix: "!"')
+    })
+
+    test('Testing that an optional repeated field gets no min_items', async ({
+        expect,
+    }) => {
+        const result = convert(z.object({ tags: z.array(z.string()).min(1).optional() }))
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).not.toContain('min_items')
+    })
+
+    test('Testing that a set is unique', async ({ expect }) => {
+        const result = convert(z.object({ ids: z.set(z.int32()) }))
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain('unique: true')
+    })
+
+    test('Testing that contradictory bounds are dropped', async ({ expect }) => {
+        const result = convert(z.object({ bounds: z.number().gt(10).lt(5) }))
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).not.toContain('(buf.validate.field).double')
+    })
+
+    test('Testing that a plain string gets no rule', async ({ expect }) => {
+        const result = convert(z.object({ name: z.string() }))
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).not.toContain('(buf.validate.field).string')
+    })
+})

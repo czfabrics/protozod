@@ -19,6 +19,7 @@ export * from './src/plugin/classes/zod_conversion_transformers/deprecated_messa
 export * from './src/plugin/classes/zod_conversion_transformers/deprecated_one_of_field'
 export * from './src/plugin/classes/zod_conversion_transformers/required_presence_field'
 export * from './src/plugin/classes/zod_conversion_transformers/required_one_of_field'
+export * from './src/plugin/classes/zod_conversion_transformers/validate_rules_field'
 export * from './src/plugin/types/buf_validate'
 export * from './src/plugin/types/global'
 export * from './src/plugin/types/google_api_annotations'

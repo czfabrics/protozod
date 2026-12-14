@@ -34,6 +34,7 @@
 	* [Type prefix](#type-prefix)
 	* [Enforced typecheck](#enforced-typecheck)
 	* [Extension](#extension)
+	* [Protovalidate rules](#protovalidate-rules)
 * [Compatibility](#compatibility)
 	* [Zod](#zod)
 	* [Proto3](#proto3)
@@ -121,6 +122,8 @@ const result = zodToProto({
 ```proto
 syntax = "proto3";
 
+import "buf/validate/validate.proto";
+
 package services.authentication.v1;
 
 message UserRole {
@@ -133,7 +136,11 @@ message UserRole {
 message User {
   int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3;
+  UserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 ```
 
@@ -169,6 +176,8 @@ const result = zodToProto({
 ```proto
 syntax = "proto3";
 
+import "buf/validate/validate.proto";
+
 package services.authentication.v1;
 
 message UserRole {
@@ -181,7 +190,11 @@ message UserRole {
 message User {
   int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3;
+  UserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 ```
 
@@ -227,6 +240,8 @@ const result = zodToProto({
 syntax = "proto3";
 
 import "google/protobuf/empty.proto";
+import "buf/validate/validate.proto";
+
 package services.user.v1;
 
 service UserService {
@@ -243,7 +258,11 @@ message UserRole {
 message GetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3;
+  UserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message GetUsersOutput {
@@ -631,7 +650,11 @@ message UserRole {
 
 message AddUserInputUser {
   optional string full_name = 1;
-  UserRole.Value role = 2;
+  UserRole.Value role = 2 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message AddUserInput {
@@ -705,6 +728,8 @@ const result = zodToProto({
 syntax = "proto3";
 
 import "google/protobuf/empty.proto";
+import "buf/validate/validate.proto";
+
 package services.user.v1;
 
 service UserService {
@@ -725,7 +750,11 @@ message UserPackageUserService2GetUsersUserRole {
 message UserPackageUserService2GetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
-  UserPackageUserService2GetUsersUserRole.Value role = 3;
+  UserPackageUserService2GetUsersUserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message UserPackageUserService2GetUsersOutput {
@@ -742,7 +771,11 @@ message UserPackageUserServiceGetUsersUserRole {
 message UserPackageUserServiceGetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
-  UserPackageUserServiceGetUsersUserRole.Value role = 3;
+  UserPackageUserServiceGetUsersUserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 // UserPackage -> UserService -> GetUsers
@@ -898,11 +931,142 @@ message UserRole {
 message User {
   int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3;
+  UserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message GetUsersOutput {
   repeated User users = 1;
+}
+```
+
+### Protovalidate rules
+
+Zod checks with an exact protovalidate counterpart become `buf.validate.field`
+rules. The full list is under [Protovalidate](#protovalidate).
+
+```ts
+import { MessageIn, zodToProto } from '@czfabrics/zod-to-proto'
+import z from 'zod'
+
+const AddAccountInput = z.object({
+    age: z.int32().gte(18).lt(150),
+    balance: z.int64().nonnegative(),
+    handle: z.string().startsWith('@'),
+    id: z.uuid(),
+    lastIp: z.ipv4().optional(),
+    plan: z.literal(['free', 'pro']),
+    role: z.enum(['ADMIN', 'VIEWER']),
+    tags: z.array(z.string().endsWith('!')).min(1).max(5),
+    quotas: z.record(z.string().startsWith('q_'), z.uint32().lte(1000)),
+})
+
+const result = zodToProto({
+    syntax: 'proto3',
+    packageName: 'services.account.v1',
+    services: [
+        {
+            name: 'AccountService',
+            functions: [
+                {
+                    name: 'AddAccount',
+                    in: MessageIn.new(AddAccountInput),
+                },
+            ],
+        },
+    ],
+})
+```
+
+**Result:**
+
+```proto
+syntax = "proto3";
+
+import "buf/validate/validate.proto";
+import "google/protobuf/empty.proto";
+
+package services.account.v1;
+
+service AccountService {
+  rpc AddAccount(AddAccountInput) returns (google.protobuf.Empty) {}
+}
+
+message AddAccountInputRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
+}
+
+message AddAccountInput {
+  int32 age = 1 [
+    (buf.validate.field).int32 = {
+      gte: 18,
+      lt: 150
+    }
+  ];
+  int64 balance = 2 [
+    (buf.validate.field).int64 = {
+      gte: 0
+    }
+  ];
+  string handle = 3 [
+    (buf.validate.field).string = {
+      prefix: "@"
+    }
+  ];
+  string id = 4 [
+    (buf.validate.field).string = {
+      uuid: true
+    }
+  ];
+  optional string last_ip = 5 [
+    (buf.validate.field).string = {
+      ipv4: true
+    }
+  ];
+  string plan = 6 [
+    (buf.validate.field).string = {
+      in: [
+        "free",
+        "pro"
+      ]
+    }
+  ];
+  AddAccountInputRole.Value role = 7 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
+  repeated string tags = 8 [
+    (buf.validate.field).repeated = {
+      min_items: 1,
+      max_items: 5,
+      items: {
+        string: {
+          suffix: "!"
+        }
+      }
+    }
+  ];
+  map<string, uint32> quotas = 9 [
+    (buf.validate.field).map = {
+      keys: {
+        string: {
+          prefix: "q_"
+        }
+      },
+      values: {
+        uint32: {
+          lte: 1000
+        }
+      }
+    }
+  ];
 }
 ```
 
@@ -917,8 +1081,8 @@ message GetUsersOutput {
 | ----------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Primitif Types**      |                                                                    |                                                                                                                                                                      |
 | `ZodString`             | `string`                                                           |                                                                                                                                                                      |
-| `ZodStringFormat`       | `string`                                                           | Format is ignored, but can be handled by a transformer.                                                                                                              |
-| `ZodLiteral`            | `string`                                                           | Value is ignored, but can be handled by a transformer.                                                                                                               |
+| `ZodStringFormat`       | `string`                                                           | `ipv4`, `ipv6`, `cidrv4`, `cidrv6`, `hostname`, `uuid`, `guid` and `ulid` become protovalidate rules.<br>Other formats are ignored, but can be handled by a transformer. |
+| `ZodLiteral`            | `string`                                                           | String values become `string.const` or `string.in`.<br>Other values are ignored, but can be handled by a transformer.                                                |
 | `ZodTemplateLiteral`    | `string`                                                           | Template is ignored, but can be handled by a transformer.                                                                                                            |
 | `ZodNumber`             | `double`                                                           |                                                                                                                                                                      |
 | `ZodNumberFormat`       | `int32`<br>`float32`<br>`float64`<br>`uint32`                      | The conversion result depends on the format of the `ZodNumberFormat`.<br>(Format `safeint` is interpreted as `int64`)                                                |
@@ -985,10 +1149,10 @@ roles: z.array(
 
 ### Protovalidate
 
-| Annotation           | Type                            | Notice                                    |
-| -------------------- | ------------------------------- | ----------------------------------------- |
-| `buf.validate.field` | `Proto3ValidateFieldAnnotation` | Only the `required` parameter is handled. |
-| `buf.validate.oneof` | `Proto3ValidateFieldAnnotation` | Only the `required` parameter is handled. |
+| Annotation           | Type                            | Notice                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `buf.validate.field` | `Proto3ValidateFieldAnnotation` | Emitted from the Zod checks: `required`; number `gt`, `gte`, `lt`, `lte`; string `const`, `in`, `prefix`, `suffix`, `contains`, `ipv4`, `ipv6`, `ipv4_with_prefixlen`, `ipv6_with_prefixlen`, `hostname`, `uuid`, `ulid`; enum `defined_only`; repeated `min_items`, `max_items`, `unique` (sets), `items`; map `keys`, `values`.<br>An optional array or set never gets `min_items`. |
+| `buf.validate.oneof` | `Proto3ValidateFieldAnnotation` | Only the `required` parameter is handled.                                                                                                                                                                                                                                                                                                                                             |
 
 ### Google
 
@@ -1193,6 +1357,7 @@ This package allows you to write custom transformers to modify Protobuf definiti
 - `ZodMessageNameConversionTransformer`
 - `ZodDeprecatedFieldConversionTransformer`
 - `ZodRequiredPresenceFieldConversionTransformer`
+- `ZodValidateRulesFieldConversionTransformer`
 - `ZodDeprecatedOneOfFieldConversionTransformer`
 - `ZodRequiredOneOfFieldConversionTransformer`
 - `ZodDeprecatedEnumConversionTransformer`
