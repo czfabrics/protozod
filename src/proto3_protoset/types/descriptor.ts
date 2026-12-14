@@ -21,6 +21,7 @@ export type Proto3ProtosetFieldDescriptor = Proto3ProtosetTypeDescriptor & {
     name: string
     number: number
     label: number
+    json_name: string
     oneof_index?: number
     proto3_optional?: boolean
     options?: Proto3ProtosetOptions

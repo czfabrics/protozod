@@ -16,10 +16,15 @@ type DescriptorSet = {
             name: string
             field?: {
                 name: string
+                json_name?: string
                 type_name?: string
                 options?: Record<string, unknown>
             }[]
-            nested_type?: { name: string; options?: { map_entry?: boolean } }[]
+            nested_type?: {
+                name: string
+                field?: { name: string; json_name?: string }[]
+                options?: { map_entry?: boolean }
+            }[]
             enum_type?: { name: string; value?: { name: string; number?: number }[] }[]
             oneof_decl?: { name: string; options?: Record<string, unknown> }[]
         }[]
@@ -102,8 +107,30 @@ describe('`Proto3ProtosetResolver` test suite', () => {
         const input = getInputMessage(getDescriptorSet())
 
         expect(input?.nested_type).toStrictEqual([
-            expect.objectContaining({ name: 'ScoresEntry', options: { map_entry: true } }),
+            expect.objectContaining({
+                name: 'ScoresEntry',
+                options: { map_entry: true },
+            }),
         ])
+    })
+
+    test('Testing that every field carries the json_name protoc derives', async ({
+        expect,
+    }) => {
+        const input = getInputMessage(getDescriptorSet())
+
+        expect(input?.field?.map((field) => field.json_name)).toStrictEqual([
+            'fullName',
+            'retryCount',
+            'role',
+            'tags',
+            'scores',
+            'synchronizeUsers',
+            'createWorkspace',
+        ])
+        expect(
+            input?.nested_type?.[0]?.field?.map((field) => field.json_name)
+        ).toStrictEqual(['key', 'value'])
     })
 
     test('Testing that the protovalidate options survive the vendored descriptor', async ({
@@ -112,7 +139,9 @@ describe('`Proto3ProtosetResolver` test suite', () => {
         const input = getInputMessage(getDescriptorSet())
         const fullName = input?.field?.find((field) => field.name === 'full_name')
 
-        expect(fullName?.options?.['.buf.validate.field']).toStrictEqual({ required: true })
+        expect(fullName?.options?.['.buf.validate.field']).toStrictEqual({
+            required: true,
+        })
         expect(input?.oneof_decl?.[0]?.options?.['.buf.validate.oneof']).toStrictEqual({
             required: true,
         })

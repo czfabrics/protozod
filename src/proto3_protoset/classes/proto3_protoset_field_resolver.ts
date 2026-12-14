@@ -3,6 +3,7 @@ import type {
     ReadOnlyProto3MessageFieldType,
     ReadOnlyProto3MessageOneOfFieldSubField,
 } from '#proto3_definition/types/fields'
+import { getJsonName } from '#proto3_protoset/helpers/get_json_name'
 import { getProtosetOptions } from '#proto3_protoset/helpers/get_protoset_options'
 import type {
     Proto3ProtosetContext,
@@ -76,6 +77,7 @@ export class Proto3ProtosetFieldResolver {
         const base = {
             name: field.key,
             number: field.index,
+            json_name: getJsonName(field.key),
             options: getProtosetOptions(field.extensions),
         }
 
@@ -95,12 +97,14 @@ export class Proto3ProtosetFieldResolver {
                         {
                             name: 'key',
                             number: 1,
+                            json_name: 'key',
                             label: this.getLabel('optional'),
                             ...this.resolveTypeDescriptor(field.type.key),
                         },
                         {
                             name: 'value',
                             number: 2,
+                            json_name: 'value',
                             label: this.getLabel('optional'),
                             ...this.resolveTypeDescriptor(field.type.value),
                         },

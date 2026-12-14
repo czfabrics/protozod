@@ -39,12 +39,9 @@ const isDefault = function (value: unknown): boolean {
     )
 }
 
-const normalize = function (
-    value: unknown,
-    omittedKeys: readonly string[] = []
-): unknown {
+const normalize = function (value: unknown): unknown {
     if (Array.isArray(value)) {
-        return value.map((item) => normalize(item, omittedKeys))
+        return value.map(normalize)
     }
 
     if (typeof value !== 'object' || value === null) {
@@ -52,8 +49,7 @@ const normalize = function (
     }
 
     const entries = Object.entries(value)
-        .filter(([key]) => !omittedKeys.includes(key))
-        .map(([key, item]) => [key, normalize(item, omittedKeys)] as const)
+        .map(([key, item]) => [key, normalize(item)] as const)
         .filter(([, item]) => !isDefault(item))
 
     return Object.fromEntries(entries)
@@ -97,23 +93,11 @@ describe.for(README_CASES)(
             tsProto = await importTsProtoModule(reference)
         })
 
-        test("Testing that the generated file matches protoc's, json_name aside", ({
-            expect,
-        }) => {
-            expect(normalize(ourFiles.at(-1), ['json_name'])).toStrictEqual(
-                normalize(protocFiles.at(-1), ['json_name'])
+        test("Testing that the generated file matches protoc's", ({ expect }) => {
+            expect(normalize(ourFiles.at(-1))).toStrictEqual(
+                normalize(protocFiles.at(-1))
             )
         })
-
-        test(
-            'Testing that every field carries the json_name protoc gives it',
-            { fails: true },
-            ({ expect }) => {
-                expect(normalize(ourFiles.at(-1))).toStrictEqual(
-                    normalize(protocFiles.at(-1))
-                )
-            }
-        )
 
         test(
             'Testing that the protoset ships the same files as protoc',
