@@ -342,6 +342,7 @@ const AddAccountInput = z.object({
     plan: z.literal(['free', 'pro']),
     role: z.enum(['ADMIN', 'VIEWER']),
     tags: z.array(z.string().endsWith('!')).min(1).max(5),
+    luckyNumbers: z.array(z.int32().positive()).max(3),
     quotas: z.record(z.string().startsWith('q_'), z.uint32().lte(1000)),
 })
 
@@ -376,6 +377,7 @@ const protovalidateRules: ReadmeCase = {
                 plan: 'pro',
                 role: 'ADMIN',
                 tags: ['first!'],
+                luckyNumbers: [7, 13],
                 quotas: { q_disk: 500 },
             },
         },

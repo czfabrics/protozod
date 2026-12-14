@@ -961,6 +961,7 @@ const AddAccountInput = z.object({
     plan: z.literal(['free', 'pro']),
     role: z.enum(['ADMIN', 'VIEWER']),
     tags: z.array(z.string().endsWith('!')).min(1).max(5),
+    luckyNumbers: z.array(z.int32().positive()).max(3),
     quotas: z.record(z.string().startsWith('q_'), z.uint32().lte(1000)),
 })
 
@@ -1053,7 +1054,18 @@ message AddAccountInput {
       }
     }
   ];
-  map<string, uint32> quotas = 9 [
+  repeated int32 lucky_numbers = 9 [
+    (buf.validate.field).repeated = {
+      max_items: 3,
+      items: {
+        int32: {
+          gt: 0
+        }
+      }
+    },
+    packed = true
+  ];
+  map<string, uint32> quotas = 10 [
     (buf.validate.field).map = {
       keys: {
         string: {
@@ -1113,6 +1125,10 @@ message AddAccountInput {
 | ~~`ZodUnion`~~          | Not handled                                                        | Use `ZodOneOfUnion` instead.                                                                                                                                         |
 
 **Note:** Other Zod types are not handled.
+
+**Note on packed fields.** A repeated number, bool or enum field that carries an
+option, such as a protovalidate rule, also gets `packed = true`: ts-proto would
+otherwise write it unpacked. The wire format is the proto3 default either way.
 
 **Note on type names.** A nested `ZodObject` or `ZodEnum` is named after its
 parent and its key, singular for an array: `role` and `roles: z.array(...)` both
@@ -1358,6 +1374,7 @@ This package allows you to write custom transformers to modify Protobuf definiti
 - `ZodDeprecatedFieldConversionTransformer`
 - `ZodRequiredPresenceFieldConversionTransformer`
 - `ZodValidateRulesFieldConversionTransformer`
+- `ZodPackedFieldConversionTransformer`
 - `ZodDeprecatedOneOfFieldConversionTransformer`
 - `ZodRequiredOneOfFieldConversionTransformer`
 - `ZodDeprecatedEnumConversionTransformer`

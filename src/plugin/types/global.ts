@@ -14,3 +14,17 @@ export const Proto3Deprecated = {
         })
     },
 } as const
+
+export const Proto3Packed = {
+    useType: function () {
+        return Proto3GlobalType.new({
+            typeReference: 'packed',
+        })
+    },
+    useExtension: function (value: boolean) {
+        return Proto3Extension.new({
+            key: this.useType(),
+            value,
+        })
+    },
+} as const

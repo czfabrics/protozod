@@ -828,6 +828,25 @@ describe('Protovalidate rules', () => {
         expect(result).toContain('unique: true')
     })
 
+    test('Testing that a packable repeated field with an option is marked packed', async ({
+        expect,
+    }) => {
+        const result = convert(
+            z.object({
+                ruled: z.array(z.int32()).max(3),
+                plain: z.array(z.int32()),
+                names: z.array(z.string()).max(3),
+            })
+        )
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result.match(/packed = true/g)).toHaveLength(1)
+        expect(result).toMatch(
+            /repeated int32 ruled = 1 \[\n(?:.*\n)*? {4}packed = true\n {2}\];/
+        )
+        expect(result).toContain('  repeated int32 plain = 2;')
+    })
+
     test('Testing that contradictory bounds are dropped', async ({ expect }) => {
         const result = convert(z.object({ bounds: z.number().gt(10).lt(5) }))
 

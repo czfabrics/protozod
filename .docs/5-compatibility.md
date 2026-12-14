@@ -39,6 +39,10 @@
 
 **Note:** Other Zod types are not handled.
 
+**Note on packed fields.** A repeated number, bool or enum field that carries an
+option, such as a protovalidate rule, also gets `packed = true`: ts-proto would
+otherwise write it unpacked. The wire format is the proto3 default either way.
+
 **Note on type names.** A nested `ZodObject` or `ZodEnum` is named after its
 parent and its key, singular for an array: `role` and `roles: z.array(...)` both
 become `...Role`. Two different schemas that end up with the same name make
