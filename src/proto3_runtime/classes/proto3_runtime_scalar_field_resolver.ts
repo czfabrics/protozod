@@ -135,7 +135,15 @@ export class Proto3RuntimeScalarFieldResolver {
             return BigInt(value.toString())
         }
 
-        return value.toNumber()
+        const number = value.toNumber()
+
+        if (!Number.isSafeInteger(number)) {
+            throw new Error(
+                `Cannot decode ${value.toString()} for the field "${field.name}": it is outside the safe integer range`
+            )
+        }
+
+        return number
     }
 
     public resolveJsValue(field: protobuf.Field, value: unknown): unknown {

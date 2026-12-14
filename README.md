@@ -884,8 +884,8 @@ is declared `full_name` and decodes back to `fullName`. A key whose casing does 
 trip through `snakeCase`/`camelCase` — an acronym such as `userID`, or a snake_case key —
 makes the conversion throw: write it `userId`.
 
-**Note on 64-bit integers.** A value outside the safe integer range sent to a `z.int()`
-field is rejected by validation.
+**Note on 64-bit integers.** A value outside the safe integer range decoded for a
+`z.int()` field throws, validation or not.
 
 Only the `protobufjs` well-known google types (`any`, `duration`, `empty`, `field_mask`,
 `struct`, `timestamp`, `wrappers`) resolve at runtime. The conversions above do **not**

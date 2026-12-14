@@ -447,6 +447,34 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         )
     })
 
+    test('Testing that a 64-bit value outside the safe range is rejected for a number field', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+
+        const bytes = protobuf.Writer.create()
+            .uint32((1 << 3) | 0)
+            .int64('9007199254740993')
+            .finish()
+
+        expect(() => Input.decode(bytes)).toThrowError(/9007199254740993.*"user_id"/)
+    })
+
+    test('Testing that a 64-bit value at the safe range edge decodes as a number', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+
+        const value = {
+            userId: Number.MIN_SAFE_INTEGER,
+            role: 'ADMIN',
+            tasks: [],
+            accesses: {},
+        }
+
+        expect(Input.decode(Input.encode(value).finish())).toStrictEqual(value)
+    })
+
     test('Testing that a repeated field rejects a value that is not a list', async ({
         expect,
     }) => {
