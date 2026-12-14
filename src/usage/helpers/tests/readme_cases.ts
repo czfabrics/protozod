@@ -333,6 +333,60 @@ const extension: ReadmeCase = {
     ],
 }
 
+const AddAccountInput = z.object({
+    age: z.int32().gte(18).lt(150),
+    balance: z.int64().nonnegative(),
+    handle: z.string().startsWith('@'),
+    id: z.uuid(),
+    lastIp: z.ipv4().optional(),
+    plan: z.literal(['free', 'pro']),
+    role: z.enum(['ADMIN', 'VIEWER']),
+    tags: z.array(z.string().endsWith('!')).min(1).max(5),
+    luckyNumbers: z.array(z.int32().positive()).max(3),
+    labels: z.set(z.string()).max(4),
+    quotas: z.record(z.string().startsWith('q_'), z.uint32().lte(1000)),
+})
+
+const protovalidateRules: ReadmeCase = {
+    name: 'Protovalidate rules',
+    raw: {
+        syntax: 'proto3',
+        packageName: 'services.account.v1',
+        services: [
+            {
+                name: 'AccountService',
+                functions: [
+                    {
+                        name: 'AddAccount',
+                        in: MessageIn.new(AddAccountInput),
+                    },
+                ],
+            },
+        ],
+    },
+    messages: [
+        {
+            typeName: 'services.account.v1.AddAccountInput',
+            direction: 'IN',
+            schema: AddAccountInput,
+            value: {
+                age: 36,
+                balance: 2n ** 60n,
+                handle: '@ada',
+                id: '0b8e2c3a-5f1d-4c6e-9a7b-3d2f1e0c9b8a',
+                lastIp: '10.0.0.1',
+                plan: 'pro',
+                role: 'ADMIN',
+                tags: ['first!'],
+                luckyNumbers: [7, 13],
+                labels: new Set(['vip', 'beta']),
+                quotas: { q_disk: 500 },
+            },
+        },
+    ],
+    calls: [],
+}
+
 export const README_CASES: readonly ReadmeCase[] = [
     basic,
     grpcService,
@@ -341,4 +395,5 @@ export const README_CASES: readonly ReadmeCase[] = [
     typePrefix,
     enforcedTypecheck,
     extension,
+    protovalidateRules,
 ]

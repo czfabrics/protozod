@@ -3,6 +3,8 @@
 exports[`\`zodToProto\` test suite > Testing basic usage (unscoped message with 'in' direction) > result 1`] = `
 "syntax = "proto3";
 
+import "buf/validate/validate.proto";
+
 package services.authentication.v1;
 
 message UserRole {
@@ -15,7 +17,11 @@ message UserRole {
 message User {
   int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3;
+  UserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
   string created_at = 4;
 }"
 `;
@@ -23,6 +29,8 @@ message User {
 exports[`\`zodToProto\` test suite > Testing basic usage (unscoped message with 'out' direction) > result 1`] = `
 "syntax = "proto3";
 
+import "buf/validate/validate.proto";
+
 package services.authentication.v1;
 
 message UserRole {
@@ -35,7 +43,11 @@ message UserRole {
 message User {
   int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3;
+  UserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
   string created_at = 4;
 }"
 `;
@@ -112,7 +124,11 @@ message PostAsyncTasksInputTask {
 }
 
 message PostAsyncTasksInput {
-  repeated PostAsyncTasksInputTask tasks = 1;
+  repeated PostAsyncTasksInputTask tasks = 1 [
+    (buf.validate.field).repeated = {
+      min_items: 1
+    }
+  ];
 }"
 `;
 
@@ -138,13 +154,21 @@ message Role {
 message UserSupervisor1 {
   int64 id = 1;
   optional string full_name = 2;
-  Role.Value role = 3;
+  Role.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message GetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
-  Role.Value role = 3;
+  Role.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
   UserSupervisor1 supervisor1 = 4 [
     (buf.validate.field).required = true
   ];
@@ -177,13 +201,21 @@ message GetUsersSupervisor1Role {
 message GetUsersUserSupervisor1 {
   int64 id = 1;
   optional string full_name = 2;
-  GetUsersSupervisor1Role.Value role = 3;
+  GetUsersSupervisor1Role.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message GetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
-  GetUsersSupervisor1Role.Value role = 3;
+  GetUsersSupervisor1Role.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
   GetUsersUserSupervisor1 supervisor1 = 4 [
     (buf.validate.field).required = true
   ];
@@ -216,7 +248,11 @@ message Supervisor1Role {
 message Sup {
   int64 id = 1;
   optional string full_name = 2;
-  Supervisor1Role.Value role = 3;
+  Supervisor1Role.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message UserRole {
@@ -229,7 +265,11 @@ message UserRole {
 message GetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3;
+  UserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
   Sup supervisor1 = 4 [
     (buf.validate.field).required = true
   ];
@@ -265,7 +305,11 @@ message GetUsersSupervisor1Role {
 message GetUsersUserSupervisor1 {
   int64 id = 1;
   optional string full_name = 2;
-  GetUsersSupervisor1Role.Value role = 3;
+  GetUsersSupervisor1Role.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message GetUsersUserRole {
@@ -278,7 +322,11 @@ message GetUsersUserRole {
 message GetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
-  GetUsersUserRole.Value role = 3;
+  GetUsersUserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
   GetUsersUserSupervisor1 supervisor1 = 4 [
     (buf.validate.field).required = true
   ];
@@ -317,6 +365,7 @@ exports[`\`zodToProto\` test suite > Testing type prefix (method only) > result 
 "syntax = "proto3";
 
 import "google/protobuf/empty.proto";
+import "buf/validate/validate.proto";
 
 package services.user.v1;
 
@@ -334,7 +383,11 @@ message GetUsersUserRole {
 message GetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
-  GetUsersUserRole.Value role = 3;
+  GetUsersUserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 
 message GetUsersOutput {

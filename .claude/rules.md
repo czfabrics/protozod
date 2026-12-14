@@ -105,3 +105,16 @@ Add new rules below as their own subsection — this file is already imported fr
 - **Never edit `external_proto/proto/`, `external.binpb` or
   `src/proto3_protoset/assets/external_descriptor_set.ts` by hand.** All three are the
   script's output, and an edit there is lost on the next run.
+
+## README examples
+
+- **A README example and its case in `src/usage/helpers/tests/readme_cases.ts` change
+  together.** Each example in `.docs/` with a `**Result:**` block has a `ReadmeCase`
+  named after its heading (Quick Start reuses `Basic`), with the same schemas and the
+  same raw file: adding, editing or removing one means doing the same to the other in
+  that change, then regenerating `README.md`.
+- **A `**Result:**` block is the case's generated `.proto`, copied verbatim.** When a
+  change moves the generated output, the snapshot and every `**Result:**` block showing
+  it are updated in the same commit; a snapshot updated alone leaves the README lying.
+- **A new case carries at least one message or call sample**, or the codec tests it
+  feeds assert nothing and fail.

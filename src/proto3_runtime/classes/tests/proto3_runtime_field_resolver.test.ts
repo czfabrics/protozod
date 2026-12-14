@@ -12,6 +12,8 @@ import {
 import { Proto3RuntimeDefaultAbsentValueStrategy } from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
 import { Proto3RuntimeFieldResolver } from '#proto3_runtime/classes/proto3_runtime_field_resolver'
 import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
+import { isBigIntField } from '#proto3_runtime/helpers/is_bigint_field'
+import { isSetField } from '#proto3_runtime/helpers/is_set_field'
 import type { ReadOnlyProto3MessageFieldType } from '#proto3_definition/types/fields'
 import type { Proto3OptionalState } from '#proto3_definition/types/fields'
 import * as protobuf from 'protobufjs'
@@ -129,12 +131,56 @@ describe('`Proto3RuntimeFieldResolver` test suite', () => {
     test('Testing a repeated field', async ({ expect }) => {
         const resolver = new Proto3RuntimeFieldResolver()
 
-        const repeated = Proto3RepeatedType.new({ inner: Proto3StringType.new() })
+        const repeated = Proto3RepeatedType.new({
+            inner: Proto3StringType.new(),
+            jsType: 'array',
+        })
 
         const result = resolver.resolveType(getField(repeated))
 
         expect(result.repeated).toBe(true)
         expect(result.toJSON()).toStrictEqual({ id: 1, rule: 'repeated', type: 'string' })
+    })
+
+    test('Testing that a set field maps a Set to and from its list', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeFieldResolver()
+
+        const result = resolver.resolveType(
+            getField(
+                Proto3RepeatedType.new({ inner: Proto3StringType.new(), jsType: 'set' })
+            )
+        ) as protobuf.Field
+
+        expect(resolver.resolveProtoField(result, new Set(['a', 'b']))).toStrictEqual([
+            'a',
+            'b',
+        ])
+        expect(resolver.resolveJsField(result, ['a', 'b'])).toStrictEqual(
+            new Set(['a', 'b'])
+        )
+        expect(() => resolver.resolveProtoField(result, ['a'])).toThrowError(
+            /expected a Set/
+        )
+    })
+
+    test('Testing that a set of 64-bit integers is both a set and a bigint field', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeFieldResolver()
+
+        const result = resolver.resolveType(
+            getField(
+                Proto3RepeatedType.new({
+                    inner: Proto3Int64Type.new('bigint'),
+                    jsType: 'set',
+                })
+            )
+        )
+
+        expect(isSetField(result)).toBe(true)
+        expect(isBigIntField(result)).toBe(true)
     })
 
     test('Testing a map field', async ({ expect }) => {

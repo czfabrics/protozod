@@ -86,6 +86,8 @@ This package allows you to write custom transformers to modify Protobuf definiti
 - `ZodMessageNameConversionTransformer`
 - `ZodDeprecatedFieldConversionTransformer`
 - `ZodRequiredPresenceFieldConversionTransformer`
+- `ZodValidateRulesFieldConversionTransformer`
+- `ZodPackedFieldConversionTransformer`
 - `ZodDeprecatedOneOfFieldConversionTransformer`
 - `ZodRequiredOneOfFieldConversionTransformer`
 - `ZodDeprecatedEnumConversionTransformer`

@@ -47,6 +47,24 @@ const normalize = function (value: unknown): unknown {
     return Object.fromEntries(entries)
 }
 
+const toTsProtoValue = function (value: unknown): unknown {
+    if (value instanceof Set || Array.isArray(value)) {
+        return [...value].map(toTsProtoValue)
+    }
+
+    if (typeof value !== 'object' || value === null) {
+        return value
+    }
+
+    if (Object.getPrototypeOf(value) !== Object.prototype) {
+        return value
+    }
+
+    return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [key, toTsProtoValue(item)])
+    )
+}
+
 const getMessageFns = function (module: TsProtoModule, typeName: string) {
     return module[typeName.split('.').at(-1)!] as TsProtoMessageFns
 }
@@ -140,7 +158,9 @@ describe.for(README_CASES)(
 
         const encodeWithTsProto = function (pair: CodecPair) {
             return Buffer.from(
-                pair.tsProto.encode(pair.tsProto.fromPartial(pair.value)).finish()
+                pair.tsProto
+                    .encode(pair.tsProto.fromPartial(toTsProtoValue(pair.value)))
+                    .finish()
             )
         }
 
@@ -149,7 +169,7 @@ describe.for(README_CASES)(
         }) => {
             for (const pair of getCodecPairs()) {
                 expect(pair.tsProto.decode(pair.encode(pair.value)), pair.label).toEqual(
-                    pair.value
+                    toTsProtoValue(pair.value)
                 )
             }
         })

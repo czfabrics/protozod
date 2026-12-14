@@ -48,7 +48,9 @@ const PostAsyncTasksInputSchema = z.object({
     ]),
 })
 
-const getRawFile = function (): Proto3RawFile {
+const getRawFile = function (
+    input: z.ZodObject = PostAsyncTasksInputSchema
+): Proto3RawFile {
     return {
         syntax: 'proto3',
         packageName: 'services.synchronization.v1',
@@ -58,7 +60,7 @@ const getRawFile = function (): Proto3RawFile {
                 functions: [
                     {
                         name: 'PostAsyncTasks',
-                        in: MessageIn.new(PostAsyncTasksInputSchema),
+                        in: MessageIn.new(input),
                     },
                 ],
             },
@@ -66,10 +68,12 @@ const getRawFile = function (): Proto3RawFile {
     }
 }
 
-const getDescriptorSet = function (): DescriptorSet {
+const getDescriptorSet = function (
+    input: z.ZodObject = PostAsyncTasksInputSchema
+): DescriptorSet {
     const resolver = new Proto3ProtosetResolver()
     const bytes = resolver.resolveType(
-        Proto3RawFile.into(getRawFile(), getFullUsageSettings())
+        Proto3RawFile.into(getRawFile(input), getFullUsageSettings())
     )
 
     const { root } = getExternalDescriptorRoot()
@@ -154,6 +158,21 @@ describe('`Proto3ProtosetResolver` test suite', () => {
         })
     })
 
+    test('Testing that the protovalidate rules of a field survive the vendored descriptor', async ({
+        expect,
+    }) => {
+        const input = getInputMessage(
+            getDescriptorSet(
+                PostAsyncTasksInputSchema.extend({ code: z.string().startsWith('A') })
+            )
+        )
+        const code = input?.field?.find((field) => field.name === 'code')
+
+        expect(code?.options?.['.buf.validate.field']).toStrictEqual({
+            string: { prefix: 'A' },
+        })
+    })
+
     test('Testing that scalar and enum fields without presence carry no required', async ({
         expect,
     }) => {
@@ -162,11 +181,16 @@ describe('`Proto3ProtosetResolver` test suite', () => {
             ['full_name', 'retry_count', 'role'].includes(field.name)
         )
 
-        expect(scalars?.map((field) => field.options)).toStrictEqual([
-            undefined,
-            undefined,
-            undefined,
-        ])
+        expect(
+            scalars?.map(
+                (field) =>
+                    (
+                        field.options?.['.buf.validate.field'] as
+                            | { required?: boolean }
+                            | undefined
+                    )?.required
+            )
+        ).toStrictEqual([undefined, undefined, undefined])
     })
 
     test('Testing that the sub-fields of a oneof carry no required', async ({

@@ -25,6 +25,8 @@ const result = zodToProto({
 ```proto
 syntax = "proto3";
 
+import "buf/validate/validate.proto";
+
 package services.authentication.v1;
 
 message UserRole {
@@ -37,6 +39,10 @@ message UserRole {
 message User {
   int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3;
+  UserRole.Value role = 3 [
+    (buf.validate.field).enum = {
+      defined_only: true
+    }
+  ];
 }
 ```

@@ -23,6 +23,8 @@ export type Proto3RepeatedInnerType =
     | Proto3ScalarType
 export type ReadOnlyProto3RepeatedInnerType = ReadOnly<Proto3RepeatedInnerType>
 
+export type Proto3RepeatedJsType = 'array' | 'set'
+
 export type Proto3MapValueType = AnyProto3Message | Proto3ImportedType | Proto3ScalarType
 export type ReadOnlyProto3MapValueType = ReadOnly<Proto3MapValueType>
 
@@ -43,6 +45,7 @@ type Proto3DynamicSizeTypes = {
         getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
         getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
         inner: ReadOnlyProto3RepeatedInnerType
+        jsType: Proto3RepeatedJsType
     }
 }
 

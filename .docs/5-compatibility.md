@@ -6,8 +6,8 @@
 | ----------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Primitif Types**      |                                                                    |                                                                                                                                                                      |
 | `ZodString`             | `string`                                                           |                                                                                                                                                                      |
-| `ZodStringFormat`       | `string`                                                           | Format is ignored, but can be handled by a transformer.                                                                                                              |
-| `ZodLiteral`            | `string`                                                           | Value is ignored, but can be handled by a transformer.                                                                                                               |
+| `ZodStringFormat`       | `string`                                                           | `ipv4`, `ipv6`, `cidrv4`, `cidrv6`, `hostname`, `uuid`, `guid` and `ulid` become protovalidate rules.<br>Other formats are ignored, but can be handled by a transformer. |
+| `ZodLiteral`            | `string`                                                           | String values become `string.const` or `string.in`.<br>Other values are ignored, but can be handled by a transformer.                                                |
 | `ZodTemplateLiteral`    | `string`                                                           | Template is ignored, but can be handled by a transformer.                                                                                                            |
 | `ZodNumber`             | `double`                                                           |                                                                                                                                                                      |
 | `ZodNumberFormat`       | `int32`<br>`float32`<br>`float64`<br>`uint32`                      | The conversion result depends on the format of the `ZodNumberFormat`.<br>(Format `safeint` is interpreted as `int64`)                                                |
@@ -38,6 +38,10 @@
 | ~~`ZodUnion`~~          | Not handled                                                        | Use `ZodOneOfUnion` instead.                                                                                                                                         |
 
 **Note:** Other Zod types are not handled.
+
+**Note on packed fields.** A repeated number, bool or enum field that carries an
+option, such as a protovalidate rule, also gets `packed = true`: ts-proto would
+otherwise write it unpacked. The wire format is the proto3 default either way.
 
 **Note on type names.** A nested `ZodObject` or `ZodEnum` is named after its
 parent and its key, singular for an array: `role` and `roles: z.array(...)` both
@@ -74,10 +78,10 @@ roles: z.array(
 
 ### Protovalidate
 
-| Annotation           | Type                            | Notice                                    |
-| -------------------- | ------------------------------- | ----------------------------------------- |
-| `buf.validate.field` | `Proto3ValidateFieldAnnotation` | Only the `required` parameter is handled. |
-| `buf.validate.oneof` | `Proto3ValidateFieldAnnotation` | Only the `required` parameter is handled. |
+| Annotation           | Type                            | Notice                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `buf.validate.field` | `Proto3ValidateFieldAnnotation` | Emitted from the Zod checks: `required`; number `gt`, `gte`, `lt`, `lte`; string `const`, `in`, `prefix`, `suffix`, `contains`, `ipv4`, `ipv6`, `ipv4_with_prefixlen`, `ipv6_with_prefixlen`, `hostname`, `uuid`, `ulid`; enum `defined_only`; repeated `min_items`, `max_items`, `unique` (sets), `items`; map `keys`, `values`.<br>An optional array or set never gets `min_items`. |
+| `buf.validate.oneof` | `Proto3ValidateFieldAnnotation` | Only the `required` parameter is handled.                                                                                                                                                                                                                                                                                                                                             |
 
 ### Google
 
@@ -104,6 +108,7 @@ Decoded values aim to match the code ts-proto generates with the options listed 
 | `int64`<br>`uint64`<br>`sint64`<br>`fixed64`<br>`sfixed64` | `number` or `bigint`  | `number` for `z.int()`, `bigint` for `z.int64()`/`z.uint64()`.        |
 | `enum`                                              | `string`                     | The value name (`'VIEWER'`), not its id. An id the schema does not declare throws on decode. |
 | `repeated`                                          | `Array`                      | Absent means `[]`. `null` encodes as absent.                          |
+| `repeated` from a `z.set`                           | `Set`                        | Absent means an empty `Set`. ts-proto uses an `Array` instead.        |
 | `map`                                               | `Record`                     | Keys are passed through verbatim, never camel cased. A 64-bit key decodes to its decimal string. `null` encodes as absent. |
 | `oneof`                                             | `{ $case, value }`           | The shape `pz.oneOfUnion` produces. The last member on the wire wins. |
 | `optional`                                          | absent key                   | A non-optional absent field decodes to its proto3 default instead.    |
