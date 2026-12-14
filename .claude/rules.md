@@ -63,6 +63,19 @@ Add new rules below as their own subsection — this file is already imported fr
   file per subject, named after it in snake_case, written when an explanation outgrows
   the README and not before. Length is free there — that is what the split buys.
 
+## README generation
+
+- **`README.md` is generated, never edited by hand.** `.blueprint.md` assembles it from
+  `{{ load:... }}` lines; change the source file, then run `bun run generate:readme` and
+  commit the regenerated `README.md` with it.
+- **A new doc meant for the README gets its `{{ load:... }}` line in `.blueprint.md`** in
+  the same change, placed where the reader needs it. A loaded file starts at `##` and
+  nests below it, like the files in `.docs/`.
+- **Write package facts as variables, never as literals:** `{{ pkg.name }}`,
+  `{{ pkg.version }}`, `{{ pkg.description }}`, or any other `{{ pkg.<field> }}` of
+  `package.json`. A literal goes stale on the next rename or release; the variable is
+  filled in at generation.
+
 ## Commits
 
 - **One concern per commit.** A new command, a change to how an existing one behaves and a
