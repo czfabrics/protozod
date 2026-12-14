@@ -1,4 +1,4 @@
-# ts-proto runtime
+## ts-proto runtime
 
 `zodToRuntime` aims to encode and decode the same values as the code
 [ts-proto](https://github.com/stephenh/ts-proto) generates from the `.proto`
@@ -25,7 +25,7 @@ esModuleInterop=true
 A service built on either side can then talk to the other, and a value read
 through `zodToRuntime` has the shape a ts-proto client expects.
 
-## Options that shape the values
+### Options that shape the values
 
 These decide what a decoded value looks like, so the runtime has to match them.
 
@@ -39,13 +39,13 @@ These decide what a decoded value looks like, so the runtime has to match them.
 | `initializeFieldsAsUndefined=false` | An absent optional field is a missing key, not a key set to `undefined`; a oneof still starts as `undefined`. |
 | `env=node`                          | `bytes` is a `Buffer`.                                                                                        |
 
-## Where the runtime differs today
+### Where the runtime differs today
 
 - `bytes` decodes to a `Uint8Array`, where ts-proto gives a `Buffer`.
 - A 64-bit integer from `z.int64()` or `z.uint64()` decodes to a `bigint`, where
   ts-proto, without `forceLong`, gives a `number`.
 
-## Options that only shape the generated code
+### Options that only shape the generated code
 
 These change the TypeScript ts-proto writes, not the values it exchanges:
 `outputServices=generic-definitions`, `useExactTypes=false`,
