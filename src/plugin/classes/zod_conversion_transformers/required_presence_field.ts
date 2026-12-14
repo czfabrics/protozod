@@ -9,7 +9,7 @@ import type { ZodMessageFieldType } from '#zod_converter/types/messages'
 import type { WithMaybeZodPassthrough } from '#zod_converter/types/passthroughs'
 import type { ZodMessageFieldConversionTransformer } from '#zod_converter/types/transformers'
 
-export class ZodRequiredFieldConversionTransformer implements ZodMessageFieldConversionTransformer {
+export class ZodRequiredPresenceFieldConversionTransformer implements ZodMessageFieldConversionTransformer {
     transform(
         _context: ZodConversionContext,
         schema: WithMaybeZodPassthrough<ZodMessageFieldType>,

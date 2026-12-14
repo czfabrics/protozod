@@ -1192,7 +1192,7 @@ This package allows you to write custom transformers to modify Protobuf definiti
 - `ZodEnumNameIncludedInFieldConversionTransformer`
 - `ZodMessageNameConversionTransformer`
 - `ZodDeprecatedFieldConversionTransformer`
-- `ZodRequiredFieldConversionTransformer`
+- `ZodRequiredPresenceFieldConversionTransformer`
 - `ZodDeprecatedOneOfFieldConversionTransformer`
 - `ZodRequiredOneOfFieldConversionTransformer`
 - `ZodDeprecatedEnumConversionTransformer`
