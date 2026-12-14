@@ -83,6 +83,7 @@
         "prettier": "^3.6.2",
         "rimraf": "^6.0.1",
         "ts-arithmetic": "^0.1.1",
+        "ts-proto": "^2.25.0",
         "tsc-alias": "^1.8.16",
         "tsx": "^4.21.0",
         "type-fest": "^5.3.1",
