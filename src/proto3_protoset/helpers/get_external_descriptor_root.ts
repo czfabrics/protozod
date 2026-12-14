@@ -1,7 +1,7 @@
 import { EXTERNAL_DESCRIPTOR_SET } from '#proto3_protoset/assets/external_descriptor_set'
 import type { Proto3ProtosetExternalSet } from '#proto3_protoset/types/descriptor'
-import * as protobuf from 'protobufjs'
-import * as descriptor from 'protobufjs/ext/descriptor'
+import protobuf from 'protobufjs'
+import descriptor from 'protobufjs/ext/descriptor/index.js'
 
 type DescriptorRootConstructor = typeof protobuf.Root & {
     fromDescriptor(set: protobuf.Message): protobuf.Root

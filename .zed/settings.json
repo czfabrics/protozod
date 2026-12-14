@@ -1,15 +1,21 @@
 {
     "languages": {
         "TypeScript": {
-            "prettier": {
-                "allowed": true,
-            },
+            "formatter": {
+                "external": {
+                    "command": "node_modules/.bin/oxfmt",
+                    "arguments": ["--stdin-filepath", "{buffer_path}"]
+                }
+            }
         },
         "JSON": {
-            "prettier": {
-                "allowed": true,
-            },
-        },
+            "formatter": {
+                "external": {
+                    "command": "node_modules/.bin/oxfmt",
+                    "arguments": ["--stdin-filepath", "{buffer_path}"]
+                }
+            }
+        }
     },
     "language_servers": ["tsgo", "!vtsls", "!typescript-language-server", "..."],
     "file_scan_exclusions": ["bun.lock", "dev/claude/worktrees"],
@@ -17,12 +23,8 @@
         "shell": {
             "with_arguments": {
                 "program": "nix",
-                "args": [
-                    "--extra-experimental-features",
-                    "nix-command flakes",
-                    "develop",
-                ],
+                "args": ["--extra-experimental-features", "nix-command flakes", "develop"]
             }
-        },
-    },
+        }
+    }
 }

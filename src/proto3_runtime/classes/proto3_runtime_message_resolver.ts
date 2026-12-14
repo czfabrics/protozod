@@ -5,7 +5,7 @@ import { isUnknownRecord } from '#proto3_runtime/helpers/is_unknown_record'
 import { pinProto3Edition } from '#proto3_runtime/helpers/pin_proto3_edition'
 import type { Proto3RuntimeAbsentValueStrategy } from '#proto3_runtime/types/absent_value'
 import { camelCase, snakeCase } from 'change-case'
-import * as protobuf from 'protobufjs'
+import protobuf from 'protobufjs'
 
 export class Proto3RuntimeMessageResolver {
     private readonly fieldResolver = new Proto3RuntimeFieldResolver()
@@ -215,7 +215,9 @@ export class Proto3RuntimeMessageResolver {
                 length?: number
             ) => {
                 const reader =
-                    input instanceof protobuf.Reader ? input : protobuf.Reader.create(input)
+                    input instanceof protobuf.Reader
+                        ? input
+                        : protobuf.Reader.create(input)
                 const activeMembers = this.getActiveOneOfMembers(type, reader, length)
 
                 return this.resolveJsShape(type, decode(reader, length), activeMembers)

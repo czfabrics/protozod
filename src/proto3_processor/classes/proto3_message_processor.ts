@@ -1,7 +1,10 @@
 import { fileContentMatter } from '#file/classes/content_matter'
 import type { FileContentMatter } from '#file/types/content_matter'
 import type { ReadOnlyProto3Extension } from '#proto3_definition/types/extension'
-import { PROTO3_WRAPPED_ENUM_NAME, type ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
+import {
+    PROTO3_WRAPPED_ENUM_NAME,
+    type ReadOnlyAnyProto3Message,
+} from '#proto3_definition/types/messages'
 import { Proto3CommentProcessor } from '#proto3_processor/classes/proto3_comment_processor'
 import { Proto3FieldProcessor } from '#proto3_processor/classes/proto3_field_processor'
 import { Proto3RecordExtensionProcessor } from '#proto3_processor/classes/proto3_record_extension_processor'

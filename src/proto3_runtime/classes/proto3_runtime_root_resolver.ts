@@ -4,7 +4,7 @@ import { Proto3RuntimeAnyMessageResolver } from '#proto3_runtime/classes/proto3_
 import { Proto3RuntimeServiceResolver } from '#proto3_runtime/classes/proto3_runtime_service_resolver'
 import type { Proto3RuntimeAbsentValueStrategy } from '#proto3_runtime/types/absent_value'
 import type { Proto3RuntimeNested } from '#proto3_runtime/types/descriptor'
-import * as protobuf from 'protobufjs'
+import protobuf from 'protobufjs'
 
 export class Proto3RuntimeRootResolver {
     public constructor(

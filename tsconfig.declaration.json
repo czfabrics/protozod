@@ -4,6 +4,6 @@
         "declaration": true,
         "declarationDir": ".dist",
         "emitDeclarationOnly": true,
-        "noEmitOnError": true,
-    },
+        "noEmitOnError": true
+    }
 }

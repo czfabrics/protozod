@@ -6,7 +6,7 @@ import { Proto3RuntimeBigIntField } from '#proto3_runtime/classes/proto3_runtime
 import { getTypeReference } from '#proto3_runtime/helpers/get_type_reference'
 import { isBigIntField } from '#proto3_runtime/helpers/is_bigint_field'
 import type { Proto3RuntimeLongValue } from '#proto3_runtime/types/codec'
-import * as protobuf from 'protobufjs'
+import protobuf from 'protobufjs'
 const LONG_FIELD_TYPES = ['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64'] as const
 
 export class Proto3RuntimeScalarFieldResolver {

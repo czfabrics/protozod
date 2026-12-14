@@ -1,0 +1,10 @@
+pre-commit:
+    parallel: true
+    jobs:
+        - name: format
+          glob: '*.{ts,json}'
+          run: oxfmt --no-error-on-unmatched-pattern {staged_files}
+          stage_fixed: true
+        - name: lint
+          glob: '*.ts'
+          run: oxlint {staged_files}

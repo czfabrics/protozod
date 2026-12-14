@@ -23,7 +23,11 @@ export class Proto3ProtosetMessageResolver {
             field: Parameters<Proto3ProtosetFieldResolver['resolveType']>[0],
             oneofIndex: number | undefined
         ) => {
-            const resolved = this.fieldResolver.resolveType(field, message.name, oneofIndex)
+            const resolved = this.fieldResolver.resolveType(
+                field,
+                message.name,
+                oneofIndex
+            )
 
             fields.push(resolved.field)
 
@@ -36,7 +40,10 @@ export class Proto3ProtosetMessageResolver {
             if (field.internalName === 'message_one_of_field') {
                 const oneofIndex = oneofs.length
 
-                oneofs.push({ name: field.key, options: getProtosetOptions(field.extensions) })
+                oneofs.push({
+                    name: field.key,
+                    options: getProtosetOptions(field.extensions),
+                })
 
                 for (const subField of field.subFields) {
                     addField(subField, oneofIndex)
