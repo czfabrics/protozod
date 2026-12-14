@@ -153,7 +153,7 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
         }).toThrowError(/duplicate name 'User'/)
     })
 
-    test('Testing that an extension import is collected like a payload one', async ({
+    test('Testing that an extension import is not loaded at runtime', async ({
         expect,
     }) => {
         const resolver = new Proto3RuntimeRootResolver()
@@ -176,11 +176,10 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
             comments: [],
         })
 
-        //// `getDeepImportedTypes` walks the field extensions too, and
-        //// `buf/validate/validate.proto` is not bundled
-        expect(() =>
-            resolver.resolveType(getFile([getFunction('GetUsers', validatedUser)]))
-        ).toThrowError(/buf\/validate\/validate\.proto/)
+        const root = resolver.resolveType(getFile([getFunction('GetUsers', validatedUser)]))
+
+        expect(root.lookup('.buf.validate.field')).toBeNull()
+        expect(root.lookup('.google.protobuf.Empty')).not.toBeNull()
     })
 
     test('Testing that a repeated import path is registered once', async ({ expect }) => {

@@ -58,7 +58,9 @@ export class Proto3RuntimeRootResolver {
             namespace.add(serviceResolver.resolveType(service))
         }
 
-        for (const importPath of this.getUniqueImportPaths(file.getDeepImportedTypes())) {
+        for (const importPath of this.getUniqueImportPaths(
+            file.getDeepImportedTypesWithoutExtensions()
+        )) {
             root.addJSON(this.getCommonNested(importPath))
         }
 

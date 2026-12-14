@@ -1,11 +1,8 @@
-import { ZodRequiredFieldConversionTransformer } from '#plugin/classes/zod_conversion_transformers/required_field'
 import { MessageIn } from '#usage/types/messages'
-import { getFullTransformers } from '#usage/helpers/get_full_transformers'
 import { zodToProto } from '#usage/helpers/zod_to_proto'
 import { zodToRuntime } from '#usage/helpers/zod_to_runtime'
 import { pz } from '#zod/helpers/zod_one_of_union'
 import type { Proto3RawFile } from '#usage/types/file'
-import type { ZodConversionTransformers } from '#zod_converter/types/transformers'
 import { describe, test } from 'vitest'
 import z from 'zod'
 
@@ -46,23 +43,8 @@ const getRawFile = function (): Proto3RawFile {
     }
 }
 
-//// the required annotation imports `buf/validate/validate.proto`, which protobufjs does
-//// not bundle, so a field carrying it cannot be resolved at runtime
-const getRuntimeTransformers = function (): ZodConversionTransformers {
-    const transformers = getFullTransformers()
-
-    return {
-        ...transformers,
-        messageField: transformers.messageField.filter(
-            (transformer) => transformer !== ZodRequiredFieldConversionTransformer
-        ),
-    }
-}
-
 const getMethod = function () {
-    const result = zodToRuntime(getRawFile(), {
-        transformers: getRuntimeTransformers(),
-    })
+    const result = zodToRuntime(getRawFile())
 
     return result.services[SERVICE_FULL_NAME]?.['PostAsyncTasks']
 }
@@ -123,4 +105,5 @@ describe('`zodToRuntime` test suite', () => {
 
         expect(typeof decoded.retryCount).toBe('number')
     })
+
 })

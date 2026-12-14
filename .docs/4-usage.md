@@ -204,7 +204,8 @@ protobuf ones — see [Compatibility](#runtime) for the full table:
 - an absent `optional` field is an absent key
 
 Only the `protobufjs` well-known google types resolve at runtime. Any other imported
-type used as a field or an rpc input/output throws, naming the import path.
+type used as a field or an rpc input/output throws, naming the import path. Extension
+imports (protovalidate, gateway annotations) are ignored by the runtime.
 
 ### gRPC Service with gRPC gateway annotations
 

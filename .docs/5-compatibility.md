@@ -107,6 +107,7 @@ apply to them: they keep their `protobufjs` representation, so a `google.protobu
 response — the default for a function without an `out` — decodes to an `Empty` message
 instance rather than a plain `{}`, and a `google.protobuf.Timestamp` decodes to
 `{ seconds, nanos }` with `seconds` as a `Long`. Any other imported type used as a field
-or an rpc input/output throws, naming its import path.
+or an rpc input/output throws, naming its import path. Extension imports (protovalidate,
+gateway annotations) are ignored by the runtime.
 
 Protovalidate annotations carry no wire-format meaning and are not enforced by the codecs.

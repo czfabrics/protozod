@@ -13,6 +13,7 @@ export type GetNewParams<T> =
           | 'computeNewIndexForFields'
           | 'getDeepMessages'
           | 'getDeepImportedTypes'
+          | 'getDeepImportedTypesWithoutExtensions'
           | 'getDeepInnerType'
           | 'getNextIndex'
       >
@@ -29,6 +30,7 @@ export type GetNewParams<T> =
               | 'computeNewIndexForFields'
               | 'getDeepMessages'
               | 'getDeepImportedTypes'
+              | 'getDeepImportedTypesWithoutExtensions'
               | 'getDeepInnerType'
               | 'getNextIndex'
           >
@@ -46,6 +48,7 @@ export type GetOverrideParams<T> =
           | 'computeNewIndexForFields'
           | 'getDeepMessages'
           | 'getDeepImportedTypes'
+          | 'getDeepImportedTypesWithoutExtensions'
           | 'getDeepInnerType'
           | 'getNextIndex'
       >
@@ -61,6 +64,7 @@ export type GetOverrideParams<T> =
               | 'computeNewIndexForFields'
               | 'getDeepMessages'
               | 'getDeepImportedTypes'
+              | 'getDeepImportedTypesWithoutExtensions'
               | 'getDeepInnerType'
               | 'getNextIndex'
           >
@@ -77,6 +81,7 @@ export type GetAnyNewParams<T> = Omit<
     | 'computeNewIndexForFields'
     | 'getDeepMessages'
     | 'getDeepImportedTypes'
+    | 'getDeepImportedTypesWithoutExtensions'
     | 'getDeepInnerType'
     | 'getNextIndex'
 >

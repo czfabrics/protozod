@@ -13,6 +13,7 @@ export type Proto3File = {
     propagateTypePrefix(): ReadOnlyProto3File
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
     syntax: 'proto3'
     /**
      * @example 'services.authentification.v1'
@@ -60,6 +61,16 @@ export const Proto3File = {
                     ...this.services.map((service) => service.getDeepImportedTypes()),
                     ...this.unscopedMessages.map((message) =>
                         message.getDeepImportedTypes()
+                    ),
+                ].flat()
+            },
+            getDeepImportedTypesWithoutExtensions() {
+                return [
+                    ...this.services.map((service) =>
+                        service.getDeepImportedTypesWithoutExtensions()
+                    ),
+                    ...this.unscopedMessages.map((message) =>
+                        message.getDeepImportedTypesWithoutExtensions()
                     ),
                 ].flat()
             },

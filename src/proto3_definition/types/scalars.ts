@@ -27,6 +27,7 @@ type SomeProto3ScalarType<TName extends Proto3ScalarTypeName = Proto3ScalarTypeN
     name: TName
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
 }
 export type ReadOnlySomeProto3ScalarType<
     TName extends Proto3ScalarTypeName = Proto3ScalarTypeName,
@@ -52,6 +53,9 @@ export const Proto3ScalarType = {
                 return []
             },
             getDeepImportedTypes() {
+                return []
+            },
+            getDeepImportedTypesWithoutExtensions() {
                 return []
             },
         }
