@@ -1,0 +1,115 @@
+import { Proto3ProtosetResolver } from '#proto3_protoset/classes/proto3_protoset_resolver'
+import { getExternalDescriptorRoot } from '#proto3_protoset/helpers/get_external_descriptor_root'
+import { getFullUsageSettings } from '#usage/helpers/get_full_usage_settings'
+import { Proto3RawFile } from '#usage/types/file'
+import { MessageIn } from '#usage/types/messages'
+import { pz } from '#zod/helpers/zod_one_of_union'
+import { describe, test } from 'vitest'
+import z from 'zod'
+
+type DescriptorSet = {
+    file: {
+        name: string
+        package?: string
+        dependency?: string[]
+        message_type?: {
+            name: string
+            field?: { name: string; options?: Record<string, unknown> }[]
+            nested_type?: { name: string; options?: { map_entry?: boolean } }[]
+            oneof_decl?: { name: string; options?: Record<string, unknown> }[]
+        }[]
+    }[]
+}
+
+const TargetSchema = z.object({
+    externalId: z.string().nonempty(),
+})
+
+const PostAsyncTasksInputSchema = z.object({
+    fullName: z.string(),
+    retryCount: z.int(),
+    role: z.enum(['ADMIN', 'VIEWER']),
+    tags: z.array(z.string()),
+    scores: z.record(z.string(), z.int()),
+    task: pz.oneOfUnion([
+        ['synchronizeUsers', TargetSchema],
+        ['createWorkspace', TargetSchema],
+    ]),
+})
+
+const getRawFile = function (): Proto3RawFile {
+    return {
+        syntax: 'proto3',
+        packageName: 'services.synchronization.v1',
+        services: [
+            {
+                name: 'SynchronizationService',
+                functions: [
+                    {
+                        name: 'PostAsyncTasks',
+                        in: MessageIn.new(PostAsyncTasksInputSchema),
+                    },
+                ],
+            },
+        ],
+    }
+}
+
+const getDescriptorSet = function (): DescriptorSet {
+    const resolver = new Proto3ProtosetResolver()
+    const bytes = resolver.resolveType(
+        Proto3RawFile.into(getRawFile(), getFullUsageSettings())
+    )
+
+    const { root } = getExternalDescriptorRoot()
+    const FileDescriptorSet = root.lookupType('google.protobuf.FileDescriptorSet')
+
+    return FileDescriptorSet.toObject(FileDescriptorSet.decode(bytes)) as DescriptorSet
+}
+
+const getInputMessage = function (set: DescriptorSet) {
+    return set.file
+        .at(-1)
+        ?.message_type?.find((message) => message.name === 'PostAsyncTasksInput')
+}
+
+describe('`Proto3ProtosetResolver` test suite', () => {
+    test('Testing that the generated file comes last and depends on its imports', async ({
+        expect,
+    }) => {
+        const set = getDescriptorSet()
+        const generated = set.file.at(-1)
+        const externalNames = set.file.slice(0, -1).map((file) => file.name)
+
+        expect(generated?.name).toBe('services/synchronization/v1.proto')
+        expect(generated?.package).toBe('services.synchronization.v1')
+        expect(generated?.dependency).toStrictEqual([
+            'buf/validate/validate.proto',
+            'google/protobuf/empty.proto',
+        ])
+
+        for (const dependency of generated?.dependency ?? []) {
+            expect(externalNames).toContain(dependency)
+        }
+    })
+
+    test('Testing that map fields get a <Field>Entry nested type', async ({ expect }) => {
+        const input = getInputMessage(getDescriptorSet())
+
+        expect(input?.nested_type).toStrictEqual([
+            expect.objectContaining({ name: 'ScoresEntry', options: { map_entry: true } }),
+        ])
+    })
+
+    test('Testing that the protovalidate options survive the vendored descriptor', async ({
+        expect,
+    }) => {
+        const input = getInputMessage(getDescriptorSet())
+        const fullName = input?.field?.find((field) => field.name === 'full_name')
+
+        expect(fullName?.options?.['.buf.validate.field']).toStrictEqual({ required: true })
+        expect(input?.oneof_decl?.[0]?.options?.['.buf.validate.oneof']).toStrictEqual({
+            required: true,
+        })
+    })
+})

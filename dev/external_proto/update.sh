@@ -12,9 +12,11 @@ EXTERNAL_PROTOS=(
     "buf/validate/validate.proto ${PROTOVALIDATE_URL}/buf/validate/validate.proto"
 )
 
-external_proto_directory="$(git rev-parse --show-toplevel)/external_proto"
+repository_directory="$(git rev-parse --show-toplevel)"
+external_proto_directory="${repository_directory}/external_proto"
 proto_directory="${external_proto_directory}/proto"
 output_path="${external_proto_directory}/external.binpb"
+asset_path="${repository_directory}/src/proto3_protoset/assets/external_descriptor_set.ts"
 import_paths=()
 
 rm -rf "${proto_directory}"
@@ -39,5 +41,10 @@ protoc \
     --include_imports \
     --descriptor_set_out="${output_path}" \
     "${import_paths[@]}"
+
+mkdir -p "$(dirname "${asset_path}")"
+
+printf "export const EXTERNAL_DESCRIPTOR_SET =\n    '%s'\n" \
+    "$(base64 --wrap=0 "${output_path}")" > "${asset_path}"
 
 echo "Wrote ${#EXTERNAL_PROTOS[@]} protos to ${output_path}"
