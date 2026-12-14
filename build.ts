@@ -1,42 +1,41 @@
 // @ts-nocheck
 
-import { build, BuildOptions } from 'esbuild'
+import { isAbsolute } from 'node:path'
+import { rolldown, type InputOptions, type OutputOptions } from 'rolldown'
 
-const ESM_BUILD_CONFIGURATION: BuildOptions = {
-    entryPoints: ['index.ts'],
-    entryNames: '[name]',
-    outdir: '.dist',
-    outExtension: {
-        '.js': '.mjs',
-    },
-    packages: 'external',
+const INPUT_CONFIGURATION: InputOptions = {
+    input: 'index.ts',
+    external: (id) => !id.startsWith('.') && !id.startsWith('#') && !isAbsolute(id),
     platform: 'neutral',
-    target: 'esnext',
+    transform: {
+        target: 'esnext',
+    },
+    tsconfig: './tsconfig.json',
+} as const
+
+const ESM_OUTPUT_CONFIGURATION: OutputOptions = {
+    dir: '.dist',
+    entryFileNames: '[name].mjs',
     format: 'esm',
-    bundle: true,
     minify: false,
     sourcemap: false,
-    tsconfig: './tsconfig.json',
 } as const
 
-const CJS_BUILD_CONFIGURATION: BuildOptions = {
-    entryPoints: ['index.ts'],
-    entryNames: '[name]',
-    outdir: '.dist',
-    outExtension: {
-        '.js': '.cjs',
-    },
-    packages: 'external',
-    platform: 'neutral',
-    target: 'esnext',
+const CJS_OUTPUT_CONFIGURATION: OutputOptions = {
+    dir: '.dist',
+    entryFileNames: '[name].cjs',
     format: 'cjs',
-    bundle: true,
     minify: false,
     sourcemap: false,
-    tsconfig: './tsconfig.json',
 } as const
 
-Promise.all([build(ESM_BUILD_CONFIGURATION), build(CJS_BUILD_CONFIGURATION)])
+rolldown(INPUT_CONFIGURATION)
+    .then((bundle) =>
+        Promise.all([
+            bundle.write(ESM_OUTPUT_CONFIGURATION),
+            bundle.write(CJS_OUTPUT_CONFIGURATION),
+        ]).finally(() => bundle.close())
+    )
     .then(() => {
         console.log('Build succeeded')
     })
