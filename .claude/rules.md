@@ -78,3 +78,13 @@ Add new rules below as their own subsection — this file is already imported fr
 - **Order them so every commit leaves the repository working.** A rename landing after the
   commit that already used the new path, or a command registered before the file that runs
   it, is a history nobody can bisect.
+
+## External protos
+
+- **A new external import is unfinished until `poc/external_proto` holds it.** Adding a
+  `Proto3ImportedType` with an `importPath` not yet listed in `EXTERNAL_PROTOS`
+  (`poc/external_proto/update.ts`), or a bump of one already there, means adding that file
+  and every file it imports to the manifest, pinned to a tag or a commit sha, then
+  running `node --import tsx poc/external_proto/update.ts` in the same change.
+- **Never edit `poc/external_proto/proto/` or `external.binpb` by hand.** Both are the
+  script's output, and an edit there is lost on the next run.
