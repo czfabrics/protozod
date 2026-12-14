@@ -14,6 +14,9 @@ import { isUnknownRecord } from '#proto3_runtime/helpers/is_unknown_record'
 import * as protobuf from 'protobufjs'
 import { match } from 'ts-pattern'
 
+const LONG_MAP_KEY_TYPES = ['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64']
+const UNSIGNED_LONG_MAP_KEY_TYPES = ['uint64', 'fixed64']
+
 export class Proto3RuntimeDynamicSizeFieldResolver {
     private readonly scalarFieldResolver = new Proto3RuntimeScalarFieldResolver()
 
@@ -109,9 +112,23 @@ export class Proto3RuntimeDynamicSizeFieldResolver {
         throw makeNotDynamicSizeError(field)
     }
 
+    private resolveJsMapKey(field: protobuf.Field, key: string): string {
+        if (
+            !(field instanceof protobuf.MapField) ||
+            !LONG_MAP_KEY_TYPES.includes(field.keyType)
+        ) {
+            return key
+        }
+
+        const isUnsigned = UNSIGNED_LONG_MAP_KEY_TYPES.includes(field.keyType)
+
+        //// protobufjs stores a 64-bit map key as its 8-byte `util.longToHash` string
+        return protobuf.util.LongBits.fromHash(key).toLong(isUnsigned).toString()
+    }
+
     private resolveJsMap(field: protobuf.Field, value: UnknownRecord): UnknownRecord {
         const entries = Object.entries(value).map(([key, entryValue]) => [
-            key,
+            this.resolveJsMapKey(field, key),
             this.scalarFieldResolver.resolveJsValue(field, entryValue),
         ])
 

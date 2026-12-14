@@ -9,7 +9,9 @@ import { Proto3Enum, Proto3Message } from '#proto3_definition/types/messages'
 import {
     Proto3Int32Type,
     Proto3Int64Type,
+    Proto3SInt64Type,
     Proto3StringType,
+    Proto3UInt64Type,
 } from '#proto3_definition/types/scalar_standalones'
 import { Proto3RuntimeEnumResolver } from '#proto3_runtime/classes/proto3_runtime_enum_resolver'
 import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
@@ -475,6 +477,58 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         }
 
         expect(Object.keys(decoded.accesses)).toStrictEqual(['team_a'])
+    })
+
+    test('Testing that 64-bit map keys decode back to their decimal value', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver()
+
+        const message = Proto3Message.new({
+            name: 'Ledger',
+            fields: [
+                Proto3MessageField.new({
+                    key: 'signed_labels',
+                    index: 1,
+                    optionalState: 'NONE',
+                    type: Proto3MapType.new({
+                        key: Proto3SInt64Type.new(),
+                        value: Proto3StringType.new(),
+                    }),
+                    extensions: [],
+                    comments: [],
+                }),
+                Proto3MessageField.new({
+                    key: 'unsigned_labels',
+                    index: 2,
+                    optionalState: 'NONE',
+                    type: Proto3MapType.new({
+                        key: Proto3UInt64Type.new('bigint'),
+                        value: Proto3StringType.new(),
+                    }),
+                    extensions: [],
+                    comments: [],
+                }),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Ledger = root.lookupType('demo.v1.Ledger')
+
+        const value = {
+            signedLabels: { '5': 'five', '-9007199254740993': 'below safe' },
+            unsignedLabels: { '18446744073709551615': 'max' },
+        }
+
+        const decoded = Ledger.decode(Ledger.encode(value).finish())
+
+        expect(decoded).toStrictEqual(value)
     })
 
     test('Testing that the wire format stays untouched by the conversion', async ({
