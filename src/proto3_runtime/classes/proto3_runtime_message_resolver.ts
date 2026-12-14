@@ -84,25 +84,55 @@ export class Proto3RuntimeMessageResolver {
         return result
     }
 
-    private resolveJsShape(type: protobuf.Type, message: unknown): UnknownRecord {
+    //// protobufjs keeps every one of member it reads, so the tags tell which came last
+    private getActiveOneOfMembers(
+        type: protobuf.Type,
+        reader: protobuf.Reader,
+        length?: number
+    ): Map<string, protobuf.Field> {
+        const activeMembers = new Map<string, protobuf.Field>()
+
+        if (type.oneofsArray.length === 0) {
+            return activeMembers
+        }
+
+        const start = reader.pos
+        const end = length === undefined ? reader.len : reader.pos + length
+
+        while (reader.pos < end) {
+            const tag = reader.uint32()
+            const field = type.fieldsById[tag >>> 3]
+
+            if (field?.partOf) {
+                activeMembers.set(field.partOf.name, field)
+            }
+
+            reader.skipType(tag & 7)
+        }
+
+        reader.pos = start
+
+        return activeMembers
+    }
+
+    private resolveJsShape(
+        type: protobuf.Type,
+        message: unknown,
+        activeMembers: ReadonlyMap<string, protobuf.Field>
+    ): UnknownRecord {
         const source = isUnknownRecord(message) ? message : {}
         const result: UnknownRecord = {}
 
         for (const oneof of type.oneofsArray) {
-            const activeKey = source[oneof.name]
+            const member = activeMembers.get(oneof.name)
 
-            if (typeof activeKey !== 'string') {
-                continue
-            }
-
-            const member = oneof.fieldsArray.find((field) => field.name === activeKey)
             if (member === undefined) {
                 continue
             }
 
             result[camelCase(oneof.name)] = {
-                $case: camelCase(activeKey),
-                value: this.fieldResolver.resolveJsField(member, source[activeKey]),
+                $case: camelCase(member.name),
+                value: this.fieldResolver.resolveJsField(member, source[member.name]),
             }
         }
 
@@ -153,10 +183,14 @@ export class Proto3RuntimeMessageResolver {
             type.encode = encodeOverride
 
             const decodeOverride = (
-                reader: protobuf.Reader | Uint8Array,
+                input: protobuf.Reader | Uint8Array,
                 length?: number
             ) => {
-                return this.resolveJsShape(type, decode(reader, length))
+                const reader =
+                    input instanceof protobuf.Reader ? input : protobuf.Reader.create(input)
+                const activeMembers = this.getActiveOneOfMembers(type, reader, length)
+
+                return this.resolveJsShape(type, decode(reader, length), activeMembers)
             }
             //// the override hands back the JS shape, not the `protobuf.Message` the signature promises
             type.decode = decodeOverride as unknown as protobuf.Type['decode']

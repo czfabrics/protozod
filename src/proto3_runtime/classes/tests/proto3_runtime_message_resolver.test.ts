@@ -475,6 +475,26 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         expect(Input.decode(Input.encode(value).finish())).toStrictEqual(value)
     })
 
+    test('Testing that the last one of member on the wire wins', async ({ expect }) => {
+        const Task = getRoot().lookupType('demo.v1.Task')
+        const Target = getRoot().lookupType('demo.v1.Target')
+
+        const target = (externalId: string) => Target.encode({ externalId }).finish()
+
+        const bytes = protobuf.Writer.create()
+            .uint32((1 << 3) | 2)
+            .bytes(target('a'))
+            .uint32((2 << 3) | 2)
+            .bytes(target('b'))
+            .uint32((1 << 3) | 2)
+            .bytes(target('c'))
+            .finish()
+
+        expect(Task.decode(bytes)).toStrictEqual({
+            task: { $case: 'synchronizeUsers', value: { externalId: 'c' } },
+        })
+    })
+
     test('Testing that a repeated field rejects a value that is not a list', async ({
         expect,
     }) => {

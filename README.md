@@ -876,7 +876,7 @@ unaffected — a message encoded here is byte-identical to one produced from the
 | `enum`                                              | `string`                     | The value name (`'VIEWER'`), not its id. An id the schema does not declare throws on decode. |
 | `repeated`                                          | `Array`                      | Absent means `[]`.                                                    |
 | `map`                                               | `Record`                     | Keys are passed through verbatim, never camel cased. A 64-bit key decodes to its decimal string. |
-| `oneof`                                             | `{ $case, value }`           | The shape `pz.oneOfUnion` produces.                                   |
+| `oneof`                                             | `{ $case, value }`           | The shape `pz.oneOfUnion` produces. The last member on the wire wins. |
 | `optional`                                          | absent key                   | A non-optional absent field decodes to its proto3 default instead.    |
 
 Field keys are camelCase at runtime and snake_case in the `.proto`: a Zod `fullName`
