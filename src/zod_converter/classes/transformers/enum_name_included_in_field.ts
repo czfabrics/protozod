@@ -53,33 +53,33 @@ export class ZodEnumNameIncludedInFieldConversionTransformer implements ZodMessa
                 }),
             }) as TField
         } else if (field.type.internalName === 'repeated') {
-            const deepInner = field.type.getDeepInnerType()
+            const inner = field.type.inner
 
-            if (deepInner.internalName !== 'enum') {
+            if (inner.internalName !== 'enum') {
                 return field
             }
 
             const alreadyTransformed = this.reuseStrategies.enum.reuseTransformation(
-                deepInner.id
+                inner.id
             )
 
             if (alreadyTransformed !== undefined) {
                 return field.clone({
-                    type: field.type.updateDeepInnerType(alreadyTransformed),
+                    type: field.type.clone({ inner: alreadyTransformed }),
                 }) as TField
             }
 
-            const updatedDeepInner = deepInner.duplicate({
+            const updatedInner = inner.duplicate({
                 name: isNameInversed
-                    ? pascalCase(`${deepInner.name}_${parentName}`)
-                    : pascalCase(`${parentName}_${deepInner.name}`),
+                    ? pascalCase(`${inner.name}_${parentName}`)
+                    : pascalCase(`${parentName}_${inner.name}`),
             })
 
             const newField = field.clone({
-                type: field.type.updateDeepInnerType(updatedDeepInner),
+                type: field.type.clone({ inner: updatedInner }),
             })
 
-            this.reuseStrategies.enum.storeTransformation(deepInner.id, updatedDeepInner)
+            this.reuseStrategies.enum.storeTransformation(inner.id, updatedInner)
 
             return newField as TField
         } else if (

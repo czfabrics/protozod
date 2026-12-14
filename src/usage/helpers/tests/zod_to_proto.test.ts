@@ -706,6 +706,26 @@ describe('`zodToProto` test suite', () => {
         ).not.toThrow()
     })
 
+    test('Testing that a nested repeated element is rejected', async ({ expect }) => {
+        const convert = (input: z.ZodObject) =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                    },
+                ],
+            })
+
+        expect(() =>
+            convert(z.object({ rows: z.array(z.array(z.string())) }))
+        ).toThrowError(/should be one of/)
+        expect(() =>
+            convert(z.object({ rows: z.set(z.array(z.string())) }))
+        ).toThrowError(/should be one of/)
+    })
+
     test('Testing that deprecated is written as the built-in option', async ({
         expect,
     }) => {

@@ -60,7 +60,7 @@ export class Proto3ProtosetFieldResolver {
                 type_name: `.${imported.typeReference}`,
             }))
             .with({ internalName: 'repeated' }, (repeated) =>
-                this.resolveTypeDescriptor(repeated.getDeepInnerType())
+                this.resolveTypeDescriptor(repeated.inner)
             )
             .with({ internalName: 'map' }, (map) => this.resolveTypeDescriptor(map.value))
             .otherwise((scalar) => ({ type: this.getType(getTypeReference(scalar)) }))

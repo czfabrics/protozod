@@ -6,7 +6,6 @@ import {
 } from '#proto3_definition/types/fields'
 import { Proto3Enum, Proto3Message } from '#proto3_definition/types/messages'
 import {
-    Proto3Int32Type,
     Proto3Int64Type,
     Proto3StringType,
 } from '#proto3_definition/types/scalar_standalones'
@@ -138,20 +137,6 @@ describe('`Proto3RuntimeFieldResolver` test suite', () => {
         expect(result.toJSON()).toStrictEqual({ id: 1, rule: 'repeated', type: 'string' })
     })
 
-    test('Testing a nested repeated field collapses to its deep inner type', async ({
-        expect,
-    }) => {
-        const resolver = new Proto3RuntimeFieldResolver()
-
-        const repeated = Proto3RepeatedType.new({
-            inner: Proto3RepeatedType.new({ inner: Proto3Int32Type.new() }),
-        })
-
-        const result = resolver.resolveType(getField(repeated))
-
-        expect(result.toJSON()).toStrictEqual({ id: 1, rule: 'repeated', type: 'int32' })
-    })
-
     test('Testing a map field', async ({ expect }) => {
         const resolver = new Proto3RuntimeFieldResolver()
 
@@ -195,7 +180,9 @@ describe('`Proto3RuntimeFieldResolver` test suite', () => {
         expect(result.toJSON()).toStrictEqual({ id: 3, type: 'User' })
     })
 
-    test('Testing that a bigint int64 field round trips past 2^53', async ({ expect }) => {
+    test('Testing that a bigint int64 field round trips past 2^53', async ({
+        expect,
+    }) => {
         const Holder = getValueType(Proto3Int64Type.new('bigint'))
 
         const value = { value: 2n ** 60n + 7n }

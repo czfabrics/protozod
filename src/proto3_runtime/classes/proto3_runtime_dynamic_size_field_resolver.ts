@@ -43,15 +43,14 @@ export class Proto3RuntimeDynamicSizeFieldResolver {
                 )
             })
             .with({ internalName: 'repeated' }, (repeated) => {
-                const innerType = repeated.getDeepInnerType()
-                const FieldClass = this.isBigIntType(innerType)
+                const FieldClass = this.isBigIntType(repeated.inner)
                     ? Proto3RuntimeBigIntField
                     : protobuf.Field
 
                 return new FieldClass(
                     field.key,
                     field.index,
-                    getTypeReference(innerType),
+                    getTypeReference(repeated.inner),
                     'repeated'
                 )
             })

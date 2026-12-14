@@ -195,7 +195,6 @@ type OneChildConditions = readonly [
         parent: SomeZodType<'array'>
         childConditions: readonly [
             | IntoSomeZodType<ZodCategoryNoChild>
-            | IntoSomeZodType<ZodCategoryOneChildWithoutPasstrough>
             | IntoSomeZodType<ZodCategoryChildRecord>
             | IntoSomeZodType<ExcludeZodType<ZodCategoryTwoChildren, 'record'>>,
         ]
@@ -203,7 +202,6 @@ type OneChildConditions = readonly [
             TuplifyUnion<
                 GetZodTypeValue<
                     | IntoSomeZodType<ZodCategoryNoChild>
-                    | IntoSomeZodType<ZodCategoryOneChildWithoutPasstrough>
                     | IntoSomeZodType<ZodCategoryChildRecord>
                     | IntoSomeZodType<ExcludeZodType<ZodCategoryTwoChildren, 'record'>>
                 >
