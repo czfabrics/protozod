@@ -292,6 +292,31 @@ describe('`zodToProto` test suite', () => {
         expect(result).toMatchSnapshot('result')
     })
 
+    test('Testing that string option values are escaped', async ({ expect }) => {
+        const result = zodToProto({
+            syntax: 'proto3',
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [
+                        {
+                            name: 'GetUsers',
+                            out: MessageOut.new(z.object({ id: z.int64() })),
+                            extensions: [
+                                Proto3HttpAnnotation.useExtension({
+                                    get: '/users/"quoted"\\path\nnext',
+                                }),
+                            ],
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(result).toContain('"/users/\\"quoted\\"\\\\path\\nnext"')
+    })
+
     test('Testing complex usage', async ({ expect }) => {
         const PostAsyncTasksInputDtoSchema = z.object({
             tasks: z
