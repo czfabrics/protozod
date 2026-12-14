@@ -22,6 +22,10 @@ const toProtosetValue = function (value: ReadOnlyAnyProto3ExtensionValue): unkno
     return value
 }
 
+const isPlainObject = function (value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export const getProtosetOptions = function (
     extensions: readonly ReadOnlyProto3Extension[]
 ): Proto3ProtosetOptions | undefined {
@@ -29,10 +33,18 @@ export const getProtosetOptions = function (
         return undefined
     }
 
-    return Object.fromEntries(
-        extensions.map((extension) => [
-            extension.getProtosetOptionName(),
-            toProtosetValue(extension.value),
-        ])
-    )
+    const options: Record<string, unknown> = {}
+
+    for (const extension of extensions) {
+        const name = extension.getProtosetOptionName()
+        const value = toProtosetValue(extension.value)
+        const current = options[name]
+
+        options[name] =
+            isPlainObject(current) && isPlainObject(value)
+                ? { ...current, ...value }
+                : value
+    }
+
+    return options
 }
