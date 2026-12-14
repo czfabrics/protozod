@@ -12,7 +12,7 @@ EXTERNAL_PROTOS=(
     "buf/validate/validate.proto ${PROTOVALIDATE_URL}/buf/validate/validate.proto"
 )
 
-external_proto_directory="$(git rev-parse --show-toplevel)/poc/external_proto"
+external_proto_directory="$(git rev-parse --show-toplevel)/external_proto"
 proto_directory="${external_proto_directory}/proto"
 output_path="${external_proto_directory}/external.binpb"
 import_paths=()

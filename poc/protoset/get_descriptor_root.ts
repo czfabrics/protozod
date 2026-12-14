@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import * as protobuf from 'protobufjs'
 import * as descriptor from 'protobufjs/ext/descriptor'
 
-const EXTERNAL_SET_PATH = join(__dirname, '../external_proto/external.binpb')
+const EXTERNAL_SET_PATH = join(__dirname, '../../external_proto/external.binpb')
 
 type DescriptorRootConstructor = typeof protobuf.Root & {
     fromDescriptor(set: protobuf.Message): protobuf.Root

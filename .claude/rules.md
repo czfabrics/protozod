@@ -81,10 +81,10 @@ Add new rules below as their own subsection — this file is already imported fr
 
 ## External protos
 
-- **A new external import is unfinished until `poc/external_proto` holds it.** Adding a
+- **A new external import is unfinished until `external_proto` holds it.** Adding a
   `Proto3ImportedType` with an `importPath` not yet listed in `EXTERNAL_PROTOS`
   (`dev/external_proto/update.sh`), or a bump of one already there, means adding that file
   and every file it imports to the manifest, pinned to a tag or a commit sha, then
   running `update-external-protos` from the dev shell in the same change.
-- **Never edit `poc/external_proto/proto/` or `external.binpb` by hand.** Both are the
+- **Never edit `external_proto/proto/` or `external.binpb` by hand.** Both are the
   script's output, and an edit there is lost on the next run.
