@@ -261,6 +261,107 @@ type used as a field or an rpc input/output throws, naming the import path. Exte
 imports (protovalidate, gateway annotations) are ignored by the codecs but kept in
 `protoset`.
 
+### gRPC server
+
+`RpcService` declares a service and its handlers together; `RpcServer` serves
+them on a `nice-grpc` server, with validation and reflection, without any
+`.proto` file or generated code.
+
+```ts
+import { RpcServer, RpcService, type RpcMiddleware } from '{{ pkg.name }}'
+import { createServer, ServerError, Status } from 'nice-grpc'
+import z from 'zod'
+
+type CallUuidExt = { callUuid: string }
+
+const setCallUuid: RpcMiddleware<{}, CallUuidExt> = async function* (
+    call,
+    context
+) {
+    const callUuid = crypto.randomUUID()
+
+    return yield* call.next(call.request, { ...context, callUuid })
+}
+
+const auth: RpcMiddleware<CallUuidExt, { user: string }> = async function* (
+    call,
+    context
+) {
+    const user = context.metadata.get('user')
+
+    if (user === undefined) {
+        throw new ServerError(Status.UNAUTHENTICATED, 'Missing user')
+    }
+
+    return yield* call.next(call.request, { ...context, user })
+}
+
+//// Services reached through `setCallUuid` declare its context extension once
+const AppRpcService = RpcService.withContext<CallUuidExt>()
+
+const UserService = AppRpcService.new(
+    {
+        name: 'UserService',
+        packageName: 'services.user.v1',
+        description: 'Manages users',
+        with: [auth],
+    },
+    function () {
+        this.newFunction(
+            {
+                name: 'GetUser',
+                input: z.object({ id: z.string() }),
+                output: z.object({ id: z.string(), owner: z.string() }),
+                http: { method: 'get' },
+            },
+            async function (input, context) {
+                return { id: input.id, owner: context.user }
+            }
+        )
+    }
+)
+
+const rpcServer = new RpcServer(createServer().use(setCallUuid))
+
+rpcServer.addService(new UserService())
+rpcServer.loadServices()
+
+await rpcServer.server.listen('0.0.0.0:50051')
+```
+
+- `RpcService.new` is `RpcService.withContext<{}>().new`, for a server with no
+  context extension.
+- `with` is checked at compile time: a middleware needing a context key no
+  earlier middleware sets is a type error.
+- A handler receives its input as parsed by `input` (`z.output`) and returns
+  what `output` parses (`z.input`). Without `input` it only receives the
+  context.
+- `inStream` and `outStream` turn the input or the output into an
+  `AsyncIterable`.
+- A call runs the server's `use` middlewares, then the service's `with`
+  middlewares, then validation, then the handler.
+- `http` adds a `google.api.http` annotation to
+  `/<http.pathPrefix>/<suffixPath>`, defaulting to
+  `/services.user.v1.UserService/GetUser`, with `body: "*"` unless the method is
+  `get` or `delete`.
+- `loadServices()` mounts every service and the reflection service. No service
+  can be added after it.
+
+`rpcServer.intoRawFiles()` returns one `zodToProto` input per package, to write
+the `.proto` files a gateway or another client is generated from:
+
+```ts
+import { zodToProto } from '{{ pkg.name }}'
+
+for (const raw of rpcServer.intoRawFiles()) {
+    const content = zodToProto(raw)
+    //// write `content` to `${raw.packageName.replaceAll('.', '/')}.proto`
+}
+```
+
+Settings given to `zodToProto` or `zodToRuntime` must also be given to
+`new RpcServer(server, settings)`, so both produce the same messages.
+
 ### gRPC Service with gRPC gateway annotations
 
 ```ts
