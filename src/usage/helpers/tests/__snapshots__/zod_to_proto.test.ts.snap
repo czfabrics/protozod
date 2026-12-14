@@ -105,15 +105,9 @@ message SynchronizeUsersTask {
 message PostAsyncTasksInputTask {
   oneof task {
     option (buf.validate.oneof).required = true;
-    SynchronizeUsersTask synchronize_users = 1 [
-      (buf.validate.field).required = true
-    ];
-    CreateWorkspaceTask create_workspace = 2 [
-      (buf.validate.field).required = true
-    ];
-    UpdateWorkspaceTask update_workspace = 3 [
-      (buf.validate.field).required = true
-    ];
+    SynchronizeUsersTask synchronize_users = 1;
+    CreateWorkspaceTask create_workspace = 2;
+    UpdateWorkspaceTask update_workspace = 3;
   }
 }
 

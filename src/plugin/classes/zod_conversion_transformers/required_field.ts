@@ -19,8 +19,9 @@ export class ZodRequiredFieldConversionTransformer implements ZodMessageFieldCon
         const hasPresence =
             protoDefinition.type.internalName === 'message' ||
             protoDefinition.type.internalName === 'imported_type'
+        const isOneOfSubField = protoDefinition.optionalState === 'NOT_NEEDED'
 
-        if (isOptional || !hasPresence) {
+        if (isOptional || !hasPresence || isOneOfSubField) {
             return protoDefinition
         }
 
