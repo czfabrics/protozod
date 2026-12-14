@@ -52,11 +52,8 @@ export class Proto3FieldProcessor {
                     { internalName: 'bytes' },
                     this.getScalarTypeReferenceString
                 )
-                .with(
-                    { internalName: 'message' },
-                    { internalName: 'enum' },
-                    (message) => message.name
-                )
+                .with({ internalName: 'message' }, (message) => message.name)
+                .with({ internalName: 'enum' }, (messageEnum) => messageEnum.getTypeReference())
                 .with({ internalName: 'repeated' }, () => 'repeated')
                 .with({ internalName: 'map' }, (map) => {
                     const keyType: string = this.getScalarTypeReferenceString(map.key)

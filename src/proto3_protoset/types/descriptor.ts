@@ -30,6 +30,7 @@ export type Proto3ProtosetMessageDescriptor = {
     name: string
     field: Proto3ProtosetFieldDescriptor[]
     nested_type: Proto3ProtosetMessageDescriptor[]
+    enum_type?: Proto3ProtosetEnumDescriptor[]
     oneof_decl: { name: string; options?: Proto3ProtosetOptions }[]
     options?: Proto3ProtosetOptions | { map_entry: true }
 }
@@ -59,7 +60,6 @@ export type Proto3ProtosetFileDescriptor = {
     syntax: 'proto3'
     dependency: string[]
     message_type: Proto3ProtosetMessageDescriptor[]
-    enum_type: Proto3ProtosetEnumDescriptor[]
     service: Proto3ProtosetServiceDescriptor[]
     options?: Proto3ProtosetOptions
 }

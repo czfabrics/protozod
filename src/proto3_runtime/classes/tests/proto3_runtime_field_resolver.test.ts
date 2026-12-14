@@ -111,7 +111,7 @@ describe('`Proto3RuntimeFieldResolver` test suite', () => {
 
         const result = resolver.resolveType(getField(userRole))
 
-        expect(result.toJSON()).toStrictEqual({ id: 1, type: 'UserRole' })
+        expect(result.toJSON()).toStrictEqual({ id: 1, type: 'UserRole.Value' })
     })
 
     test('Testing an imported type field', async ({ expect }) => {

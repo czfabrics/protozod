@@ -14,8 +14,13 @@ type DescriptorSet = {
         dependency?: string[]
         message_type?: {
             name: string
-            field?: { name: string; options?: Record<string, unknown> }[]
+            field?: {
+                name: string
+                type_name?: string
+                options?: Record<string, unknown>
+            }[]
             nested_type?: { name: string; options?: { map_entry?: boolean } }[]
+            enum_type?: { name: string; value?: { name: string; number?: number }[] }[]
             oneof_decl?: { name: string; options?: Record<string, unknown> }[]
         }[]
     }[]
@@ -111,5 +116,29 @@ describe('`Proto3ProtosetResolver` test suite', () => {
         expect(input?.oneof_decl?.[0]?.options?.['.buf.validate.oneof']).toStrictEqual({
             required: true,
         })
+    })
+
+    test('Testing that an enum is nested in a wrapper message of its name', async ({
+        expect,
+    }) => {
+        const set = getDescriptorSet()
+        const wrapper = set.file
+            .at(-1)
+            ?.message_type?.find((message) => message.name === 'PostAsyncTasksInputRole')
+        const role = getInputMessage(set)?.field?.find((field) => field.name === 'role')
+
+        expect(wrapper?.field).toBeUndefined()
+        expect(wrapper?.enum_type).toStrictEqual([
+            {
+                name: 'Value',
+                value: [
+                    { name: 'ADMIN', number: 0 },
+                    { name: 'VIEWER', number: 1 },
+                ],
+            },
+        ])
+        expect(role?.type_name).toBe(
+            '.services.synchronization.v1.PostAsyncTasksInputRole.Value'
+        )
     })
 })

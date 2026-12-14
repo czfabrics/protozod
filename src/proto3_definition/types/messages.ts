@@ -181,6 +181,8 @@ export const Proto3Message = {
     },
 } as const
 
+export const PROTO3_WRAPPED_ENUM_NAME = 'Value'
+
 export type Proto3Enum = {
     id: string
     internalName: 'enum'
@@ -193,6 +195,7 @@ export type Proto3Enum = {
     getDeepMessages(): readonly AnyProto3Message[]
     getDeepImportedTypes(): readonly Proto3ImportedType[]
     getDeepImportedTypesWithoutExtensions(): readonly Proto3ImportedType[]
+    getTypeReference(): string
     name: string
     fields: readonly Proto3EnumField[]
     extensions: readonly Proto3Extension[]
@@ -285,6 +288,9 @@ export const Proto3Enum = {
             },
             getDeepImportedTypesWithoutExtensions() {
                 return []
+            },
+            getTypeReference(this: ReadOnlyProto3Enum): string {
+                return `${this.name}.${PROTO3_WRAPPED_ENUM_NAME}`
             },
             ...params,
         }

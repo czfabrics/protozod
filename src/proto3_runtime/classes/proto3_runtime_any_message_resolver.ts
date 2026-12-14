@@ -8,11 +8,9 @@ export class Proto3RuntimeAnyMessageResolver {
     private readonly enumResolver = new Proto3RuntimeEnumResolver()
     private readonly messageResolver = new Proto3RuntimeMessageResolver()
 
-    public resolveType(
-        anyMessage: ReadOnlyAnyProto3Message
-    ): protobuf.Type | protobuf.Enum {
+    public resolveType(anyMessage: ReadOnlyAnyProto3Message): protobuf.Type {
         return match(anyMessage)
-            .returnType<protobuf.Type | protobuf.Enum>()
+            .returnType<protobuf.Type>()
             .with({ internalName: 'enum' }, (messageEnum) => {
                 return this.enumResolver.resolveType(messageEnum)
             })

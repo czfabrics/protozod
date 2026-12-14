@@ -1,9 +1,5 @@
 import type { ReadOnlyProto3File } from '#proto3_definition/types/file'
-import type {
-    ReadOnlyAnyProto3Message,
-    ReadOnlyProto3Enum,
-    ReadOnlyProto3Message,
-} from '#proto3_definition/types/messages'
+import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
 import type { ReadOnlyProto3ImportedType } from '#proto3_definition/types/types'
 import { Proto3ProtosetEnumResolver } from '#proto3_protoset/classes/proto3_protoset_enum_resolver'
 import { Proto3ProtosetMessageResolver } from '#proto3_protoset/classes/proto3_protoset_message_resolver'
@@ -58,18 +54,11 @@ export class Proto3ProtosetFileResolver {
             package: file.packageName,
             syntax: 'proto3',
             dependency: [...this.getUniqueImportPaths(file.getDeepImportedTypes())],
-            message_type: messages
-                .filter(
-                    (message): message is ReadOnlyProto3Message =>
-                        message.internalName === 'message'
-                )
-                .map((message) => messageResolver.resolveType(message)),
-            enum_type: messages
-                .filter(
-                    (message): message is ReadOnlyProto3Enum =>
-                        message.internalName === 'enum'
-                )
-                .map((messageEnum) => this.enumResolver.resolveType(messageEnum)),
+            message_type: messages.map((message) =>
+                message.internalName === 'message'
+                    ? messageResolver.resolveType(message)
+                    : this.enumResolver.resolveType(message)
+            ),
             service: file.services.map((service) => serviceResolver.resolveType(service)),
             options: getProtosetOptions(file.extensions),
         }

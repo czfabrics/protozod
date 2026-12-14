@@ -31,9 +31,11 @@ import "buf/validate/validate.proto";
 
 package services.authentication.v1;
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message User {
@@ -41,7 +43,7 @@ message User {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -97,9 +99,11 @@ service UserService {
   rpc GetUsers(google.protobuf.Empty) returns (stream GetUsersOutput) {}
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message GetUsersOutputUser {
@@ -107,7 +111,7 @@ message GetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -318,14 +322,16 @@ service UserService {
   }
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message AddUserInputUser {
   optional string full_name = 1;
-  UserRole role = 2 [
+  UserRole.Value role = 2 [
     (buf.validate.field).required = true
   ];
 }
@@ -413,9 +419,11 @@ service UserService2 {
   rpc GetUsers(google.protobuf.Empty) returns (UserPackageUserService2GetUsersOutput) {}
 }
 
-enum UserPackageUserService2GetUsersUserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserPackageUserService2GetUsersUserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message UserPackageUserService2GetUsersOutputUser {
@@ -423,7 +431,7 @@ message UserPackageUserService2GetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserPackageUserService2GetUsersUserRole role = 3 [
+  UserPackageUserService2GetUsersUserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -434,9 +442,11 @@ message UserPackageUserService2GetUsersOutput {
   ];
 }
 
-enum UserPackageUserServiceGetUsersUserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserPackageUserServiceGetUsersUserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message UserPackageUserServiceGetUsersOutputUser {
@@ -444,7 +454,7 @@ message UserPackageUserServiceGetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserPackageUserServiceGetUsersUserRole role = 3 [
+  UserPackageUserServiceGetUsersUserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -594,9 +604,11 @@ service UserService {
   }
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message User {
@@ -604,7 +616,7 @@ message User {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }

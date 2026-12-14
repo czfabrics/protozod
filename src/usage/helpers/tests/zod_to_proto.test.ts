@@ -671,8 +671,8 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
-        expect(result).toContain('enum GetUsersInputRole {')
-        expect(result).toContain('enum AccessRole {')
+        expect(result).toContain('message GetUsersInputRole {')
+        expect(result).toContain('message AccessRole {')
     })
 
     test('Testing that a key not surviving the snake case round trip is rejected', async ({

@@ -22,9 +22,8 @@ export const getTypeReference = function (item: ReadOnlyProto3MessageFieldType):
             { internalName: 'bytes' },
             (scalarType) => scalarType.name
         )
-        .with({ internalName: 'message' }, { internalName: 'enum' }, (message) => {
-            return message.name
-        })
+        .with({ internalName: 'message' }, (message) => message.name)
+        .with({ internalName: 'enum' }, (messageEnum) => messageEnum.getTypeReference())
         .with({ internalName: 'imported_type' }, (imported) => {
             //// the leading dot makes the reference absolute, so protobufjs looks the type up
             //// at the root it was added to rather than from the enclosing package

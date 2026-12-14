@@ -48,7 +48,7 @@ export class Proto3ProtosetFieldResolver {
             }))
             .with({ internalName: 'enum' }, (messageEnum) => ({
                 type: this.getType('enum'),
-                type_name: `.${this.context.packageName}.${messageEnum.name}`,
+                type_name: `.${this.context.packageName}.${messageEnum.getTypeReference()}`,
             }))
             .with({ internalName: 'imported_type' }, (imported) => ({
                 type:

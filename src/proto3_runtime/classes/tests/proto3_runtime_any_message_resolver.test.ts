@@ -33,7 +33,7 @@ describe('`Proto3RuntimeAnyMessageResolver` test suite', () => {
         })
     })
 
-    test('Testing that an enum resolves to an enum', async ({ expect }) => {
+    test('Testing that an enum resolves to its wrapper message', async ({ expect }) => {
         const resolver = new Proto3RuntimeAnyMessageResolver()
 
         const result = resolver.resolveType(
@@ -52,7 +52,9 @@ describe('`Proto3RuntimeAnyMessageResolver` test suite', () => {
             })
         )
 
-        expect(result).toBeInstanceOf(protobuf.Enum)
-        expect(result.toJSON()).toStrictEqual({ values: { ADMIN: 0 } })
+        expect(result).toBeInstanceOf(protobuf.Type)
+        expect(result.lookupEnum('Value').toJSON()).toStrictEqual({
+            values: { ADMIN: 0 },
+        })
     })
 })

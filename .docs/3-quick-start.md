@@ -29,9 +29,11 @@ import "buf/validate/validate.proto";
 
 package services.authentication.v1;
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message User {
@@ -39,7 +41,7 @@ message User {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }

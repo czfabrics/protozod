@@ -27,14 +27,19 @@ const getUserRoleEnum = function () {
 }
 
 describe('`Proto3RuntimeEnumResolver` test suite', () => {
-    test('Testing an enum', async ({ expect }) => {
+    test('Testing that an enum is wrapped in a message of its name', async ({
+        expect,
+    }) => {
         const resolver = new Proto3RuntimeEnumResolver()
 
         const result = resolver.resolveType(getUserRoleEnum())
 
-        expect(result).toBeInstanceOf(protobuf.Enum)
+        expect(result).toBeInstanceOf(protobuf.Type)
         expect(result.name).toBe('UserRole')
-        expect(result.toJSON()).toStrictEqual({ values: { ADMIN: 0, VIEWER: 1 } })
+        expect(result.toJSON()).toStrictEqual({
+            fields: {},
+            nested: { Value: { values: { ADMIN: 0, VIEWER: 1 } } },
+        })
     })
 
     test('Testing that the enum keeps the proto3 edition', async ({ expect }) => {
@@ -46,7 +51,7 @@ describe('`Proto3RuntimeEnumResolver` test suite', () => {
         root.resolveAll()
 
         //// a proto2 enum would be closed and emit its edition in the descriptor
-        expect(root.lookupEnum('demo.v1.UserRole').toJSON()).toStrictEqual({
+        expect(root.lookupEnum('demo.v1.UserRole.Value').toJSON()).toStrictEqual({
             values: { ADMIN: 0, VIEWER: 1 },
         })
     })
