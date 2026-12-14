@@ -207,7 +207,12 @@ export const Proto3MessageOneOfField = {
                 return this.subFields.map((field) => field.getDeepMessages()).flat()
             },
             getDeepImportedTypes() {
-                return this.subFields.map((field) => field.getDeepImportedTypes()).flat()
+                return [
+                    ...this.subFields.map((field) => field.getDeepImportedTypes()),
+                    ...this.extensions.map((extension) =>
+                        extension.getDeepImportedTypes()
+                    ),
+                ].flat()
             },
             getDeepImportedTypesWithoutExtensions() {
                 return this.subFields

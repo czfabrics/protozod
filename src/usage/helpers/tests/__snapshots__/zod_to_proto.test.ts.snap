@@ -453,6 +453,27 @@ message GetUsersOutput {
 }"
 `;
 
+exports[`\`zodToProto\` test suite > Testing that a one of annotation brings its import > result 1`] = `
+"syntax = "proto3";
+
+import "buf/validate/validate.proto";
+import "google/protobuf/empty.proto";
+
+package services.user.v1;
+
+service UserService {
+  rpc PostTasks(PostTasksInput) returns (google.protobuf.Empty) {}
+}
+
+message PostTasksInput {
+  oneof task {
+    option (buf.validate.oneof).required = true;
+    string label = 1;
+    int64 count = 2;
+  }
+}"
+`;
+
 exports[`\`zodToProto\` test suite > Testing type prefix (method only) > result 1`] = `
 "syntax = "proto3";
 

@@ -577,4 +577,33 @@ describe('`zodToProto` test suite', () => {
 
         expect(result).toMatchSnapshot('result')
     })
+
+    test('Testing that a one of annotation brings its import', async ({ expect }) => {
+        const result = zodToProto({
+            syntax: 'proto3',
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [
+                        {
+                            name: 'PostTasks',
+                            in: MessageIn.new(
+                                z.object({
+                                    task: pz.oneOfUnion([
+                                        ['label', z.string().optional()],
+                                        ['count', z.int().optional()],
+                                    ]),
+                                })
+                            ),
+                            inStream: false,
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(result).toContain('import "buf/validate/validate.proto";')
+        expect(result).toMatchSnapshot('result')
+    })
 })
