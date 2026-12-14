@@ -640,6 +640,40 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         })
     })
 
+    test('Testing that a non optional field at its proto3 default is not written', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+
+        const bytes = Input.encode({
+            userId: 0,
+            role: 'ADMIN',
+            tasks: [],
+            accesses: {},
+        }).finish()
+
+        expect(bytes).toHaveLength(0)
+    })
+
+    test('Testing that an optional field at its proto3 default is still written', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+
+        const value = {
+            userId: 0,
+            fullName: '',
+            role: 'ADMIN',
+            tasks: [],
+            accesses: {},
+        }
+
+        const bytes = Input.encode(value).finish()
+
+        expect([...bytes]).toStrictEqual([18, 0])
+        expect(Input.decode(bytes)).toStrictEqual(value)
+    })
+
     test('Testing that a nested type converts through its own override', async ({
         expect,
     }) => {

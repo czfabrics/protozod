@@ -35,6 +35,14 @@ export class Proto3RuntimeFieldResolver {
         return this.scalarFieldResolver.resolveProtoValue(field, value)
     }
 
+    public isOmittedDefault(field: protobuf.Field, protoValue: unknown): boolean {
+        if (this.isDynamicSize(field)) {
+            return false
+        }
+
+        return this.scalarFieldResolver.isOmittedDefault(field, protoValue)
+    }
+
     public resolveJsField(field: protobuf.Field, value: unknown): unknown {
         if (this.isDynamicSize(field)) {
             return this.dynamicSizeFieldResolver.resolveJsField(field, value)

@@ -83,7 +83,13 @@ export class Proto3RuntimeMessageResolver {
                 continue
             }
 
-            result[field.name] = this.fieldResolver.resolveProtoField(field, fieldValue)
+            const protoValue = this.fieldResolver.resolveProtoField(field, fieldValue)
+
+            if (this.fieldResolver.isOmittedDefault(field, protoValue)) {
+                continue
+            }
+
+            result[field.name] = protoValue
         }
 
         return result

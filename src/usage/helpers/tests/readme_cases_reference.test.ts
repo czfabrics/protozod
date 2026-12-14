@@ -23,14 +23,6 @@ const CASES_SHIPPING_UNUSED_IMPORTS = new Set([
     'Enforced typecheck',
 ])
 
-const CASES_WITH_A_PROTO3_DEFAULT_VALUE = new Set([
-    'Basic',
-    'gRPC Service',
-    'gRPC Service with gRPC gateway annotations',
-    'Type prefix',
-    'Enforced typecheck',
-])
-
 type CodecPair = {
     label: string
     value: unknown
@@ -202,16 +194,14 @@ describe.for(README_CASES)(
             }
         })
 
-        test(
-            'Testing that the runtime writes the same bytes as ts-proto',
-            { fails: CASES_WITH_A_PROTO3_DEFAULT_VALUE.has(readmeCase.name) },
-            ({ expect }) => {
-                for (const pair of getCodecPairs()) {
-                    expect(pair.encode(pair.value), pair.label).toStrictEqual(
-                        encodeWithTsProto(pair)
-                    )
-                }
+        test('Testing that the runtime writes the same bytes as ts-proto', ({
+            expect,
+        }) => {
+            for (const pair of getCodecPairs()) {
+                expect(pair.encode(pair.value), pair.label).toStrictEqual(
+                    encodeWithTsProto(pair)
+                )
             }
-        )
+        })
     }
 )
