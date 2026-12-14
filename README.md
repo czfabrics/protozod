@@ -873,7 +873,7 @@ unaffected — a message encoded here is byte-identical to one produced from the
 | `bytes`                                             | `Uint8Array`                 |                                                                       |
 | `int32`<br>`uint32`<br>`sint32`<br>`fixed32`<br>`sfixed32`<br>`float`<br>`double` | `number` |                                                            |
 | `int64`<br>`uint64`<br>`sint64`<br>`fixed64`<br>`sfixed64` | `number` or `bigint`  | `number` for `z.int()`, `bigint` for `z.int64()`/`z.uint64()`.        |
-| `enum`                                              | `string`                     | The value name (`'VIEWER'`), not its id.                              |
+| `enum`                                              | `string`                     | The value name (`'VIEWER'`), not its id. An id the schema does not declare throws on decode. |
 | `repeated`                                          | `Array`                      | Absent means `[]`.                                                    |
 | `map`                                               | `Record`                     | Keys are passed through verbatim, never camel cased. A 64-bit key decodes to its decimal string. |
 | `oneof`                                             | `{ $case, value }`           | The shape `pz.oneOfUnion` produces.                                   |

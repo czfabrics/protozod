@@ -436,20 +436,15 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         })
     })
 
-    test('Testing that an enum value absent from the schema survives a decode', async ({
+    test('Testing that an enum value absent from the schema is rejected on decode', async ({
         expect,
     }) => {
         const Input = getRoot().lookupType('demo.v1.Input')
 
-        //// field 3, varint 99: a value a newer peer knows and this schema does not
-        const decoded = Input.decode(Buffer.from('1863', 'hex'))
-
-        expect(decoded).toStrictEqual({
-            userId: 0,
-            role: 99,
-            tasks: [],
-            accesses: {},
-        })
+        //// field 3, varint 99
+        expect(() => Input.decode(Buffer.from('1863', 'hex'))).toThrowError(
+            /99.*"role".*0, 1/
+        )
     })
 
     test('Testing that a repeated field rejects a value that is not a list', async ({

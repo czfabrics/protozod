@@ -109,9 +109,22 @@ export class Proto3RuntimeScalarFieldResolver {
         return value
     }
 
-    private resolveJsEnumValue(enumType: protobuf.Enum, value: number): string | number {
-        //// proto3 enums stay open, so a value absent from the schema is legitimate and kept as is
-        return enumType.valuesById[value] ?? value
+    private resolveJsEnumValue(
+        field: protobuf.Field,
+        enumType: protobuf.Enum,
+        value: number
+    ): string {
+        const name = enumType.valuesById[value]
+
+        if (name === undefined) {
+            const ids = Object.keys(enumType.valuesById).join(', ')
+
+            throw new Error(
+                `Cannot decode ${value} for the enum field "${field.name}": expected one of [${ids}]`
+            )
+        }
+
+        return name
     }
 
     private resolveJsLongValue(
@@ -131,7 +144,7 @@ export class Proto3RuntimeScalarFieldResolver {
                 return value
             }
 
-            return this.resolveJsEnumValue(field.resolvedType, value)
+            return this.resolveJsEnumValue(field, field.resolvedType, value)
         }
 
         if (!this.isLongField(field)) {
