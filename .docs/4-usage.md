@@ -393,7 +393,7 @@ const result = zodToProto({
                         z.object({
                             users: z.array(User2),
                         })
-                    ),,
+                    ),
                 },
             ],
         },
