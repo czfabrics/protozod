@@ -45,7 +45,7 @@ import {
     type ZodStringFormat,
     type ZodTemplateLiteral,
 } from 'zod'
-import type { $ZodType, SomeType } from 'zod/v4/core'
+import type { SomeType } from 'zod/v4/core'
 
 type ZodChildRecordIntoTuple<TChildRecord extends SomeZodShape> = TuplifyUnion<
     TChildRecord[keyof TChildRecord]
@@ -171,8 +171,17 @@ type GetChildrenFromChildRecord<TZodType extends SomeType> =
         : []
 
 type ZodCategoryChildArray = ZodOneOfUnion
+type GetOneOfValues<TOptions extends readonly SomeType[]> = {
+    [TIndex in keyof TOptions]: TOptions[TIndex] extends SomeZodObject<{
+        $case: ZodLiteral<string>
+        value: infer TValue extends SomeType
+    }>
+        ? TValue
+        : SomeType
+}
+
 type GetChildrenFromChildArray<TZodType extends SomeType> =
-    TZodType extends SomeZodUnion<infer TChildArray> ? TChildArray : []
+    TZodType extends SomeZodUnion<infer TChildArray> ? GetOneOfValues<TChildArray> : []
 
 type GetChildZodType<
     TDirection extends ZodPassthroughDirection,
@@ -243,14 +252,18 @@ type TwoChildConditions = readonly [
     },
 ]
 
+type OneOfValueCondition =
+    | IntoSomeZodType<ZodCategoryNoChild>
+    | IntoSomeZodType<ZodCategoryChildRecord>
+    | IntoSomeZodType<ExcludeZodType<ZodCategoryTwoChildren, 'record'>>
+
 type ChildArrayConditions = readonly [
     {
         parent: SomeZodUnion
-        childConditions: SomeZodObject<{
-            $case: ZodLiteral<string>
-            value: $ZodType
-        }>[]
-        error: TypeDebuggingError<`You should use 'pz.oneOfUnion()' to make an union`>
+        childConditions: OneOfValueCondition[]
+        error: TypeDebuggingError<`You should use 'pz.oneOfUnion()' to make an union, whose values should be of these types '${ArrayToStringDisplay<
+            TuplifyUnion<GetZodTypeValue<OneOfValueCondition>>
+        >}'`>
     },
 ]
 

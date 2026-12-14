@@ -809,7 +809,7 @@ message GetUsersOutput {
 | `ZodReadonly`           |                                                                    | Same as `ZodPipe`.<br>                                                                                                                                               |
 | `ZodDefault`            |                                                                    | Same as `ZodPipe`.<br>                                                                                                                                               |
 | **Special Types**       |                                                                    |                                                                                                                                                                      |
-| `ZodDiscriminatedUnion` | `oneof my_field {}`                                                | **Not all cases are handled; use `pz.oneOfUnion()`.**<br>This method builds a `ZodDiscriminatedUnion` that matches the `ts-proto` feature `oneof=unions-value` type. |
+| `ZodDiscriminatedUnion` | `oneof my_field {}`                                                | **Not all cases are handled; use `pz.oneOfUnion()`.**<br>This method builds a `ZodDiscriminatedUnion` that matches the `ts-proto` feature `oneof=unions-value` type.<br>Values cannot be a map, an array or a set. |
 | ~~`ZodUnion`~~          | Not handled                                                        | Use `ZodOneOfUnion` instead.                                                                                                                                         |
 
 **Note:** Other Zod types are not handled.

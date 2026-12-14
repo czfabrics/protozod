@@ -799,6 +799,42 @@ describe('`zodToProto` test suite', () => {
         expect(result).not.toContain('optional repeated')
     })
 
+    test('Testing that a map or a repeated oneof member is rejected', async ({
+        expect,
+    }) => {
+        const convert = (input: z.ZodObject) =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                    },
+                ],
+            })
+
+        expect(() =>
+            convert(
+                z.object({
+                    target: pz.oneOfUnion([
+                        ['tags', z.array(z.string())],
+                        ['name', z.string()],
+                    ]),
+                })
+            )
+        ).toThrowError(/should be one of/)
+        expect(() =>
+            convert(
+                z.object({
+                    target: pz.oneOfUnion([
+                        ['scores', z.record(z.string(), z.string())],
+                        ['name', z.string()],
+                    ]),
+                })
+            )
+        ).toThrowError(/should be one of/)
+    })
+
     test('Testing that deprecated is written as the built-in option', async ({
         expect,
     }) => {

@@ -6,7 +6,7 @@ import {
 } from '#proto3_definition/types/fields'
 import type { ReadOnlyProto3Message } from '#proto3_definition/types/messages'
 import { assertsReversibleFieldKey } from '#zod_converter/asserts/reversible_field_key'
-import { assertsZodMessageFieldType } from '#zod_converter/asserts/zod_message_field_type'
+import { assertsZodMessageOneOfValueType } from '#zod_converter/asserts/zod_message_one_of_value_type'
 import { ZodMessageFieldConverter } from '#zod_converter/classes/zod_message_field_converter'
 import { getZodSchemaComments } from '#zod_converter/helpers/get_zod_schema_comments'
 import type { ZodConversionContext } from '#zod_converter/types/conversion'
@@ -44,7 +44,7 @@ export class ZodMessageOneOfFieldConverter {
             this.transformationReuseStrategies
         )
 
-        assertsZodMessageFieldType(this.context, schema)
+        assertsZodMessageOneOfValueType(this.context, schema)
 
         const subField = converter.convert(key, schema, 'NOT_NEEDED')
 
