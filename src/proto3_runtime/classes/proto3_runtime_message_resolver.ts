@@ -215,7 +215,9 @@ export class Proto3RuntimeMessageResolver {
                 length?: number
             ) => {
                 const reader =
-                    input instanceof protobuf.Reader ? input : protobuf.Reader.create(input)
+                    input instanceof protobuf.Reader
+                        ? input
+                        : protobuf.Reader.create(input)
                 const activeMembers = this.getActiveOneOfMembers(type, reader, length)
 
                 return this.resolveJsShape(type, decode(reader, length), activeMembers)

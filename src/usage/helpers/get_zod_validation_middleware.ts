@@ -53,7 +53,9 @@ const parseStream = async function* <TValue>(
     }
 }
 
-export const getZodValidationMiddleware = function (raw: Proto3RawFile): ServerMiddleware {
+export const getZodValidationMiddleware = function (
+    raw: Proto3RawFile
+): ServerMiddleware {
     const methodSchemas = getMethodSchemas(raw)
 
     return async function* (call, context) {

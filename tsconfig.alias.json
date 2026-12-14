@@ -10,7 +10,7 @@
             "#proto3_runtime/*": ["./src/proto3_runtime/*"],
             "#usage/*": ["./src/usage/*"],
             "#zod/*": ["./src/zod/*"],
-            "#zod_converter/*": ["./src/zod_converter/*"],
-        },
-    },
+            "#zod_converter/*": ["./src/zod_converter/*"]
+        }
+    }
 }

@@ -15,7 +15,9 @@ export class Proto3ProtosetServiceResolver {
             : `.${this.context.packageName}.${type.name}`
     }
 
-    public resolveType(service: ReadOnlyProto3RpcService): Proto3ProtosetServiceDescriptor {
+    public resolveType(
+        service: ReadOnlyProto3RpcService
+    ): Proto3ProtosetServiceDescriptor {
         return {
             name: service.name,
             method: service.functions.map((rpcFunction) => ({
