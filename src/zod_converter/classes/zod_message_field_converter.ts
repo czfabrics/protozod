@@ -58,10 +58,13 @@ export class ZodMessageFieldConverter {
             this.transformationReuseStrategies
         )
 
-        optionalState ??= isZodSchemaOptional(rootSchema) ? 'PRESENT' : 'NONE'
-
         const index = this.message.getNextIndex()
         const type = converter.convert(key, deepSchema)
+
+        optionalState ??=
+            isZodSchemaOptional(rootSchema) && type.internalName !== 'map'
+                ? 'PRESENT'
+                : 'NONE'
 
         const field = Proto3MessageField.new({
             index,

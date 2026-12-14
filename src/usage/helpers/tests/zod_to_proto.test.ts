@@ -749,6 +749,32 @@ describe('`zodToProto` test suite', () => {
         ).not.toThrow()
     })
 
+    test('Testing that an optional map is written without a label', async ({
+        expect,
+    }) => {
+        const result = zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [
+                        {
+                            name: 'GetUsers',
+                            in: MessageIn.new(
+                                z.object({
+                                    scores: z.record(z.string(), z.string()).optional(),
+                                })
+                            ),
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(result).toContain('  map<string, string> scores = 1;')
+        expect(result).not.toContain('optional map')
+    })
+
     test('Testing that deprecated is written as the built-in option', async ({
         expect,
     }) => {
