@@ -46,6 +46,10 @@ export default mergeConfig(
         ],
         test: {
             name: packageInfo.name,
+            typecheck: {
+                enabled: true,
+                tsconfig: './tsconfig.typecheck.json',
+            },
         },
     })
 )
