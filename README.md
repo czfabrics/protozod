@@ -40,6 +40,7 @@
 	* [Runtime](#runtime)
 * [Plugin](#plugin)
 	* [Custom Type](#custom-type)
+	* [Void type](#void-type)
 	* [Absent value](#absent-value)
 	* [Custom Extension](#custom-extension)
 	* [Zod Conversion Transformer](#zod-conversion-transformer)
@@ -924,6 +925,24 @@ export const Proto3Empty = {
     },
 } as const
 ```
+
+### Void type
+
+A function without `in` or `out` takes `google.protobuf.Empty` there. The
+`protoVoidType` setting replaces it with any `Proto3ImportedType` or
+`Proto3Message`, for both `zodToProto` and `zodToRuntime`:
+
+```ts
+zodToProto(<...>, {
+    protoVoidType: Proto3ImportedType.new({
+        importPath: 'acme/common/v1/void.proto',
+        typeReference: 'acme.common.v1.Void',
+    }),
+})
+```
+
+`zodToRuntime` only resolves the `protobufjs` well-known google types: any other
+imported type throws there, naming its import path.
 
 ### Absent value
 
