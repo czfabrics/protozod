@@ -859,6 +859,8 @@ roles: z.array(
 came from rather than the protobuf wire representation. The wire format itself is
 unaffected — a message encoded here is byte-identical to one produced from the generated
 `.proto`.
+Decoded values aim to match the code ts-proto generates with the options listed in
+[docs/ts_proto_runtime.md](docs/ts_proto_runtime.md).
 
 | Proto3                                              | JS at runtime                | Notice                                                              |
 | --------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------- |
