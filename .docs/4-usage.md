@@ -779,7 +779,7 @@ message UserRole {
   }
 }
 
-message User {
+message GetUsersOutputUser {
   int64 id = 1;
   optional string full_name = 2;
   UserRole.Value role = 3 [
@@ -790,7 +790,7 @@ message User {
 }
 
 message GetUsersOutput {
-  repeated User users = 1;
+  repeated GetUsersOutputUser users = 1;
 }
 ```
 
