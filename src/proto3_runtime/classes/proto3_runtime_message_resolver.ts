@@ -3,11 +3,16 @@ import type { ReadOnlyProto3Message } from '#proto3_definition/types/messages'
 import { Proto3RuntimeFieldResolver } from '#proto3_runtime/classes/proto3_runtime_field_resolver'
 import { isUnknownRecord } from '#proto3_runtime/helpers/is_unknown_record'
 import { pinProto3Edition } from '#proto3_runtime/helpers/pin_proto3_edition'
+import type { Proto3RuntimeAbsentValueStrategy } from '#proto3_runtime/types/absent_value'
 import { camelCase, snakeCase } from 'change-case'
 import * as protobuf from 'protobufjs'
 
 export class Proto3RuntimeMessageResolver {
     private readonly fieldResolver = new Proto3RuntimeFieldResolver()
+
+    public constructor(
+        private readonly absentValueStrategy: Proto3RuntimeAbsentValueStrategy
+    ) {}
 
     public resolveType(message: ReadOnlyProto3Message): protobuf.Type {
         const type = pinProto3Edition(new protobuf.Type(message.name))
@@ -115,6 +120,25 @@ export class Proto3RuntimeMessageResolver {
         return activeMembers
     }
 
+    //// protobufjs presets every repeated and map field, and the wire cannot tell empty from absent
+    private isAbsent(field: protobuf.Field, source: UnknownRecord): boolean {
+        if (!Object.prototype.hasOwnProperty.call(source, field.name)) {
+            return true
+        }
+
+        const value = source[field.name]
+
+        if (field.map) {
+            return isUnknownRecord(value) && Object.keys(value).length === 0
+        }
+
+        if (field.repeated) {
+            return Array.isArray(value) && value.length === 0
+        }
+
+        return false
+    }
+
     private resolveJsShape(
         type: protobuf.Type,
         message: unknown,
@@ -142,10 +166,8 @@ export class Proto3RuntimeMessageResolver {
                 continue
             }
 
-            const isPresent = Object.prototype.hasOwnProperty.call(source, field.name)
-
-            if (!isPresent) {
-                const absentValue = this.fieldResolver.getAbsentValue(field)
+            if (this.isAbsent(field, source)) {
+                const absentValue = this.absentValueStrategy.getAbsentValue(field)
 
                 if (absentValue !== undefined) {
                     result[camelCase(field.name)] = absentValue

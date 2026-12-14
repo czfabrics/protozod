@@ -11,9 +11,10 @@ export const zodToRuntime = function (
     raw: Proto3RawFile,
     settings?: Partial<UsageSettings>
 ): ZodRuntimeDefinition {
-    const file = Proto3RawFile.into(raw, getFullUsageSettings(settings))
+    const fullSettings = getFullUsageSettings(settings)
+    const file = Proto3RawFile.into(raw, fullSettings)
 
-    const runtimeResolver = new Proto3RuntimeResolver()
+    const runtimeResolver = new Proto3RuntimeResolver(fullSettings.absentValueStrategy)
     const protosetResolver = new Proto3ProtosetResolver()
 
     const runtime = runtimeResolver.resolveType(file)

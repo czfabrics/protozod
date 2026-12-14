@@ -111,6 +111,9 @@ is declared `full_name` and decodes back to `fullName`. A key whose casing does 
 trip through `snakeCase`/`camelCase` — an acronym such as `userID`, or a snake_case key —
 makes the conversion throw: write it `userId`.
 
+The value an absent field decodes to can be changed: see
+[Absent value](#absent-value).
+
 **Note on 64-bit integers.** A value outside the safe integer range decoded for a
 `z.int()` field throws, validation or not.
 

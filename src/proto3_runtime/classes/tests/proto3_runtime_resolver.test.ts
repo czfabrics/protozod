@@ -6,6 +6,7 @@ import { Proto3Message } from '#proto3_definition/types/messages'
 import { Proto3StringType } from '#proto3_definition/types/scalar_standalones'
 import { Proto3RpcService } from '#proto3_definition/types/service'
 import { Proto3ImportedType } from '#proto3_definition/types/types'
+import { Proto3RuntimeDefaultAbsentValueStrategy } from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
 import { Proto3RuntimeResolver } from '#proto3_runtime/classes/proto3_runtime_resolver'
 import type { ReadOnlyProto3ImportedType } from '#proto3_definition/types/types'
 import { describe, test } from 'vitest'
@@ -64,7 +65,9 @@ const getFile = function (
 
 describe('`Proto3RuntimeResolver` test suite', () => {
     test('Testing the produced gRPC service definition shape', async ({ expect }) => {
-        const resolver = new Proto3RuntimeResolver()
+        const resolver = new Proto3RuntimeResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const result = resolver.resolveType(getFile(Proto3Empty.useType()))
 
@@ -79,7 +82,9 @@ describe('`Proto3RuntimeResolver` test suite', () => {
     })
 
     test('Testing the request serializer round trip', async ({ expect }) => {
-        const resolver = new Proto3RuntimeResolver()
+        const resolver = new Proto3RuntimeResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const result = resolver.resolveType(getFile(Proto3Empty.useType()))
         const method = result.services[SERVICE_FULL_NAME]?.['PostAsyncTasks']
@@ -92,7 +97,9 @@ describe('`Proto3RuntimeResolver` test suite', () => {
     })
 
     test('Testing that the imported response type resolves', async ({ expect }) => {
-        const resolver = new Proto3RuntimeResolver()
+        const resolver = new Proto3RuntimeResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const result = resolver.resolveType(getFile(Proto3Empty.useType()))
         const method = result.services[SERVICE_FULL_NAME]?.['PostAsyncTasks']
@@ -106,7 +113,9 @@ describe('`Proto3RuntimeResolver` test suite', () => {
     })
 
     test('Testing that both streaming flags reach the definition', async ({ expect }) => {
-        const resolver = new Proto3RuntimeResolver()
+        const resolver = new Proto3RuntimeResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const result = resolver.resolveType(getFile(Proto3Empty.useType(), true, true))
         const method = result.services[SERVICE_FULL_NAME]?.['PostAsyncTasks']
@@ -118,7 +127,9 @@ describe('`Proto3RuntimeResolver` test suite', () => {
     test('Testing that an unbundled imported type throws a named error', async ({
         expect,
     }) => {
-        const resolver = new Proto3RuntimeResolver()
+        const resolver = new Proto3RuntimeResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const custom = Proto3ImportedType.new({
             importPath: 'acme/custom.proto',

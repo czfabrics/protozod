@@ -5,7 +5,6 @@ import type {
 import { Proto3RuntimeBigIntField } from '#proto3_runtime/classes/proto3_runtime_bigint_field'
 import { getTypeReference } from '#proto3_runtime/helpers/get_type_reference'
 import { isBigIntField } from '#proto3_runtime/helpers/is_bigint_field'
-import { isOptionalField } from '#proto3_runtime/helpers/is_optional_field'
 import type { Proto3RuntimeLongValue } from '#proto3_runtime/types/codec'
 import * as protobuf from 'protobufjs'
 const LONG_FIELD_TYPES = ['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64'] as const
@@ -32,38 +31,6 @@ export class Proto3RuntimeScalarFieldResolver {
         }
 
         return new FieldClass(field.key, field.index, typeReference)
-    }
-
-    public getAbsentValue(field: protobuf.Field): unknown {
-        if (isOptionalField(field)) {
-            return undefined
-        }
-
-        if (field.resolvedType instanceof protobuf.Enum) {
-            return field.resolvedType.valuesById[0] ?? 0
-        }
-
-        if (field.resolvedType instanceof protobuf.Type) {
-            return undefined
-        }
-
-        if (field.type === 'string') {
-            return ''
-        }
-
-        if (field.type === 'bool') {
-            return false
-        }
-
-        if (field.type === 'bytes') {
-            return new Uint8Array()
-        }
-
-        if (isBigIntField(field)) {
-            return 0n
-        }
-
-        return 0
     }
 
     private isLongField(field: protobuf.Field): boolean {

@@ -10,6 +10,7 @@ import {
     Proto3Int64Type,
     Proto3StringType,
 } from '#proto3_definition/types/scalar_standalones'
+import { Proto3RuntimeDefaultAbsentValueStrategy } from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
 import { Proto3RuntimeFieldResolver } from '#proto3_runtime/classes/proto3_runtime_field_resolver'
 import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
 import type { ReadOnlyProto3MessageFieldType } from '#proto3_definition/types/fields'
@@ -51,7 +52,11 @@ const getValueType = function (type: ReadOnlyProto3MessageFieldType) {
 
     const root = new protobuf.Root()
 
-    root.define('demo.v1').add(new Proto3RuntimeMessageResolver().resolveType(message))
+    root.define('demo.v1').add(
+        new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        ).resolveType(message)
+    )
     root.resolveAll()
 
     return root.lookupType('demo.v1.Holder')

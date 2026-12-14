@@ -13,6 +13,7 @@ import {
     Proto3StringType,
     Proto3UInt64Type,
 } from '#proto3_definition/types/scalar_standalones'
+import { Proto3RuntimeDefaultAbsentValueStrategy } from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
 import { Proto3RuntimeEnumResolver } from '#proto3_runtime/classes/proto3_runtime_enum_resolver'
 import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
 import type { ReadOnlyProto3Message } from '#proto3_definition/types/messages'
@@ -182,7 +183,9 @@ const getCodecMessages = function (): readonly ReadOnlyProto3Message[] {
 }
 
 const getRoot = function () {
-    const resolver = new Proto3RuntimeMessageResolver()
+    const resolver = new Proto3RuntimeMessageResolver(
+        new Proto3RuntimeDefaultAbsentValueStrategy()
+    )
 
     const root = new protobuf.Root()
     const namespace = root.define('demo.v1')
@@ -209,7 +212,9 @@ const getNativeRoot = function () {
 
 describe('`Proto3RuntimeMessageResolver` test suite', () => {
     test('Testing a plain message', async ({ expect }) => {
-        const resolver = new Proto3RuntimeMessageResolver()
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const message = Proto3Message.new({
             name: 'User',
@@ -252,7 +257,9 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
     })
 
     test('Testing a message holding a one of field', async ({ expect }) => {
-        const resolver = new Proto3RuntimeMessageResolver()
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const message = Proto3Message.new({
             name: 'PostAsyncTasksInputTask',
@@ -310,7 +317,9 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
     })
 
     test('Testing that a one of binds its sub fields to the type', async ({ expect }) => {
-        const resolver = new Proto3RuntimeMessageResolver()
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const result = resolver.resolveType(getOneOfTaskMessage())
 
@@ -324,7 +333,9 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
     test('Testing that a repeated scalar keeps the proto3 packed encoding', async ({
         expect,
     }) => {
-        const resolver = new Proto3RuntimeMessageResolver()
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const message = Proto3Message.new({
             name: 'Scores',
@@ -545,7 +556,9 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
     test('Testing that 64-bit map keys decode back to their decimal value', async ({
         expect,
     }) => {
-        const resolver = new Proto3RuntimeMessageResolver()
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const message = Proto3Message.new({
             name: 'Ledger',

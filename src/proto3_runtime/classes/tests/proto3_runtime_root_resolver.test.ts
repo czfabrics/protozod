@@ -7,6 +7,7 @@ import { Proto3Message } from '#proto3_definition/types/messages'
 import { Proto3StringType } from '#proto3_definition/types/scalar_standalones'
 import { Proto3RpcService } from '#proto3_definition/types/service'
 import { Proto3ImportedType } from '#proto3_definition/types/types'
+import { Proto3RuntimeDefaultAbsentValueStrategy } from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
 import { Proto3RuntimeAnyMessageResolver } from '#proto3_runtime/classes/proto3_runtime_any_message_resolver'
 import { Proto3RuntimeRootResolver } from '#proto3_runtime/classes/proto3_runtime_root_resolver'
 import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
@@ -72,7 +73,9 @@ const getFunction = function (
 
 describe('`Proto3RuntimeRootResolver` test suite', () => {
     test('Testing the package name nesting', async ({ expect }) => {
-        const resolver = new Proto3RuntimeRootResolver()
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const root = resolver.resolveType(getFile([], [getUserMessage()]))
 
@@ -104,7 +107,9 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
     test('Testing that a message referenced twice is emitted once', async ({
         expect,
     }) => {
-        const resolver = new Proto3RuntimeRootResolver()
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const user = getUserMessage()
         const root = resolver.resolveType(
@@ -143,7 +148,9 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
             getFunction('PostUsers', user),
         ])
 
-        const resolver = new Proto3RuntimeAnyMessageResolver()
+        const resolver = new Proto3RuntimeAnyMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
         const namespace = new protobuf.Root().define('services.authentication.v1')
 
         expect(() => {
@@ -156,7 +163,9 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
     test('Testing that an extension import is not loaded at runtime', async ({
         expect,
     }) => {
-        const resolver = new Proto3RuntimeRootResolver()
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const validatedUser = Proto3Message.new({
             name: 'User',
@@ -176,14 +185,18 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
             comments: [],
         })
 
-        const root = resolver.resolveType(getFile([getFunction('GetUsers', validatedUser)]))
+        const root = resolver.resolveType(
+            getFile([getFunction('GetUsers', validatedUser)])
+        )
 
         expect(root.lookup('.buf.validate.field')).toBeNull()
         expect(root.lookup('.google.protobuf.Empty')).not.toBeNull()
     })
 
     test('Testing that a repeated import path is registered once', async ({ expect }) => {
-        const resolver = new Proto3RuntimeRootResolver()
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const user = getUserMessage()
         const root = resolver.resolveType(
@@ -196,7 +209,9 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
     test('Testing that the resolved root carries the installed codecs', async ({
         expect,
     }) => {
-        const resolver = new Proto3RuntimeRootResolver()
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const root = resolver.resolveType(getFile([], [getUserMessage()]))
         const User = root.lookupType('services.authentication.v1.User')
@@ -209,7 +224,9 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
     test('Testing that an unbundled imported type throws a named error', async ({
         expect,
     }) => {
-        const resolver = new Proto3RuntimeRootResolver()
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
 
         const custom = Proto3ImportedType.new({
             importPath: 'acme/custom.proto',

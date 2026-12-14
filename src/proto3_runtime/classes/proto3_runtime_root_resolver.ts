@@ -3,10 +3,15 @@ import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages
 import type { ReadOnlyProto3ImportedType } from '#proto3_definition/types/types'
 import { Proto3RuntimeAnyMessageResolver } from '#proto3_runtime/classes/proto3_runtime_any_message_resolver'
 import { Proto3RuntimeServiceResolver } from '#proto3_runtime/classes/proto3_runtime_service_resolver'
+import type { Proto3RuntimeAbsentValueStrategy } from '#proto3_runtime/types/absent_value'
 import type { Proto3RuntimeNested } from '#proto3_runtime/types/descriptor'
 import * as protobuf from 'protobufjs'
 
 export class Proto3RuntimeRootResolver {
+    public constructor(
+        private readonly absentValueStrategy: Proto3RuntimeAbsentValueStrategy
+    ) {}
+
     //// `getDeepMessages` concatenates every branch it walks, so a message reused by two
     //// functions comes back twice and protobufjs rejects the duplicate name
     private getUniqueMessages(
@@ -44,7 +49,9 @@ export class Proto3RuntimeRootResolver {
     }
 
     public resolveType(file: ReadOnlyProto3File): protobuf.Root {
-        const anyMessageResolver = new Proto3RuntimeAnyMessageResolver()
+        const anyMessageResolver = new Proto3RuntimeAnyMessageResolver(
+            this.absentValueStrategy
+        )
         const serviceResolver = new Proto3RuntimeServiceResolver()
 
         const root = new protobuf.Root()

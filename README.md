@@ -40,6 +40,7 @@
 	* [Runtime](#runtime)
 * [Plugin](#plugin)
 	* [Custom Type](#custom-type)
+	* [Absent value](#absent-value)
 	* [Custom Extension](#custom-extension)
 	* [Zod Conversion Transformer](#zod-conversion-transformer)
 		* [Writing a transformer](#writing-a-transformer)
@@ -884,6 +885,9 @@ is declared `full_name` and decodes back to `fullName`. A key whose casing does 
 trip through `snakeCase`/`camelCase` — an acronym such as `userID`, or a snake_case key —
 makes the conversion throw: write it `userId`.
 
+The value an absent field decodes to can be changed: see
+[Absent value](#absent-value).
+
 **Note on 64-bit integers.** A value outside the safe integer range decoded for a
 `z.int()` field throws, validation or not.
 
@@ -920,6 +924,26 @@ export const Proto3Empty = {
     },
 } as const
 ```
+
+### Absent value
+
+The value an absent field decodes to at runtime comes from the
+`absentValueStrategy` setting of `zodToRuntime`. The default strategy returns a
+copy of the matching entry of `PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES`, and
+`undefined` leaves the key out. Pass your own values to change them:
+
+```ts
+zodToRuntime(<...>, {
+    absentValueStrategy: new Proto3RuntimeDefaultAbsentValueStrategy({
+        ...PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES,
+        bytes: Buffer.alloc(0),
+    }),
+})
+```
+
+An enum always falls back to its value numbered 0. To change that too, implement
+`Proto3RuntimeAbsentValueStrategy`, whose `getAbsentValue(field)` receives the
+`protobufjs` field.
 
 ### Custom Extension
 

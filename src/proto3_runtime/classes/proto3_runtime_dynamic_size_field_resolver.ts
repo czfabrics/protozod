@@ -58,18 +58,6 @@ export class Proto3RuntimeDynamicSizeFieldResolver {
             .exhaustive()
     }
 
-    public getAbsentValue(field: protobuf.Field): unknown {
-        if (field.map) {
-            return {}
-        }
-
-        if (field.repeated) {
-            return []
-        }
-
-        throw makeNotDynamicSizeError(field)
-    }
-
     private resolveProtoMap(field: protobuf.Field, value: UnknownRecord): UnknownRecord {
         const entries = Object.entries(value).map(([key, entryValue]) => [
             key,

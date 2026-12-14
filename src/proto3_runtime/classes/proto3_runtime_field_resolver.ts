@@ -27,14 +27,6 @@ export class Proto3RuntimeFieldResolver {
             .otherwise(() => this.scalarFieldResolver.resolveType(field))
     }
 
-    public getAbsentValue(field: protobuf.Field): unknown {
-        if (this.isDynamicSize(field)) {
-            return this.dynamicSizeFieldResolver.getAbsentValue(field)
-        }
-
-        return this.scalarFieldResolver.getAbsentValue(field)
-    }
-
     public resolveProtoField(field: protobuf.Field, value: unknown): unknown {
         if (this.isDynamicSize(field)) {
             return this.dynamicSizeFieldResolver.resolveProtoField(field, value)

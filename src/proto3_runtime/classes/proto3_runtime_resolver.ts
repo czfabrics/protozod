@@ -1,14 +1,19 @@
 import type { ReadOnlyProto3File } from '#proto3_definition/types/file'
 import { Proto3RuntimeRootResolver } from '#proto3_runtime/classes/proto3_runtime_root_resolver'
+import type { Proto3RuntimeAbsentValueStrategy } from '#proto3_runtime/types/absent_value'
 import type { Proto3RuntimeDefinition } from '#proto3_runtime/types/runtime'
 import type { MethodDefinition, ServiceDefinition } from '@grpc/grpc-js'
 import { camelCase } from 'change-case'
 
 export class Proto3RuntimeResolver {
+    public constructor(
+        private readonly absentValueStrategy: Proto3RuntimeAbsentValueStrategy
+    ) {}
+
     public resolveType(file: ReadOnlyProto3File): Proto3RuntimeDefinition {
         file = file.propagateTypePrefix()
 
-        const resolver = new Proto3RuntimeRootResolver()
+        const resolver = new Proto3RuntimeRootResolver(this.absentValueStrategy)
         const root = resolver.resolveType(file)
 
         root.resolveAll()
