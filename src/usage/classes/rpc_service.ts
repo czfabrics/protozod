@@ -1,4 +1,3 @@
-import { Proto3HttpAnnotation } from '#plugin/types/google_api_annotations'
 import type { CheckRpcMiddlewareConsistency } from '#usage/types/rpc_middleware_consistency'
 import type { RpcContextExt } from '#usage/types/rpc_context_ext'
 import type { RpcFunctionContext } from '#usage/types/rpc_function_context'
@@ -9,8 +8,7 @@ import type {
 import type { AnyRpcMiddleware } from '#usage/types/rpc_middleware'
 import type { GetRpcMiddlewareContextExtOutput } from '#usage/types/rpc_middleware_context_ext_output'
 import type { RpcServiceContext } from '#usage/types/rpc_service_context'
-import type { Proto3RpcRawFunction } from '#usage/types/functions'
-import { MessageIn, MessageOut } from '#usage/types/messages'
+import { RpcContract, type RpcContractFunctions } from '#usage/types/rpc_contract'
 import type { Proto3RpcRawService } from '#usage/types/services'
 import type { CheckZodSchemaCompatibility } from '#zod_converter/types/check'
 import type { SomeType } from 'zod/v4/core'
@@ -18,14 +16,6 @@ import type { SomeType } from 'zod/v4/core'
 type RpcRegisteredFunction<TContextExt extends RpcContextExt> = {
     context: RpcFunctionContext
     handler: AnyRpcFunctionHandler<TContextExt>
-}
-
-const intoComments = function (description: string | string[] | undefined): string[] {
-    if (description === undefined) {
-        return []
-    }
-
-    return typeof description === 'string' ? [description] : description
 }
 
 export class RpcService<
@@ -37,7 +27,22 @@ export class RpcService<
     public constructor(public readonly context: RpcServiceContext<TContextExtInput>) {}
 
     public get fullName(): string {
-        return `${this.context.packageName}.${this.context.name}`
+        return RpcContract.getFullName(this.contract)
+    }
+
+    public get contract(): RpcContract {
+        const { with: _middlewares, ...description } = this.context
+
+        return {
+            ...description,
+            functions: Object.fromEntries(
+                Object.entries(this.#functions).map(([name, { context }]) => {
+                    const { name: _name, ...rpcFunction } = context
+
+                    return [name, rpcFunction]
+                })
+            ),
+        }
     }
 
     public get functions(): Readonly<Record<string, RpcFunctionContext>> {
@@ -83,49 +88,7 @@ export class RpcService<
     }
 
     public intoRawService(): Proto3RpcRawService {
-        const httpPathPrefix = this.context.http?.pathPrefix ?? this.fullName
-
-        const functions = Object.values(this.#functions).map(
-            ({ context }): Proto3RpcRawFunction => {
-                const extensions = []
-
-                if (context.http !== undefined) {
-                    const { method, suffixPath } = context.http
-                    const path = `/${httpPathPrefix}/${suffixPath ?? context.name}`
-                    const hasBody = method !== 'get' && method !== 'delete'
-
-                    extensions.push(
-                        Proto3HttpAnnotation.useExtension({
-                            [method]: path,
-                            ...(hasBody ? { body: '*' } : {}),
-                        } as Parameters<typeof Proto3HttpAnnotation.useExtension>[0])
-                    )
-                }
-
-                return {
-                    name: context.name,
-                    typePrefix: context.name,
-                    in:
-                        context.input === undefined
-                            ? undefined
-                            : MessageIn.new(context.input),
-                    inStream: context.inStream ?? false,
-                    out:
-                        context.output === undefined
-                            ? undefined
-                            : MessageOut.new(context.output),
-                    outStream: context.outStream ?? false,
-                    extensions,
-                    comments: intoComments(context.description),
-                }
-            }
-        )
-
-        return {
-            name: this.context.name,
-            functions,
-            comments: intoComments(this.context.description),
-        }
+        return RpcContract.intoRawService(this.contract)
     }
 
     public static withContext<
@@ -140,12 +103,45 @@ export class RpcService<
                     }
                 } as never
             },
+            implement: (contract, context, handlers) => {
+                return class extends RpcService<TContextExtInput> {
+                    public constructor() {
+                        super({
+                            ...contract,
+                            with: context.with,
+                        } as RpcServiceContext<TContextExtInput>)
+
+                        for (const [name, rpcFunction] of Object.entries(
+                            contract.functions
+                        )) {
+                            this.newFunction(
+                                { ...rpcFunction, name } as never,
+                                handlers[name] as never
+                            )
+                        }
+                    }
+                } as never
+            },
         }
     }
 
     public static get new(): RpcServiceFactory<{}>['new'] {
         return RpcService.withContext<{}>().new
     }
+
+    public static get implement(): RpcServiceFactory<{}>['implement'] {
+        return RpcService.withContext<{}>().implement
+    }
+}
+
+export type RpcContractImplementation<
+    TContextExt extends RpcContextExt,
+    TFunctions extends RpcContractFunctions,
+> = {
+    [TName in keyof TFunctions & string]: RpcFunctionImplementation<
+        TContextExt,
+        TFunctions[TName] & { name: TName }
+    >
 }
 
 export type RpcServiceFactory<TContextExtInput extends RpcContextExt> = {
@@ -159,6 +155,19 @@ export type RpcServiceFactory<TContextExtInput extends RpcContextExt> = {
                 CheckRpcMiddlewareConsistency<TContextExtInput, TMiddlewares>
         },
         extendFn: (this: RpcService<TContextExtInput, TContextExtOutput>) => void
+    ) => RpcServiceClass<TContextExtInput, TContextExtOutput>
+    implement: <
+        const TFunctions extends RpcContractFunctions,
+        const TMiddlewares extends readonly AnyRpcMiddleware[],
+        TContextExtOutput extends RpcContextExt = TContextExtInput &
+            GetRpcMiddlewareContextExtOutput<TMiddlewares>,
+    >(
+        contract: RpcContract<TFunctions>,
+        context: {
+            with: TMiddlewares &
+                CheckRpcMiddlewareConsistency<TContextExtInput, TMiddlewares>
+        },
+        handlers: RpcContractImplementation<TContextExtOutput, TFunctions>
     ) => RpcServiceClass<TContextExtInput, TContextExtOutput>
 }
 

@@ -29,6 +29,7 @@
 	* [gRPC Service](#grpc-service)
 	* [gRPC runtime](#grpc-runtime)
 	* [gRPC server](#grpc-server)
+	* [gRPC client](#grpc-client)
 	* [gRPC Service with gRPC gateway annotations](#grpc-service-with-grpc-gateway-annotations)
 	* [Type prefix](#type-prefix)
 	* [Enforced typecheck](#enforced-typecheck)
@@ -508,6 +509,77 @@ for (const raw of rpcServer.intoRawFiles()) {
 
 Settings given to `zodToProto` or `zodToRuntime` must also be given to
 `new RpcServer(server, settings)`, so both produce the same messages.
+
+### gRPC client
+
+A service called from another package declares its functions in an
+`RpcContract`, kept in a package both sides import. The server implements it
+and `RpcClient` calls it, with no `.proto` file or generated code on either
+side.
+
+```ts
+import { RpcClient, RpcContract, RpcServer, RpcService } from '@czfabrics/zod-to-proto'
+import { createChannel, createServer, Metadata } from 'nice-grpc'
+import z from 'zod'
+
+//// shared package
+export const UserContract = RpcContract.new({
+    name: 'UserService',
+    packageName: 'services.user.v1',
+    functions: {
+        GetUser: {
+            input: z.object({ id: z.string() }),
+            output: z.object({
+                id: z.string(),
+                role: z.string().default('VIEWER'),
+            }),
+            http: { method: 'get' },
+        },
+    },
+})
+
+//// server
+const UserService = RpcService.implement(
+    UserContract,
+    { with: [] },
+    {
+        async GetUser(input) {
+            return { id: input.id }
+        },
+    }
+)
+
+const rpcServer = new RpcServer(createServer())
+
+rpcServer.addService(new UserService())
+rpcServer.loadServices()
+
+await rpcServer.server.listen('0.0.0.0:50051')
+
+//// client
+const client = RpcClient.new(UserContract, createChannel('localhost:50051'), {
+    callOptions: { metadata: Metadata({ Authorization: 'Bearer <jwt>' }) },
+})
+
+const user = await client.GetUser({ id: '42' })
+//// `user` is `{ id: string, role: string }`
+```
+
+- A contract takes the function options of `newFunction`, keyed by function
+  name, and the service options of `RpcService.new` except `with`.
+- `implement` takes one handler per function: a missing one is a type error.
+  `RpcService.withContext<...>().implement` binds a server context extension,
+  as `new` does.
+- A client method takes what `input` parses (`z.input`) and returns what the
+  server's validation produced (`z.output` of `output`). A function without
+  `input` needs no request.
+- `callOptions` apply to every call; the second argument of a method overrides
+  them for that call.
+- A server error is thrown as a `ClientError` holding its gRPC status.
+- `RpcClient.new` builds the codecs of the whole contract: create the client
+  once and reuse it, passing per call what changes, like a token.
+- Settings given to the server must also be given to the client, through
+  `RpcClient.new(contract, channel, { settings })`.
 
 ### gRPC Service with gRPC gateway annotations
 
