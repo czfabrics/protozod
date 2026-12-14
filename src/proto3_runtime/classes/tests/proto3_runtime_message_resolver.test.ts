@@ -505,6 +505,26 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         ).toThrowError(/repeated field "tasks"/)
     })
 
+    test('Testing that a null repeated or map field encodes as absent', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+
+        const bytes = Input.encode({
+            userId: 1,
+            role: 'ADMIN',
+            tasks: null,
+            accesses: null,
+        }).finish()
+
+        expect(Input.decode(bytes)).toStrictEqual({
+            userId: 1,
+            role: 'ADMIN',
+            tasks: [],
+            accesses: {},
+        })
+    })
+
     test('Testing that map keys are never camel cased', async ({ expect }) => {
         const Input = getRoot().lookupType('demo.v1.Input')
 

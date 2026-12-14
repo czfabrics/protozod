@@ -74,7 +74,7 @@ export class Proto3RuntimeMessageResolver {
             }
 
             const fieldValue = source[camelCase(field.name)]
-            if (fieldValue === undefined) {
+            if (fieldValue === undefined || fieldValue === null) {
                 continue
             }
 
