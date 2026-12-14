@@ -1,5 +1,6 @@
 import { Proto3Deprecated } from '#plugin/types/global'
 import { Proto3HttpAnnotation } from '#plugin/types/google_api_annotations'
+import { compileWithProtoc } from '#usage/helpers/tests/readme_cases_reference'
 import { zodToProto } from '#usage/helpers/zod_to_proto'
 import { MessageIn, MessageOut, UnscopedMessage } from '#usage/types/messages'
 import { pz } from '#zod/helpers/zod_one_of_union'
@@ -97,6 +98,7 @@ describe('`zodToProto` test suite', () => {
             },
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -124,6 +126,7 @@ describe('`zodToProto` test suite', () => {
             },
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -157,6 +160,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -195,6 +199,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -248,6 +253,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -289,6 +295,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -314,6 +321,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toContain('"/users/\\"quoted\\"\\\\path\\nnext"')
     })
 
@@ -345,6 +353,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -377,6 +386,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -408,6 +418,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -462,6 +473,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -515,6 +527,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -558,6 +571,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -600,6 +614,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toMatchSnapshot('result')
     })
 
@@ -628,6 +643,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toContain('import "buf/validate/validate.proto";')
         expect(result).toMatchSnapshot('result')
     })
@@ -696,6 +712,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toContain('message GetUsersInputRole {')
         expect(result).toContain('message AccessRole {')
     })
@@ -796,6 +813,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toContain('  map<string, string> scores = 1;')
         expect(result).not.toContain('optional map')
     })
@@ -820,6 +838,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).toContain('  repeated string tags = 1;')
         expect(result).not.toContain('optional repeated')
     })
@@ -885,6 +904,7 @@ describe('`zodToProto` test suite', () => {
             ],
         })
 
+        expect(() => compileWithProtoc(result)).not.toThrow()
         expect(result).not.toContain('(deprecated)')
         expect(result.match(/^ +option deprecated = true;$/gm)).toHaveLength(2)
         expect(result.match(/^ +deprecated = true,?$/gm)).toHaveLength(5)
