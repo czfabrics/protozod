@@ -152,7 +152,10 @@ const getInputMessage = function () {
                 key: 'tasks',
                 index: 4,
                 optionalState: 'NONE',
-                type: Proto3RepeatedType.new({ inner: getOneOfTaskMessage() }),
+                type: Proto3RepeatedType.new({
+                    inner: getOneOfTaskMessage(),
+                    jsType: 'array',
+                }),
                 extensions: [],
                 comments: [],
             }),
@@ -344,7 +347,10 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
                     key: 'values',
                     index: 1,
                     optionalState: 'NONE',
-                    type: Proto3RepeatedType.new({ inner: Proto3Int32Type.new() }),
+                    type: Proto3RepeatedType.new({
+                        inner: Proto3Int32Type.new(),
+                        jsType: 'array',
+                    }),
                     extensions: [],
                     comments: [],
                 }),

@@ -60,6 +60,7 @@ export class ZodDynamicSizeConverter {
 
                     return Proto3RepeatedType.new({
                         inner,
+                        jsType: 'array',
                     })
                 }
             )
@@ -85,6 +86,7 @@ export class ZodDynamicSizeConverter {
 
                     return Proto3RepeatedType.new({
                         inner,
+                        jsType: 'set',
                     })
                 }
             )

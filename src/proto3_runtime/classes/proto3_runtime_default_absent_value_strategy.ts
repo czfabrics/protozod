@@ -1,5 +1,6 @@
 import { isBigIntField } from '#proto3_runtime/helpers/is_bigint_field'
 import { isOptionalField } from '#proto3_runtime/helpers/is_optional_field'
+import { isSetField } from '#proto3_runtime/helpers/is_set_field'
 import type {
     Proto3RuntimeAbsentValues,
     Proto3RuntimeAbsentValueStrategy,
@@ -15,6 +16,7 @@ export const PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES: Proto3RuntimeAbsentValues = {
     number: 0,
     bigint: 0n,
     repeated: [],
+    set: new Set(),
     map: {},
 }
 
@@ -40,7 +42,7 @@ export class Proto3RuntimeDefaultAbsentValueStrategy implements Proto3RuntimeAbs
         }
 
         if (field.repeated) {
-            return this.values.repeated
+            return isSetField(field) ? this.values.set : this.values.repeated
         }
 
         if (isOptionalField(field)) {

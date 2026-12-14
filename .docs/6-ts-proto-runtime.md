@@ -23,7 +23,8 @@ esModuleInterop=true
 ```
 
 A service built on either side can then talk to the other, and a value read
-through `zodToRuntime` has the shape a ts-proto client expects.
+through `zodToRuntime` has the shape a ts-proto client expects, except a field
+from a `z.set`: a `Set` here, an `Array` in ts-proto, the same bytes on the wire.
 
 ### Options that shape the values
 

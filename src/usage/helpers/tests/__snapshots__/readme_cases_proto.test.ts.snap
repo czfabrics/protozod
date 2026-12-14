@@ -177,7 +177,13 @@ message AddAccountInput {
     },
     packed = true
   ];
-  map<string, uint32> quotas = 10 [
+  repeated string labels = 10 [
+    (buf.validate.field).repeated = {
+      max_items: 4,
+      unique: true
+    }
+  ];
+  map<string, uint32> quotas = 11 [
     (buf.validate.field).map = {
       keys: {
         string: {

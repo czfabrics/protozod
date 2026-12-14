@@ -813,6 +813,7 @@ const AddAccountInput = z.object({
     role: z.enum(['ADMIN', 'VIEWER']),
     tags: z.array(z.string().endsWith('!')).min(1).max(5),
     luckyNumbers: z.array(z.int32().positive()).max(3),
+    labels: z.set(z.string()).max(4),
     quotas: z.record(z.string().startsWith('q_'), z.uint32().lte(1000)),
 })
 
@@ -916,7 +917,13 @@ message AddAccountInput {
     },
     packed = true
   ];
-  map<string, uint32> quotas = 10 [
+  repeated string labels = 10 [
+    (buf.validate.field).repeated = {
+      max_items: 4,
+      unique: true
+    }
+  ];
+  map<string, uint32> quotas = 11 [
     (buf.validate.field).map = {
       keys: {
         string: {

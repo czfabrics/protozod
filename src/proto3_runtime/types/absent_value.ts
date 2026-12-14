@@ -13,5 +13,6 @@ export type Proto3RuntimeAbsentValues = {
     number: unknown
     bigint: unknown
     repeated: unknown
+    set: unknown
     map: unknown
 }

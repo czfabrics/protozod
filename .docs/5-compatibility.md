@@ -108,6 +108,7 @@ Decoded values aim to match the code ts-proto generates with the options listed 
 | `int64`<br>`uint64`<br>`sint64`<br>`fixed64`<br>`sfixed64` | `number` or `bigint`  | `number` for `z.int()`, `bigint` for `z.int64()`/`z.uint64()`.        |
 | `enum`                                              | `string`                     | The value name (`'VIEWER'`), not its id. An id the schema does not declare throws on decode. |
 | `repeated`                                          | `Array`                      | Absent means `[]`. `null` encodes as absent.                          |
+| `repeated` from a `z.set`                           | `Set`                        | Absent means an empty `Set`. ts-proto uses an `Array` instead.        |
 | `map`                                               | `Record`                     | Keys are passed through verbatim, never camel cased. A 64-bit key decodes to its decimal string. `null` encodes as absent. |
 | `oneof`                                             | `{ $case, value }`           | The shape `pz.oneOfUnion` produces. The last member on the wire wins. |
 | `optional`                                          | absent key                   | A non-optional absent field decodes to its proto3 default instead.    |

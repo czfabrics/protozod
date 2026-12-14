@@ -30,7 +30,10 @@ const getHolderType = function (absentValueStrategy: Proto3RuntimeAbsentValueStr
                 key: 'tags',
                 index: 2,
                 optionalState: 'NONE',
-                type: Proto3RepeatedType.new({ inner: Proto3StringType.new() }),
+                type: Proto3RepeatedType.new({
+                    inner: Proto3StringType.new(),
+                    jsType: 'array',
+                }),
                 extensions: [],
                 comments: [],
             }),
@@ -39,6 +42,17 @@ const getHolderType = function (absentValueStrategy: Proto3RuntimeAbsentValueStr
                 index: 3,
                 optionalState: 'NONE',
                 type: Proto3BytesType.new(),
+                extensions: [],
+                comments: [],
+            }),
+            Proto3MessageField.new({
+                key: 'labels',
+                index: 4,
+                optionalState: 'NONE',
+                type: Proto3RepeatedType.new({
+                    inner: Proto3StringType.new(),
+                    jsType: 'set',
+                }),
                 extensions: [],
                 comments: [],
             }),
@@ -64,6 +78,7 @@ describe('`Proto3RuntimeDefaultAbsentValueStrategy` test suite', () => {
         expect(Holder.decode(new Uint8Array())).toStrictEqual({
             tags: [],
             payload: new Uint8Array(),
+            labels: new Set(),
         })
     })
 
@@ -110,6 +125,7 @@ describe('`Proto3RuntimeDefaultAbsentValueStrategy` test suite', () => {
             nickname: 'absent nickname',
             tags: 'absent tags',
             payload: 'absent payload',
+            labels: 'absent labels',
         })
     })
 })

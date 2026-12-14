@@ -7,10 +7,13 @@ import type {
 } from '#proto3_definition/types/fields'
 import { Proto3RuntimeBigIntField } from '#proto3_runtime/classes/proto3_runtime_bigint_field'
 import { Proto3RuntimeBigIntMapField } from '#proto3_runtime/classes/proto3_runtime_bigint_map_field'
+import { Proto3RuntimeBigIntSetField } from '#proto3_runtime/classes/proto3_runtime_bigint_set_field'
 import { Proto3RuntimeScalarFieldResolver } from '#proto3_runtime/classes/proto3_runtime_scalar_field_resolver'
+import { Proto3RuntimeSetField } from '#proto3_runtime/classes/proto3_runtime_set_field'
 import { makeNotDynamicSizeError } from '#proto3_runtime/factories/make_not_dynamic_size_error'
 import { getTypeReference } from '#proto3_runtime/helpers/get_type_reference'
 import { isUnknownRecord } from '#proto3_runtime/helpers/is_unknown_record'
+import { isSetField } from '#proto3_runtime/helpers/is_set_field'
 import protobuf from 'protobufjs'
 import { match } from 'ts-pattern'
 
@@ -43,9 +46,14 @@ export class Proto3RuntimeDynamicSizeFieldResolver {
                 )
             })
             .with({ internalName: 'repeated' }, (repeated) => {
+                const isSet = repeated.jsType === 'set'
                 const FieldClass = this.isBigIntType(repeated.inner)
-                    ? Proto3RuntimeBigIntField
-                    : protobuf.Field
+                    ? isSet
+                        ? Proto3RuntimeBigIntSetField
+                        : Proto3RuntimeBigIntField
+                    : isSet
+                      ? Proto3RuntimeSetField
+                      : protobuf.Field
 
                 return new FieldClass(
                     field.key,
@@ -84,6 +92,16 @@ export class Proto3RuntimeDynamicSizeFieldResolver {
             }
 
             return this.resolveProtoMap(field, value)
+        }
+
+        if (field.repeated && isSetField(field)) {
+            if (!(value instanceof Set)) {
+                throw new Error(
+                    `Cannot encode the repeated field "${field.name}": expected a Set`
+                )
+            }
+
+            return this.resolveProtoList(field, [...value])
         }
 
         if (field.repeated) {
@@ -144,7 +162,9 @@ export class Proto3RuntimeDynamicSizeFieldResolver {
                 )
             }
 
-            return this.resolveJsList(field, value)
+            const list = this.resolveJsList(field, value)
+
+            return isSetField(field) ? new Set(list) : list
         }
 
         throw makeNotDynamicSizeError(field)
