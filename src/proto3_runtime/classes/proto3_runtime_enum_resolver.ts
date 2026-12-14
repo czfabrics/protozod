@@ -3,7 +3,7 @@ import {
     type ReadOnlyProto3Enum,
 } from '#proto3_definition/types/messages'
 import { pinProto3Edition } from '#proto3_runtime/helpers/pin_proto3_edition'
-import * as protobuf from 'protobufjs'
+import protobuf from 'protobufjs'
 
 export class Proto3RuntimeEnumResolver {
     public resolveType(messageEnum: ReadOnlyProto3Enum): protobuf.Type {

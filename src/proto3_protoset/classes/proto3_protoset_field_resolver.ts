@@ -13,7 +13,7 @@ import type {
 } from '#proto3_protoset/types/descriptor'
 import { getTypeReference } from '#proto3_runtime/helpers/get_type_reference'
 import { pascalCase } from 'change-case'
-import * as protobuf from 'protobufjs'
+import protobuf from 'protobufjs'
 import { match } from 'ts-pattern'
 
 export class Proto3ProtosetFieldResolver {

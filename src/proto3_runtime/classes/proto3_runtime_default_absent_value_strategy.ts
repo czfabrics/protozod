@@ -4,7 +4,7 @@ import type {
     Proto3RuntimeAbsentValues,
     Proto3RuntimeAbsentValueStrategy,
 } from '#proto3_runtime/types/absent_value'
-import * as protobuf from 'protobufjs'
+import protobuf from 'protobufjs'
 
 export const PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES: Proto3RuntimeAbsentValues = {
     optional: undefined,

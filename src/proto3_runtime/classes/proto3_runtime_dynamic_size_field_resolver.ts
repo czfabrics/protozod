@@ -11,7 +11,7 @@ import { Proto3RuntimeScalarFieldResolver } from '#proto3_runtime/classes/proto3
 import { makeNotDynamicSizeError } from '#proto3_runtime/factories/make_not_dynamic_size_error'
 import { getTypeReference } from '#proto3_runtime/helpers/get_type_reference'
 import { isUnknownRecord } from '#proto3_runtime/helpers/is_unknown_record'
-import * as protobuf from 'protobufjs'
+import protobuf from 'protobufjs'
 import { match } from 'ts-pattern'
 
 const LONG_MAP_KEY_TYPES = ['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64']
