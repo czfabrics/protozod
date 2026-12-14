@@ -698,6 +698,9 @@ describe('`zodToProto` test suite', () => {
         expect(() =>
             convert(z.object({ task: pz.oneOfUnion([['syncHTTP', z.string()]]) }))
         ).toThrowError(/"syncHTTP"/)
+        expect(() => convert(z.object({ field_1: z.string() }))).toThrowError(
+            /"field_1" should be "field1"/
+        )
         expect(() =>
             convert(z.object({ field1: z.string(), address2Line: z.string() }))
         ).not.toThrow()

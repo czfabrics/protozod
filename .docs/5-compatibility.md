@@ -109,7 +109,8 @@ unaffected — a message encoded here is byte-identical to one produced from the
 Field keys are camelCase at runtime and snake_case in the `.proto`: a Zod `fullName`
 is declared `full_name` and decodes back to `fullName`. A key whose casing does not round
 trip through `snakeCase`/`camelCase` — an acronym such as `userID`, or a snake_case key —
-makes the conversion throw: write it `userId`.
+makes the conversion throw: write it `userId`. So does a key whose JSON name differs,
+such as `field_1`, whose `json_name` is `field1`: write it `field1`.
 
 The value an absent field decodes to can be changed: see
 [Absent value](#absent-value).
