@@ -142,14 +142,31 @@ describe('`Proto3ProtosetResolver` test suite', () => {
         expect,
     }) => {
         const input = getInputMessage(getDescriptorSet())
-        const fullName = input?.field?.find((field) => field.name === 'full_name')
+        const synchronizeUsers = input?.field?.find(
+            (field) => field.name === 'synchronize_users'
+        )
 
-        expect(fullName?.options?.['.buf.validate.field']).toStrictEqual({
+        expect(synchronizeUsers?.options?.['.buf.validate.field']).toStrictEqual({
             required: true,
         })
         expect(input?.oneof_decl?.[0]?.options?.['.buf.validate.oneof']).toStrictEqual({
             required: true,
         })
+    })
+
+    test('Testing that scalar and enum fields without presence carry no required', async ({
+        expect,
+    }) => {
+        const input = getInputMessage(getDescriptorSet())
+        const scalars = input?.field?.filter((field) =>
+            ['full_name', 'retry_count', 'role'].includes(field.name)
+        )
+
+        expect(scalars?.map((field) => field.options)).toStrictEqual([
+            undefined,
+            undefined,
+            undefined,
+        ])
     })
 
     test('Testing that an enum is nested in a wrapper message of its name', async ({

@@ -3,8 +3,6 @@
 exports[`\`zodToProto\` test suite > Testing basic usage (unscoped message with 'in' direction) > result 1`] = `
 "syntax = "proto3";
 
-import "buf/validate/validate.proto";
-
 package services.authentication.v1;
 
 message UserRole {
@@ -15,24 +13,16 @@ message UserRole {
 }
 
 message User {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
-  string created_at = 4 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
+  string created_at = 4;
 }"
 `;
 
 exports[`\`zodToProto\` test suite > Testing basic usage (unscoped message with 'out' direction) > result 1`] = `
 "syntax = "proto3";
 
-import "buf/validate/validate.proto";
-
 package services.authentication.v1;
 
 message UserRole {
@@ -43,16 +33,10 @@ message UserRole {
 }
 
 message User {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
-  string created_at = 4 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
+  string created_at = 4;
 }"
 `;
 
@@ -69,15 +53,11 @@ service SynchronizationService {
 }
 
 message TargetWorkspace {
-  string external_id = 1 [
-    (buf.validate.field).required = true
-  ];
+  string external_id = 1;
 }
 
 message TargetCredential {
-  string external_id = 1 [
-    (buf.validate.field).required = true
-  ];
+  string external_id = 1;
 }
 
 message UpdateWorkspaceTarget {
@@ -146,7 +126,6 @@ exports[`\`zodToProto\` test suite > Testing extension usage > result 1`] = `
 "syntax = "proto3";
 
 import "google/protobuf/empty.proto";
-import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 
 package services.user.v1;
@@ -166,13 +145,9 @@ message UserRole {
 }
 
 message GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
 }
 
 message GetUsersOutput {
@@ -184,7 +159,6 @@ exports[`\`zodToProto\` test suite > Testing gRPC Service usage > result 1`] = `
 "syntax = "proto3";
 
 import "google/protobuf/empty.proto";
-import "buf/validate/validate.proto";
 
 package services.user.v1;
 
@@ -200,13 +174,9 @@ message UserRole {
 }
 
 message GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
 }
 
 message GetUsersOutput {
@@ -241,9 +211,7 @@ message UserRole {
 
 message AddUserInputUser {
   optional string full_name = 1;
-  UserRole.Value role = 2 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 2;
 }
 
 message AddUserInput {
@@ -273,23 +241,15 @@ message Role {
 }
 
 message UserSupervisor1 {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  Role.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  Role.Value role = 3;
 }
 
 message GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  Role.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  Role.Value role = 3;
   UserSupervisor1 supervisor1 = 4 [
     (buf.validate.field).required = true
   ];
@@ -320,23 +280,15 @@ message GetUsersSupervisor1Role {
 }
 
 message GetUsersUserSupervisor1 {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  GetUsersSupervisor1Role.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  GetUsersSupervisor1Role.Value role = 3;
 }
 
 message GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  GetUsersSupervisor1Role.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  GetUsersSupervisor1Role.Value role = 3;
   GetUsersUserSupervisor1 supervisor1 = 4 [
     (buf.validate.field).required = true
   ];
@@ -367,13 +319,9 @@ message Supervisor1Role {
 }
 
 message Sup {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  Supervisor1Role.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  Supervisor1Role.Value role = 3;
 }
 
 message UserRole {
@@ -384,13 +332,9 @@ message UserRole {
 }
 
 message GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
   Sup supervisor1 = 4 [
     (buf.validate.field).required = true
   ];
@@ -424,13 +368,9 @@ message GetUsersSupervisor1Role {
 }
 
 message GetUsersUserSupervisor1 {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  GetUsersSupervisor1Role.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  GetUsersSupervisor1Role.Value role = 3;
 }
 
 message GetUsersUserRole {
@@ -441,13 +381,9 @@ message GetUsersUserRole {
 }
 
 message GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  GetUsersUserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  GetUsersUserRole.Value role = 3;
   GetUsersUserSupervisor1 supervisor1 = 4 [
     (buf.validate.field).required = true
   ];
@@ -486,7 +422,6 @@ exports[`\`zodToProto\` test suite > Testing type prefix (method only) > result 
 "syntax = "proto3";
 
 import "google/protobuf/empty.proto";
-import "buf/validate/validate.proto";
 
 package services.user.v1;
 
@@ -502,13 +437,9 @@ message GetUsersUserRole {
 }
 
 message GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  GetUsersUserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  GetUsersUserRole.Value role = 3;
 }
 
 message GetUsersOutput {
@@ -520,7 +451,6 @@ exports[`\`zodToProto\` test suite > Testing type prefix usage > result 1`] = `
 "syntax = "proto3";
 
 import "google/protobuf/empty.proto";
-import "buf/validate/validate.proto";
 
 package services.user.v1;
 
@@ -540,13 +470,9 @@ message UserPackageUserService2GetUsersUserRole {
 }
 
 message UserPackageUserService2GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserPackageUserService2GetUsersUserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserPackageUserService2GetUsersUserRole.Value role = 3;
 }
 
 message UserPackageUserService2GetUsersOutput {
@@ -561,13 +487,9 @@ message UserPackageUserServiceGetUsersUserRole {
 }
 
 message UserPackageUserServiceGetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserPackageUserServiceGetUsersUserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserPackageUserServiceGetUsersUserRole.Value role = 3;
 }
 
 message UserPackageUserServiceGetUsersOutput {
@@ -578,7 +500,6 @@ message UserPackageUserServiceGetUsersOutput {
 exports[`\`zodToProto\` test suite > Testing with map dynamic type > result 1`] = `
 "syntax = "proto3";
 
-import "buf/validate/validate.proto";
 import "google/protobuf/empty.proto";
 
 package services.user.v1;
@@ -588,9 +509,7 @@ service UserService {
 }
 
 message PostAccessesInputAccesses {
-  bool can = 1 [
-    (buf.validate.field).required = true
-  ];
+  bool can = 1;
 }
 
 message PostAccessesInput {

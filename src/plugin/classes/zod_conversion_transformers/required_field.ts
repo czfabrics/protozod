@@ -16,11 +16,11 @@ export class ZodRequiredFieldConversionTransformer implements ZodMessageFieldCon
         protoDefinition: ReadOnlyProto3MessageField
     ): ReadOnlyProto3MessageField {
         const isOptional = isZodSchemaOptional(schema)
-        const isDynamicSize =
-            protoDefinition.type.internalName === 'repeated' ||
-            protoDefinition.type.internalName === 'map'
+        const hasPresence =
+            protoDefinition.type.internalName === 'message' ||
+            protoDefinition.type.internalName === 'imported_type'
 
-        if (isOptional || isDynamicSize) {
+        if (isOptional || !hasPresence) {
             return protoDefinition
         }
 

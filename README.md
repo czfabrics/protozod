@@ -121,8 +121,6 @@ const result = zodToProto({
 ```proto
 syntax = "proto3";
 
-import "buf/validate/validate.proto";
-
 package services.authentication.v1;
 
 message UserRole {
@@ -133,13 +131,9 @@ message UserRole {
 }
 
 message User {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
 }
 ```
 
@@ -175,8 +169,6 @@ const result = zodToProto({
 ```proto
 syntax = "proto3";
 
-import "buf/validate/validate.proto";
-
 package services.authentication.v1;
 
 message UserRole {
@@ -187,13 +179,9 @@ message UserRole {
 }
 
 message User {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
 }
 ```
 
@@ -239,8 +227,6 @@ const result = zodToProto({
 syntax = "proto3";
 
 import "google/protobuf/empty.proto";
-import "buf/validate/validate.proto";
-
 package services.user.v1;
 
 service UserService {
@@ -255,13 +241,9 @@ message UserRole {
 }
 
 message GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
 }
 
 message GetUsersOutput {
@@ -649,9 +631,7 @@ message UserRole {
 
 message AddUserInputUser {
   optional string full_name = 1;
-  UserRole.Value role = 2 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 2;
 }
 
 message AddUserInput {
@@ -725,8 +705,6 @@ const result = zodToProto({
 syntax = "proto3";
 
 import "google/protobuf/empty.proto";
-import "buf/validate/validate.proto";
-
 package services.user.v1;
 
 service UserService {
@@ -745,13 +723,9 @@ message UserPackageUserService2GetUsersUserRole {
 }
 
 message UserPackageUserService2GetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserPackageUserService2GetUsersUserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserPackageUserService2GetUsersUserRole.Value role = 3;
 }
 
 message UserPackageUserService2GetUsersOutput {
@@ -766,13 +740,9 @@ message UserPackageUserServiceGetUsersUserRole {
 }
 
 message UserPackageUserServiceGetUsersOutputUser {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserPackageUserServiceGetUsersUserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserPackageUserServiceGetUsersUserRole.Value role = 3;
 }
 
 // UserPackage -> UserService -> GetUsers
@@ -926,13 +896,9 @@ message UserRole {
 }
 
 message User {
-  int64 id = 1 [
-    (buf.validate.field).required = true
-  ];
+  int64 id = 1;
   optional string full_name = 2;
-  UserRole.Value role = 3 [
-    (buf.validate.field).required = true
-  ];
+  UserRole.Value role = 3;
 }
 
 message GetUsersOutput {
@@ -968,7 +934,7 @@ message GetUsersOutput {
 | `ZodSet`                | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map, array or set.                                                     |
 | **Other Types**         |                                                                    |                                                                                                                                                                      |
 | `ZodOptional`           | `optional {some_type} my_field = 1`                                | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>A map or a repeated field gets no label, protoc refuses a second one.                                                                                          |
-| `ZodNonOptional`        | `{some_type} my_field = 1 [(buf.validate.field).required = true];` | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>A map or a repeated field never gets it: protovalidate would reject an empty one.                                                                                            |
+| `ZodNonOptional`        | `{some_type} my_field = 1 [(buf.validate.field).required = true];` | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>Only a message field gets it: protovalidate would reject the zero value of a scalar or an enum, and an empty map or repeated field.                                                                                            |
 | `ZodIntersection`       | `message Some {}`                                                  | **Only works with `ZodObject`**<br>Uses the left `ZodObject` to extend the right one.                                                                                |
 | `ZodPipe`               |                                                                    | The `ZodPipe` is transparent—it just passes through the input value depending on the direction (`IN` or `OUT`).                                                      |
 | `ZodCodec`              |                                                                    | Same as `ZodPipe`.                                                                                                                                                   |
