@@ -38,6 +38,10 @@
 	* [Protovalidate](#protovalidate)
 	* [Google](#google)
 	* [Runtime](#runtime)
+* [ts-proto runtime](#ts-proto-runtime)
+	* [Options that shape the values](#options-that-shape-the-values)
+	* [Where the runtime differs today](#where-the-runtime-differs-today)
+	* [Options that only shape the generated code](#options-that-only-shape-the-generated-code)
 * [Plugin](#plugin)
 	* [Custom Type](#custom-type)
 	* [Void type](#void-type)
@@ -259,9 +263,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }
 ```
 
@@ -579,9 +581,7 @@ message UserPackageUserService2GetUsersOutputUser {
 }
 
 message UserPackageUserService2GetUsersOutput {
-  repeated UserPackageUserService2GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated UserPackageUserService2GetUsersOutputUser users = 1;
 }
 
 message UserPackageUserServiceGetUsersUserRole {
@@ -603,9 +603,7 @@ message UserPackageUserServiceGetUsersOutputUser {
 
 // UserPackage -> UserService -> GetUsers
 message UserPackageUserServiceGetUsersOutput {
-  repeated UserPackageUserServiceGetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated UserPackageUserServiceGetUsersOutputUser users = 1;
 }
 ```
 
@@ -764,9 +762,7 @@ message User {
 }
 
 message GetUsersOutput {
-  repeated User users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated User users = 1;
 }
 ```
 
@@ -792,13 +788,13 @@ message GetUsersOutput {
 | **Structure Types**     |                                                                    |                                                                                                                                                                      |
 | `ZodObject`             | `message Some {}`                                                  |                                                                                                                                                                      |
 | `ZodEnum`               | `message Some { enum Value {} }`                                   | Wrapped in a message so two enums can share value names; a field references it as `Some.Value`.                                                                      |
-| `ZodRecord`             | `map<{key type}, {value type}>`                                    | Not all Zod types are supported due to Proto limitations.<br>Keys can be an integer or a string.<br>Values can be any types except array or another map.             |
+| `ZodRecord`             | `map<{key type}, {value type}>`                                    | Not all Zod types are supported due to Proto limitations.<br>Keys can be a string or an integer format such as `z.int32()`, not `z.number()` nor a float.<br>Values can be any types except array or another map.             |
 | ~~`ZodMap`~~            | Not handled                                                        | Use `ZodRecord` instead.                                                                                                                                             |
-| `ZodArray`              | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map.                                                                   |
-| `ZodSet`                | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map.                                                                   |
+| `ZodArray`              | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map, array or set.                                                     |
+| `ZodSet`                | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map, array or set.                                                     |
 | **Other Types**         |                                                                    |                                                                                                                                                                      |
-| `ZodOptional`           | `optional {some_type} my_field = 1`                                | Internally uses Zod's `safeParse` to determine if the schema is optional.                                                                                            |
-| `ZodNonOptional`        | `{some_type} my_field = 1 [(buf.validate.field).required = true];` | Internally uses Zod's `safeParse` to determine if the schema is optional.                                                                                            |
+| `ZodOptional`           | `optional {some_type} my_field = 1`                                | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>A map or a repeated field gets no label, protoc refuses a second one.                                                                                          |
+| `ZodNonOptional`        | `{some_type} my_field = 1 [(buf.validate.field).required = true];` | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>A map or a repeated field never gets it: protovalidate would reject an empty one.                                                                                            |
 | `ZodIntersection`       | `message Some {}`                                                  | **Only works with `ZodObject`**<br>Uses the left `ZodObject` to extend the right one.                                                                                |
 | `ZodPipe`               |                                                                    | The `ZodPipe` is transparent—it just passes through the input value depending on the direction (`IN` or `OUT`).                                                      |
 | `ZodCodec`              |                                                                    | Same as `ZodPipe`.                                                                                                                                                   |
@@ -809,7 +805,7 @@ message GetUsersOutput {
 | `ZodReadonly`           |                                                                    | Same as `ZodPipe`.<br>                                                                                                                                               |
 | `ZodDefault`            |                                                                    | Same as `ZodPipe`.<br>                                                                                                                                               |
 | **Special Types**       |                                                                    |                                                                                                                                                                      |
-| `ZodDiscriminatedUnion` | `oneof my_field {}`                                                | **Not all cases are handled; use `pz.oneOfUnion()`.**<br>This method builds a `ZodDiscriminatedUnion` that matches the `ts-proto` feature `oneof=unions-value` type. |
+| `ZodDiscriminatedUnion` | `oneof my_field {}`                                                | **Not all cases are handled; use `pz.oneOfUnion()`.**<br>This method builds a `ZodDiscriminatedUnion` that matches the `ts-proto` feature `oneof=unions-value` type.<br>Values cannot be a map, an array or a set. |
 | ~~`ZodUnion`~~          | Not handled                                                        | Use `ZodOneOfUnion` instead.                                                                                                                                         |
 
 **Note:** Other Zod types are not handled.
@@ -867,6 +863,8 @@ roles: z.array(
 came from rather than the protobuf wire representation. The wire format itself is
 unaffected — a message encoded here is byte-identical to one produced from the generated
 `.proto`.
+Decoded values aim to match the code ts-proto generates with the options listed in
+[ts-proto runtime](#ts-proto-runtime).
 
 | Proto3                                              | JS at runtime                | Notice                                                              |
 | --------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------- |
@@ -906,6 +904,63 @@ Values are validated by the Zod schemas instead of protovalidate. `validation`, 
 by `zodToRuntime`, is a `nice-grpc` server middleware: a request failing its schema
 answers `INVALID_ARGUMENT`, a response failing its schema answers `INTERNAL`. Handlers
 receive the schema's parsed output, so transforms and defaults apply.
+
+
+[![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/dark.png)](#ts-proto-runtime)
+
+## ts-proto runtime
+
+`zodToRuntime` aims to encode and decode the same values as the code
+[ts-proto](https://github.com/stephenh/ts-proto) generates from the `.proto`
+written by `zodToProto`, when ts-proto runs with these options:
+
+```
+outputServices=generic-definitions
+env=node
+useExactTypes=false
+useOptionals=messages
+enumsAsLiterals=true
+annotateFilesWithVersion=true
+initializeFieldsAsUndefined=false
+outputIndex=true
+comments=false
+typePrefix=_
+exportCommonSymbols=false
+oneof=unions-value
+unrecognizedEnum=false
+stringEnums=true
+esModuleInterop=true
+```
+
+A service built on either side can then talk to the other, and a value read
+through `zodToRuntime` has the shape a ts-proto client expects.
+
+### Options that shape the values
+
+These decide what a decoded value looks like, so the runtime has to match them.
+
+| Option                              | Value shape                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `oneof=unions-value`                | A oneof is `{ $case, value }`, the shape `pz.oneOfUnion` builds.                                              |
+| `stringEnums=true`                  | An enum value is its name as a string, not its number.                                                        |
+| `enumsAsLiterals=true`              | Enums are `as const` objects with a literal union type, no TS `enum`.                                         |
+| `unrecognizedEnum=false`            | No `UNRECOGNIZED` member: an undeclared enum value is not a value.                                            |
+| `useOptionals=messages`             | A message or a proto3 `optional` field may be absent; any other field is always present, at its default.      |
+| `initializeFieldsAsUndefined=false` | An absent optional field is a missing key, not a key set to `undefined`; a oneof still starts as `undefined`. |
+| `env=node`                          | `bytes` is a `Buffer`.                                                                                        |
+
+### Where the runtime differs today
+
+- `bytes` decodes to a `Uint8Array`, where ts-proto gives a `Buffer`.
+- A 64-bit integer from `z.int64()` or `z.uint64()` decodes to a `bigint`, where
+  ts-proto, without `forceLong`, gives a `number`.
+
+### Options that only shape the generated code
+
+These change the TypeScript ts-proto writes, not the values it exchanges:
+`outputServices=generic-definitions`, `useExactTypes=false`,
+`annotateFilesWithVersion=true`, `outputIndex=true`, `comments=false`,
+`typePrefix=_`, `exportCommonSymbols=false` and `esModuleInterop=true`.
 
 
 [![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/dark.png)](#plugin)

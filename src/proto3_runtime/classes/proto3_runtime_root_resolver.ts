@@ -1,5 +1,4 @@
 import type { ReadOnlyProto3File } from '#proto3_definition/types/file'
-import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
 import type { ReadOnlyProto3ImportedType } from '#proto3_definition/types/types'
 import { Proto3RuntimeAnyMessageResolver } from '#proto3_runtime/classes/proto3_runtime_any_message_resolver'
 import { Proto3RuntimeServiceResolver } from '#proto3_runtime/classes/proto3_runtime_service_resolver'
@@ -11,24 +10,6 @@ export class Proto3RuntimeRootResolver {
     public constructor(
         private readonly absentValueStrategy: Proto3RuntimeAbsentValueStrategy
     ) {}
-
-    //// `getDeepMessages` concatenates every branch it walks, so a message reused by two
-    //// functions comes back twice and protobufjs rejects the duplicate name
-    private getUniqueMessages(
-        file: ReadOnlyProto3File
-    ): readonly ReadOnlyAnyProto3Message[] {
-        return file.getDeepMessages().reduceRight((accumulator, message) => {
-            const isAlreadyPresent = accumulator.some(
-                (accumulated) => accumulated.id === message.id
-            )
-
-            if (isAlreadyPresent) {
-                return accumulator
-            }
-
-            return [...accumulator, message]
-        }, [] as ReadOnlyAnyProto3Message[])
-    }
 
     private getCommonNested(importPath: string): Proto3RuntimeNested {
         const commonFile = protobuf.common.get(importPath)
@@ -57,7 +38,7 @@ export class Proto3RuntimeRootResolver {
         const root = new protobuf.Root()
         const namespace = root.define(file.packageName)
 
-        for (const message of this.getUniqueMessages(file)) {
+        for (const message of file.getDeepMessages()) {
             namespace.add(anyMessageResolver.resolveType(message))
         }
 

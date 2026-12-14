@@ -138,9 +138,7 @@ message PostAsyncTasksInputTask {
 }
 
 message PostAsyncTasksInput {
-  repeated PostAsyncTasksInputTask tasks = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated PostAsyncTasksInputTask tasks = 1;
 }"
 `;
 
@@ -178,9 +176,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }"
 `;
 
@@ -214,9 +210,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }"
 `;
 
@@ -302,9 +296,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }"
 `;
 
@@ -351,9 +343,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }"
 `;
 
@@ -410,9 +400,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }"
 `;
 
@@ -469,9 +457,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }"
 `;
 
@@ -526,9 +512,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }"
 `;
 
@@ -566,9 +550,7 @@ message UserPackageUserService2GetUsersOutputUser {
 }
 
 message UserPackageUserService2GetUsersOutput {
-  repeated UserPackageUserService2GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated UserPackageUserService2GetUsersOutputUser users = 1;
 }
 
 message UserPackageUserServiceGetUsersUserRole {
@@ -589,9 +571,7 @@ message UserPackageUserServiceGetUsersOutputUser {
 }
 
 message UserPackageUserServiceGetUsersOutput {
-  repeated UserPackageUserServiceGetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated UserPackageUserServiceGetUsersOutputUser users = 1;
 }"
 `;
 
@@ -614,8 +594,6 @@ message PostAccessesInputAccesses {
 }
 
 message PostAccessesInput {
-  map<string, PostAccessesInputAccesses> accesses = 1 [
-    (buf.validate.field).required = true
-  ];
+  map<string, PostAccessesInputAccesses> accesses = 1;
 }"
 `;

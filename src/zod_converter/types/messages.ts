@@ -131,6 +131,43 @@ export const ZodMessageOneOfFieldType = {
     },
 } as const
 
+export type ZodMessageOneOfValueType = ZodScalarType | AnyZodMessage
+export type ZodMessageOneOfValueTypeValue = GetZodTypeValue<ZodMessageOneOfValueType>
+export type ZodMessageOneOfValueTypeTuple = ZodMessageOneOfValueTypeValue[]
+
+export const ZodMessageOneOfValueTypeTuple = {
+    new: function <const TValues extends string[]>(
+        values: CheckTuple<ZodMessageOneOfValueTypeValue, TValues>
+    ): ZodMessageOneOfValueTypeTuple {
+        return values as ZodMessageOneOfValueTypeTuple
+    },
+    get: (): ZodMessageOneOfValueTypeTuple => {
+        return ZodMessageOneOfValueTypeTuple.new([
+            'string',
+            'number',
+            'bigint',
+            'boolean',
+            'literal',
+            'template_literal',
+            'object',
+            'enum',
+        ])
+    },
+} as const
+
+export const ZodMessageOneOfValueType = {
+    is: function (
+        context: ZodConversionContext,
+        schema: SomeType
+    ): schema is WithMaybeZodPassthrough<ZodMessageOneOfValueType> {
+        const deepSchema = ZodPassthroughType.pass(context.direction, schema)
+
+        const zodTypes: string[] = ZodMessageOneOfValueTypeTuple.get()
+
+        return zodTypes.includes(deepSchema._zod.def.type)
+    },
+} as const
+
 export type AnyZodMessageFieldType = ZodMessageFieldType | ZodMessageOneOfFieldType
 export type AnyZodMessageFieldTypeValue = GetZodTypeValue<AnyZodMessageFieldType>
 export type AnyZodMessageFieldTypeTuple = AnyZodMessageFieldTypeValue[]

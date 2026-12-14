@@ -30,7 +30,7 @@ export const getTypeReference = function (item: ReadOnlyProto3MessageFieldType):
             return `.${imported.typeReference}`
         })
         .with({ internalName: 'repeated' }, (repeated) => {
-            return getTypeReference(repeated.getDeepInnerType())
+            return getTypeReference(repeated.inner)
         })
         .with({ internalName: 'map' }, (map) => {
             return getTypeReference(map.value)

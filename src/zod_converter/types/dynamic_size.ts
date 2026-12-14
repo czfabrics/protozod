@@ -41,10 +41,7 @@ export const ZodDynamicSizeType = {
     },
 } as const
 
-export type ZodRepeatedInnerType =
-    | ZodScalarType
-    | ZodCategoryOneChildWithoutPasstrough
-    | AnyZodMessage
+export type ZodRepeatedInnerType = ZodScalarType | AnyZodMessage
 
 export type ZodRepeatedInnerTypee = GetZodTypeValue<ZodRepeatedInnerType>
 
@@ -67,8 +64,6 @@ export const ZodRepeatedInnerTypeTuple = {
             'template_literal',
             'object',
             'enum',
-            'set',
-            'array',
         ])
     },
 } as const

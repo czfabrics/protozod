@@ -54,7 +54,19 @@ export const Proto3File = {
                 return [
                     ...this.services.map((service) => service.getDeepMessages()),
                     ...this.unscopedMessages.map((message) => message.getDeepMessages()),
-                ].flat()
+                ]
+                    .flat()
+                    .reduceRight((accumulator, message) => {
+                        const isAlreadyPresent = accumulator.some(
+                            (accumulated) => accumulated.id === message.id
+                        )
+
+                        if (isAlreadyPresent) {
+                            return accumulator
+                        }
+
+                        return [...accumulator, message]
+                    }, [] as ReadOnlyAnyProto3Message[])
             },
             getDeepImportedTypes() {
                 return [

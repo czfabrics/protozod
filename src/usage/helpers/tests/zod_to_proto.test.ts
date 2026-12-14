@@ -706,6 +706,135 @@ describe('`zodToProto` test suite', () => {
         ).not.toThrow()
     })
 
+    test('Testing that a nested repeated element is rejected', async ({ expect }) => {
+        const convert = (input: z.ZodObject) =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                    },
+                ],
+            })
+
+        expect(() =>
+            convert(z.object({ rows: z.array(z.array(z.string())) }))
+        ).toThrowError(/should be one of/)
+        expect(() =>
+            convert(z.object({ rows: z.set(z.array(z.string())) }))
+        ).toThrowError(/should be one of/)
+    })
+
+    test('Testing that a floating point map key is rejected', async ({ expect }) => {
+        const convert = (input: z.ZodObject) =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                    },
+                ],
+            })
+
+        expect(() =>
+            convert(z.object({ scores: z.record(z.number(), z.string()) }))
+        ).toThrowError(/map key cannot be a double/)
+        expect(() =>
+            convert(z.object({ scores: z.record(z.float32(), z.string()) }))
+        ).toThrowError(/map key cannot be a float/)
+        expect(() =>
+            convert(z.object({ scores: z.record(z.int32(), z.string()) }))
+        ).not.toThrow()
+    })
+
+    test('Testing that an optional map is written without a label', async ({
+        expect,
+    }) => {
+        const result = zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [
+                        {
+                            name: 'GetUsers',
+                            in: MessageIn.new(
+                                z.object({
+                                    scores: z.record(z.string(), z.string()).optional(),
+                                })
+                            ),
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(result).toContain('  map<string, string> scores = 1;')
+        expect(result).not.toContain('optional map')
+    })
+
+    test('Testing that an optional repeated field is written without a second label', async ({
+        expect,
+    }) => {
+        const result = zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [
+                        {
+                            name: 'GetUsers',
+                            in: MessageIn.new(
+                                z.object({ tags: z.array(z.string()).optional() })
+                            ),
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(result).toContain('  repeated string tags = 1;')
+        expect(result).not.toContain('optional repeated')
+    })
+
+    test('Testing that a map or a repeated oneof member is rejected', async ({
+        expect,
+    }) => {
+        const convert = (input: z.ZodObject) =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                    },
+                ],
+            })
+
+        expect(() =>
+            convert(
+                z.object({
+                    target: pz.oneOfUnion([
+                        ['tags', z.array(z.string())],
+                        ['name', z.string()],
+                    ]),
+                })
+            )
+        ).toThrowError(/should be one of/)
+        expect(() =>
+            convert(
+                z.object({
+                    target: pz.oneOfUnion([
+                        ['scores', z.record(z.string(), z.string())],
+                        ['name', z.string()],
+                    ]),
+                })
+            )
+        ).toThrowError(/should be one of/)
+    })
+
     test('Testing that deprecated is written as the built-in option', async ({
         expect,
     }) => {

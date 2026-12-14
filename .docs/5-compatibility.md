@@ -17,13 +17,13 @@
 | **Structure Types**     |                                                                    |                                                                                                                                                                      |
 | `ZodObject`             | `message Some {}`                                                  |                                                                                                                                                                      |
 | `ZodEnum`               | `message Some { enum Value {} }`                                   | Wrapped in a message so two enums can share value names; a field references it as `Some.Value`.                                                                      |
-| `ZodRecord`             | `map<{key type}, {value type}>`                                    | Not all Zod types are supported due to Proto limitations.<br>Keys can be an integer or a string.<br>Values can be any types except array or another map.             |
+| `ZodRecord`             | `map<{key type}, {value type}>`                                    | Not all Zod types are supported due to Proto limitations.<br>Keys can be a string or an integer format such as `z.int32()`, not `z.number()` nor a float.<br>Values can be any types except array or another map.             |
 | ~~`ZodMap`~~            | Not handled                                                        | Use `ZodRecord` instead.                                                                                                                                             |
-| `ZodArray`              | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map.                                                                   |
-| `ZodSet`                | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map.                                                                   |
+| `ZodArray`              | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map, array or set.                                                     |
+| `ZodSet`                | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map, array or set.                                                     |
 | **Other Types**         |                                                                    |                                                                                                                                                                      |
-| `ZodOptional`           | `optional {some_type} my_field = 1`                                | Internally uses Zod's `safeParse` to determine if the schema is optional.                                                                                            |
-| `ZodNonOptional`        | `{some_type} my_field = 1 [(buf.validate.field).required = true];` | Internally uses Zod's `safeParse` to determine if the schema is optional.                                                                                            |
+| `ZodOptional`           | `optional {some_type} my_field = 1`                                | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>A map or a repeated field gets no label, protoc refuses a second one.                                                                                          |
+| `ZodNonOptional`        | `{some_type} my_field = 1 [(buf.validate.field).required = true];` | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>A map or a repeated field never gets it: protovalidate would reject an empty one.                                                                                            |
 | `ZodIntersection`       | `message Some {}`                                                  | **Only works with `ZodObject`**<br>Uses the left `ZodObject` to extend the right one.                                                                                |
 | `ZodPipe`               |                                                                    | The `ZodPipe` is transparent—it just passes through the input value depending on the direction (`IN` or `OUT`).                                                      |
 | `ZodCodec`              |                                                                    | Same as `ZodPipe`.                                                                                                                                                   |
@@ -34,7 +34,7 @@
 | `ZodReadonly`           |                                                                    | Same as `ZodPipe`.<br>                                                                                                                                               |
 | `ZodDefault`            |                                                                    | Same as `ZodPipe`.<br>                                                                                                                                               |
 | **Special Types**       |                                                                    |                                                                                                                                                                      |
-| `ZodDiscriminatedUnion` | `oneof my_field {}`                                                | **Not all cases are handled; use `pz.oneOfUnion()`.**<br>This method builds a `ZodDiscriminatedUnion` that matches the `ts-proto` feature `oneof=unions-value` type. |
+| `ZodDiscriminatedUnion` | `oneof my_field {}`                                                | **Not all cases are handled; use `pz.oneOfUnion()`.**<br>This method builds a `ZodDiscriminatedUnion` that matches the `ts-proto` feature `oneof=unions-value` type.<br>Values cannot be a map, an array or a set. |
 | ~~`ZodUnion`~~          | Not handled                                                        | Use `ZodOneOfUnion` instead.                                                                                                                                         |
 
 **Note:** Other Zod types are not handled.
@@ -92,6 +92,8 @@ roles: z.array(
 came from rather than the protobuf wire representation. The wire format itself is
 unaffected — a message encoded here is byte-identical to one produced from the generated
 `.proto`.
+Decoded values aim to match the code ts-proto generates with the options listed in
+[ts-proto runtime](#ts-proto-runtime).
 
 | Proto3                                              | JS at runtime                | Notice                                                              |
 | --------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------- |

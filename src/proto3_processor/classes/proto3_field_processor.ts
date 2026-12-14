@@ -28,56 +28,44 @@ export class Proto3FieldProcessor {
     }
 
     private getTypeReferenceString(item: ReadOnlyProto3MessageFieldType): string {
-        let finalType = ''
-        let currentItem: ReadOnlyProto3MessageFieldType | undefined = item
+        return match(item)
+            .returnType<string>()
+            .with(
+                { internalName: 'string' },
+                { internalName: 'bool' },
+                { internalName: 'int32' },
+                { internalName: 'int64' },
+                { internalName: 'uint32' },
+                { internalName: 'uint64' },
+                { internalName: 'sint32' },
+                { internalName: 'sint64' },
+                { internalName: 'fixed32' },
+                { internalName: 'fixed64' },
+                { internalName: 'sfixed32' },
+                { internalName: 'sfixed64' },
+                { internalName: 'float' },
+                { internalName: 'double' },
+                { internalName: 'bytes' },
+                this.getScalarTypeReferenceString
+            )
+            .with({ internalName: 'message' }, (message) => message.name)
+            .with({ internalName: 'enum' }, (messageEnum) =>
+                messageEnum.getTypeReference()
+            )
+            .with(
+                { internalName: 'repeated' },
+                (repeated) => `repeated ${this.getTypeReferenceString(repeated.inner)}`
+            )
+            .with({ internalName: 'map' }, (map) => {
+                const keyType: string = this.getScalarTypeReferenceString(map.key)
+                const valueType: string = this.getTypeReferenceString(map.value)
 
-        while (currentItem) {
-            let currentType = match(currentItem)
-                .returnType<string>()
-                .with(
-                    { internalName: 'string' },
-                    { internalName: 'bool' },
-                    { internalName: 'int32' },
-                    { internalName: 'int64' },
-                    { internalName: 'uint32' },
-                    { internalName: 'uint64' },
-                    { internalName: 'sint32' },
-                    { internalName: 'sint64' },
-                    { internalName: 'fixed32' },
-                    { internalName: 'fixed64' },
-                    { internalName: 'sfixed32' },
-                    { internalName: 'sfixed64' },
-                    { internalName: 'float' },
-                    { internalName: 'double' },
-                    { internalName: 'bytes' },
-                    this.getScalarTypeReferenceString
-                )
-                .with({ internalName: 'message' }, (message) => message.name)
-                .with({ internalName: 'enum' }, (messageEnum) => messageEnum.getTypeReference())
-                .with({ internalName: 'repeated' }, () => 'repeated')
-                .with({ internalName: 'map' }, (map) => {
-                    const keyType: string = this.getScalarTypeReferenceString(map.key)
-                    const valueType: string = this.getTypeReferenceString(map.value)
-
-                    return `map<${keyType}, ${valueType}>`
-                })
-                .with({ internalName: 'imported_type' }, (imported) => {
-                    return imported.typeReference
-                })
-                .exhaustive()
-
-            if (finalType === '') {
-                finalType = currentType
-            } else {
-                finalType += ` ${currentType}`
-            }
-
-            currentItem = match(currentItem)
-                .with({ internalName: 'repeated' }, (current) => current.inner)
-                .otherwise(() => undefined)
-        }
-
-        return finalType
+                return `map<${keyType}, ${valueType}>`
+            })
+            .with({ internalName: 'imported_type' }, (imported) => {
+                return imported.typeReference
+            })
+            .exhaustive()
     }
 
     private getFieldExtensionContent(
