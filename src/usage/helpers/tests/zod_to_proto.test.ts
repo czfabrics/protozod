@@ -775,6 +775,30 @@ describe('`zodToProto` test suite', () => {
         expect(result).not.toContain('optional map')
     })
 
+    test('Testing that an optional repeated field is written without a second label', async ({
+        expect,
+    }) => {
+        const result = zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [
+                        {
+                            name: 'GetUsers',
+                            in: MessageIn.new(
+                                z.object({ tags: z.array(z.string()).optional() })
+                            ),
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(result).toContain('  repeated string tags = 1;')
+        expect(result).not.toContain('optional repeated')
+    })
+
     test('Testing that deprecated is written as the built-in option', async ({
         expect,
     }) => {
