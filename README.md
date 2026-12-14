@@ -328,14 +328,56 @@ const UserClient = makeClientConstructor(definition, 'UserService')
 ```
 
 Methods are keyed by their Proto3 name (`PostUsers`) with `originalName` holding the
-camelCase form, matching what `@grpc/proto-loader` produces. The definition is accepted
-as-is by `nice-grpc`, and its `validation` middleware checks every request and response
-against the Zod schemas:
+camelCase form, matching what `@grpc/proto-loader` produces.
+
+The same definition is accepted as-is by `nice-grpc`, which also takes what
+`zodToRuntime` returns beside it:
+
+- `validation`, a middleware checking every request and response against the Zod
+  schemas
+- `reflection`, the server reflection service of the file's services, so tools like
+  `grpcurl` work without the `.proto` files
+- `protoset`, the encoded `FileDescriptorSet` that `reflection` serves, external
+  imports included
 
 ```ts
-const { services, validation } = zodToRuntime(raw)
+import { MessageIn, zodToRuntime } from '@czfabrics/zod-to-proto'
+import { createServer } from 'nice-grpc'
+import z from 'zod'
+
+const PostUsersInput = z.object({
+    fullName: z.string(),
+    role: z.enum(['ADMIN', 'VIEWER']),
+})
+
+const { services, validation, reflection } = zodToRuntime({
+    syntax: 'proto3',
+    packageName: 'services.user.v1',
+    services: [
+        {
+            name: 'UserService',
+            functions: [
+                {
+                    name: 'PostUsers',
+                    in: MessageIn.new(PostUsersInput),
+                },
+            ],
+        },
+    ],
+})
 
 const server = createServer().use(validation)
+
+server.add(services['services.user.v1.UserService']!, {
+    PostUsers: async (request: z.output<typeof PostUsersInput>) => {
+        //// `validation` already parsed `request` with `PostUsersInput`
+        return {}
+    },
+})
+
+server.add(reflection.definition, reflection.implementation)
+
+await server.listen('0.0.0.0:50051')
 ```
 
 A plain `@grpc/grpc-js` server gets no validation: the middleware needs `nice-grpc`.
@@ -352,7 +394,8 @@ protobuf ones — see [Compatibility](#runtime) for the full table:
 
 Only the `protobufjs` well-known google types resolve at runtime. Any other imported
 type used as a field or an rpc input/output throws, naming the import path. Extension
-imports (protovalidate, gateway annotations) are ignored by the runtime.
+imports (protovalidate, gateway annotations) are ignored by the codecs but kept in
+`protoset`.
 
 ### gRPC Service with gRPC gateway annotations
 
@@ -822,7 +865,7 @@ response — the default for a function without an `out` — decodes to an `Empt
 instance rather than a plain `{}`, and a `google.protobuf.Timestamp` decodes to
 `{ seconds, nanos }` with `seconds` as a `Long`. Any other imported type used as a field
 or an rpc input/output throws, naming its import path. Extension imports (protovalidate,
-gateway annotations) are ignored by the runtime.
+gateway annotations) are ignored by the codecs but kept in `protoset`.
 
 Values are validated by the Zod schemas instead of protovalidate. `validation`, returned
 by `zodToRuntime`, is a `nice-grpc` server middleware: a request failing its schema

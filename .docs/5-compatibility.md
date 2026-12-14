@@ -106,7 +106,7 @@ response — the default for a function without an `out` — decodes to an `Empt
 instance rather than a plain `{}`, and a `google.protobuf.Timestamp` decodes to
 `{ seconds, nanos }` with `seconds` as a `Long`. Any other imported type used as a field
 or an rpc input/output throws, naming its import path. Extension imports (protovalidate,
-gateway annotations) are ignored by the runtime.
+gateway annotations) are ignored by the codecs but kept in `protoset`.
 
 Values are validated by the Zod schemas instead of protovalidate. `validation`, returned
 by `zodToRuntime`, is a `nice-grpc` server middleware: a request failing its schema

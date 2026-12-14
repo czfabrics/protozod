@@ -5,6 +5,7 @@ import { pz } from '#zod/helpers/zod_one_of_union'
 import type { Proto3RawFile } from '#usage/types/file'
 import { Status } from 'nice-grpc'
 import type { CallContext, ServerMiddlewareCall } from 'nice-grpc'
+import { ServerReflectionService } from 'nice-grpc-server-reflection'
 import { describe, test } from 'vitest'
 import z from 'zod'
 
@@ -206,5 +207,18 @@ describe('`zodToRuntime` test suite', () => {
 
         expect(decoded).toStrictEqual(value)
         expect(BigIntSchema.safeParse(decoded).success).toBe(true)
+    })
+
+    test('Testing that reflection serves the protoset of the declared services', async ({
+        expect,
+    }) => {
+        const { protoset, reflection } = zodToRuntime(getRawFile())
+
+        expect(reflection.definition).toBe(ServerReflectionService)
+        expect(reflection.definition.serverReflectionInfo.path).toBe(
+            '/grpc.reflection.v1.ServerReflection/ServerReflectionInfo'
+        )
+        expect(reflection.implementation.serverReflectionInfo).toBeTypeOf('function')
+        expect(protoset.length).toBeGreaterThan(0)
     })
 })
