@@ -61,6 +61,7 @@ const runValidation = async function (path: string, request: unknown) {
         requestStream: false,
         responseStream: false,
         request,
+        // oxlint-disable-next-line require-yield
         next: async function* (nextRequest: unknown) {
             received.push(nextRequest)
             return {}

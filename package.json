@@ -33,6 +33,7 @@
     "license": "MIT",
     "scripts": {
         "format:all": "oxfmt './**/*.ts' './**/*.json'",
+        "lint": "oxlint",
         "typecheck": "tsc --project ./tsconfig.typecheck.json",
         "test": "vitest",
         "test:coverage": "vitest --coverage.enabled",
@@ -80,6 +81,7 @@
         "@types/pluralize": "^0.0.33",
         "@typescript/analyze-trace": "^0.10.1",
         "oxfmt": "^0.83.0",
+        "oxlint": "^1.98.0",
         "rimraf": "^6.0.1",
         "rolldown": "^1.5.0",
         "ts-arithmetic": "^0.1.1",
