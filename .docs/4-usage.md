@@ -117,9 +117,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }
 ```
 
@@ -437,9 +435,7 @@ message UserPackageUserService2GetUsersOutputUser {
 }
 
 message UserPackageUserService2GetUsersOutput {
-  repeated UserPackageUserService2GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated UserPackageUserService2GetUsersOutputUser users = 1;
 }
 
 message UserPackageUserServiceGetUsersUserRole {
@@ -461,9 +457,7 @@ message UserPackageUserServiceGetUsersOutputUser {
 
 // UserPackage -> UserService -> GetUsers
 message UserPackageUserServiceGetUsersOutput {
-  repeated UserPackageUserServiceGetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated UserPackageUserServiceGetUsersOutputUser users = 1;
 }
 ```
 
@@ -622,8 +616,6 @@ message User {
 }
 
 message GetUsersOutput {
-  repeated User users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated User users = 1;
 }
 ```

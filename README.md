@@ -259,9 +259,7 @@ message GetUsersOutputUser {
 }
 
 message GetUsersOutput {
-  repeated GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated GetUsersOutputUser users = 1;
 }
 ```
 
@@ -579,9 +577,7 @@ message UserPackageUserService2GetUsersOutputUser {
 }
 
 message UserPackageUserService2GetUsersOutput {
-  repeated UserPackageUserService2GetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated UserPackageUserService2GetUsersOutputUser users = 1;
 }
 
 message UserPackageUserServiceGetUsersUserRole {
@@ -603,9 +599,7 @@ message UserPackageUserServiceGetUsersOutputUser {
 
 // UserPackage -> UserService -> GetUsers
 message UserPackageUserServiceGetUsersOutput {
-  repeated UserPackageUserServiceGetUsersOutputUser users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated UserPackageUserServiceGetUsersOutputUser users = 1;
 }
 ```
 
@@ -764,9 +758,7 @@ message User {
 }
 
 message GetUsersOutput {
-  repeated User users = 1 [
-    (buf.validate.field).required = true
-  ];
+  repeated User users = 1;
 }
 ```
 
@@ -798,7 +790,7 @@ message GetUsersOutput {
 | `ZodSet`                | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map, array or set.                                                     |
 | **Other Types**         |                                                                    |                                                                                                                                                                      |
 | `ZodOptional`           | `optional {some_type} my_field = 1`                                | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>A map or a repeated field gets no label, protoc refuses a second one.                                                                                          |
-| `ZodNonOptional`        | `{some_type} my_field = 1 [(buf.validate.field).required = true];` | Internally uses Zod's `safeParse` to determine if the schema is optional.                                                                                            |
+| `ZodNonOptional`        | `{some_type} my_field = 1 [(buf.validate.field).required = true];` | Internally uses Zod's `safeParse` to determine if the schema is optional.<br>A map or a repeated field never gets it: protovalidate would reject an empty one.                                                                                            |
 | `ZodIntersection`       | `message Some {}`                                                  | **Only works with `ZodObject`**<br>Uses the left `ZodObject` to extend the right one.                                                                                |
 | `ZodPipe`               |                                                                    | The `ZodPipe` is transparent—it just passes through the input value depending on the direction (`IN` or `OUT`).                                                      |
 | `ZodCodec`              |                                                                    | Same as `ZodPipe`.                                                                                                                                                   |
