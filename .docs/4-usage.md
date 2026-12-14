@@ -598,7 +598,7 @@ import "google/api/annotations.proto";
 package services.authentification.v1;
 
 service UserService {
-  option (deprecated) = true;
+  option deprecated = true;
   rpc GetUsers(google.protobuf.Empty) returns (stream GetUsersOutput) {
     option (google.api.http).get = "/users";
   }

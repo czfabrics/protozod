@@ -702,4 +702,35 @@ describe('`zodToProto` test suite', () => {
             convert(z.object({ field1: z.string(), address2Line: z.string() }))
         ).not.toThrow()
     })
+
+    test('Testing that deprecated is written as the built-in option', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            name: z.string().meta({ deprecated: true }),
+            role: z.enum(['ADMIN', 'VIEWER']).meta({ deprecated: true }),
+            target: z.object({ id: z.string() }).meta({ deprecated: true }),
+            task: pz
+                .oneOfUnion([
+                    ['byId', z.string()],
+                    ['byName', z.string()],
+                ])
+                .meta({ deprecated: true }),
+        })
+
+        const result = zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                },
+            ],
+        })
+
+        expect(result).not.toContain('(deprecated)')
+        expect(result.match(/^ +option deprecated = true;$/gm)).toHaveLength(2)
+        expect(result.match(/^ +deprecated = true,?$/gm)).toHaveLength(5)
+        expect(result).toMatch(/oneof task \{\n(?! +option deprecated)/)
+    })
 })
