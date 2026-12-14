@@ -39,6 +39,21 @@
 
 **Note:** Other Zod types are not handled.
 
+**Note on type names.** A nested `ZodObject` or `ZodEnum` is named after its
+parent and its key, singular for an array: `role` and `roles: z.array(...)` both
+become `...Role`. Two different schemas that end up with the same name make
+`zodToProto` and `zodToRuntime` throw. Name one of them explicitly:
+
+```ts
+import { setProtoMeta } from '{{ pkg.name }}'
+
+roles: z.array(
+    setProtoMeta(z.enum(['OWNER', 'GUEST']), {
+        protoDefinitionName: 'AccessRole',
+    })
+),
+```
+
 ### Proto3
 
 | Feature                           | Type                                                                                                                                                                                                                                                                                                                                   |

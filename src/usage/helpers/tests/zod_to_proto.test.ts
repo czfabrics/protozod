@@ -606,4 +606,72 @@ describe('`zodToProto` test suite', () => {
         expect(result).toContain('import "buf/validate/validate.proto";')
         expect(result).toMatchSnapshot('result')
     })
+
+    test('Testing that two enums converting to the same name are rejected', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            role: z.enum(['ADMIN', 'VIEWER']),
+            roles: z.array(z.enum(['ADMIN', 'VIEWER'])),
+        })
+
+        expect(() =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                    },
+                ],
+            })
+        ).toThrowError(/"GetUsersInputRole".*protoDefinitionName/)
+    })
+
+    test('Testing that two messages converting to the same name are rejected', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            target: z.object({ id: z.string() }),
+            targets: z.array(z.object({ name: z.string() })),
+        })
+
+        expect(() =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                    },
+                ],
+            })
+        ).toThrowError(/"GetUsersInputTarget".*protoDefinitionName/)
+    })
+
+    test('Testing that a definition name resolves a name collision', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            role: z.enum(['ADMIN', 'VIEWER']),
+            roles: z.array(
+                setProtoMeta(z.enum(['OWNER', 'GUEST']), {
+                    protoDefinitionName: 'AccessRole',
+                })
+            ),
+        })
+
+        const result = zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                },
+            ],
+        })
+
+        expect(result).toContain('enum GetUsersInputRole {')
+        expect(result).toContain('enum AccessRole {')
+    })
 })

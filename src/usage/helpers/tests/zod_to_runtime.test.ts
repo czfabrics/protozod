@@ -221,4 +221,25 @@ describe('`zodToRuntime` test suite', () => {
         expect(reflection.implementation.serverReflectionInfo).toBeTypeOf('function')
         expect(protoset.length).toBeGreaterThan(0)
     })
+
+    test('Testing that a name collision is reported before protobufjs sees it', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            role: z.enum(['ADMIN', 'VIEWER']),
+            roles: z.array(z.enum(['ADMIN', 'VIEWER'])),
+        })
+
+        expect(() =>
+            zodToRuntime({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                    },
+                ],
+            })
+        ).toThrowError(/"GetUsersInputRole".*protoDefinitionName/)
+    })
 })
