@@ -726,6 +726,29 @@ describe('`zodToProto` test suite', () => {
         ).toThrowError(/should be one of/)
     })
 
+    test('Testing that a floating point map key is rejected', async ({ expect }) => {
+        const convert = (input: z.ZodObject) =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                    },
+                ],
+            })
+
+        expect(() =>
+            convert(z.object({ scores: z.record(z.number(), z.string()) }))
+        ).toThrowError(/map key cannot be a double/)
+        expect(() =>
+            convert(z.object({ scores: z.record(z.float32(), z.string()) }))
+        ).toThrowError(/map key cannot be a float/)
+        expect(() =>
+            convert(z.object({ scores: z.record(z.int32(), z.string()) }))
+        ).not.toThrow()
+    })
+
     test('Testing that deprecated is written as the built-in option', async ({
         expect,
     }) => {

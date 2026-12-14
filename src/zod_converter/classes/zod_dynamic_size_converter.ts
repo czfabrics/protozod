@@ -6,6 +6,7 @@ import { assertsZodScalarType } from '#zod_converter/asserts/zod_scalar_type'
 import { ZodMessageFieldTypeConverter } from '#zod_converter/classes/zod_message_field_type_converter'
 import type { ZodConversionContext } from '#zod_converter/types/conversion'
 import type { ZodDynamicSizeType } from '#zod_converter/types/dynamic_size'
+import { SchemaError } from '#zod_converter/types/error'
 import {
     WithMaybeZodPassthrough,
     ZodPassthroughType,
@@ -106,6 +107,17 @@ export class ZodDynamicSizeConverter {
                     assertsZodScalarType(this.context, schema._zod.def.keyType)
 
                     const keyType = converter.convert(key, schema._zod.def.keyType as any)
+
+                    if (
+                        keyType.internalName === 'float' ||
+                        keyType.internalName === 'double'
+                    ) {
+                        throw SchemaError.new(
+                            `A map key cannot be a ${keyType.internalName}: use an integer format such as \`z.int32()\` or a string`,
+                            schema._zod.def.keyType,
+                            'ZodDynamicSizeConverter'
+                        )
+                    }
 
                     assertsZodMapValueType(this.context, schema._zod.def.valueType)
 
