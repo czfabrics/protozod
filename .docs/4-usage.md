@@ -31,9 +31,11 @@ import "buf/validate/validate.proto";
 
 package services.authentication.v1;
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message User {
@@ -41,7 +43,7 @@ message User {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -97,9 +99,11 @@ service UserService {
   rpc GetUsers(google.protobuf.Empty) returns (stream GetUsersOutput) {}
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message GetUsersOutputUser {
@@ -107,7 +111,7 @@ message GetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -118,6 +122,146 @@ message GetUsersOutput {
   ];
 }
 ```
+
+### gRPC runtime
+
+`zodToRuntime` returns a runnable counterpart of the same definition instead of
+`.proto` text: a `protobufjs` root and one `@grpc/grpc-js` `ServiceDefinition` per
+service, keyed by fully qualified service name.
+
+```ts
+import { MessageIn, zodToRuntime } from '{{ pkg.name }}'
+import { Server, ServerCredentials, makeClientConstructor } from '@grpc/grpc-js'
+import z from 'zod'
+
+const PostUsersInput = z.object({
+    fullName: z.string(),
+    role: z.enum(['ADMIN', 'VIEWER']),
+})
+
+const { root, services } = zodToRuntime({
+    syntax: 'proto3',
+    packageName: 'services.user.v1',
+    services: [
+        {
+            name: 'UserService',
+            functions: [
+                {
+                    name: 'PostUsers',
+                    in: MessageIn.new(PostUsersInput),
+                },
+            ],
+        },
+    ],
+})
+
+const definition = services['services.user.v1.UserService']!
+
+const server = new Server()
+
+server.addService(definition, {
+    PostUsers: (call, callback) => {
+        //// `call.request` is `{ fullName: string, role: 'ADMIN' | 'VIEWER' }`
+        callback(null, {})
+    },
+})
+
+server.bindAsync('0.0.0.0:50051', ServerCredentials.createInsecure(), () => {})
+
+const UserClient = makeClientConstructor(definition, 'UserService')
+```
+
+**Result:**
+
+```ts
+{
+    root: Root,                                   //// protobufjs, for lookups
+    services: {
+        'services.user.v1.UserService': {
+            PostUsers: {
+                path: '/services.user.v1.UserService/PostUsers',
+                originalName: 'postUsers',        //// camelCase, as `@grpc/proto-loader` emits
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (value) => Buffer,
+                requestDeserialize: (bytes) => object,
+                responseSerialize: (value) => Buffer,
+                responseDeserialize: (bytes) => object,
+            },
+        },
+    },
+}
+```
+
+Methods are keyed by their Proto3 name (`PostUsers`) with `originalName` holding the
+camelCase form, matching what `@grpc/proto-loader` produces.
+
+The same definition is accepted as-is by `nice-grpc`, which also takes what
+`zodToRuntime` returns beside it:
+
+- `validation`, a middleware checking every request and response against the Zod
+  schemas
+- `reflection`, the server reflection service of the file's services, so tools like
+  `grpcurl` work without the `.proto` files
+- `protoset`, the encoded `FileDescriptorSet` that `reflection` serves, external
+  imports included
+
+```ts
+import { MessageIn, zodToRuntime } from '{{ pkg.name }}'
+import { createServer } from 'nice-grpc'
+import z from 'zod'
+
+const PostUsersInput = z.object({
+    fullName: z.string(),
+    role: z.enum(['ADMIN', 'VIEWER']),
+})
+
+const { services, validation, reflection } = zodToRuntime({
+    syntax: 'proto3',
+    packageName: 'services.user.v1',
+    services: [
+        {
+            name: 'UserService',
+            functions: [
+                {
+                    name: 'PostUsers',
+                    in: MessageIn.new(PostUsersInput),
+                },
+            ],
+        },
+    ],
+})
+
+const server = createServer().use(validation)
+
+server.add(services['services.user.v1.UserService']!, {
+    PostUsers: async (request: z.output<typeof PostUsersInput>) => {
+        //// `validation` already parsed `request` with `PostUsersInput`
+        return {}
+    },
+})
+
+server.add(reflection.definition, reflection.implementation)
+
+await server.listen('0.0.0.0:50051')
+```
+
+A plain `@grpc/grpc-js` server gets no validation: the middleware needs `nice-grpc`.
+
+Values crossing the codecs use the JS shapes the Zod schemas were written in, not the
+protobuf ones — see [Compatibility](#runtime) for the full table:
+
+- keys are camelCase (`fullName`), while the `.proto` declares them snake_case
+  (`full_name`)
+- enums are their string names (`'VIEWER'`), not their numeric ids
+- `oneof` values are `{ $case, value }`, as produced by `pz.oneOfUnion`
+- 64-bit integers are `number` for `z.int()` and `bigint` for `z.int64()`
+- an absent `optional` field is an absent key
+
+Only the `protobufjs` well-known google types resolve at runtime. Any other imported
+type used as a field or an rpc input/output throws, naming the import path. Extension
+imports (protovalidate, gateway annotations) are ignored by the codecs but kept in
+`protoset`.
 
 ### gRPC Service with gRPC gateway annotations
 
@@ -178,14 +322,16 @@ service UserService {
   }
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message AddUserInputUser {
   optional string full_name = 1;
-  UserRole role = 2 [
+  UserRole.Value role = 2 [
     (buf.validate.field).required = true
   ];
 }
@@ -247,7 +393,7 @@ const result = zodToProto({
                         z.object({
                             users: z.array(User2),
                         })
-                    ),,
+                    ),
                 },
             ],
         },
@@ -273,9 +419,11 @@ service UserService2 {
   rpc GetUsers(google.protobuf.Empty) returns (UserPackageUserService2GetUsersOutput) {}
 }
 
-enum UserPackageUserService2GetUsersUserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserPackageUserService2GetUsersUserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message UserPackageUserService2GetUsersOutputUser {
@@ -283,7 +431,7 @@ message UserPackageUserService2GetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserPackageUserService2GetUsersUserRole role = 3 [
+  UserPackageUserService2GetUsersUserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -294,9 +442,11 @@ message UserPackageUserService2GetUsersOutput {
   ];
 }
 
-enum UserPackageUserServiceGetUsersUserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserPackageUserServiceGetUsersUserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message UserPackageUserServiceGetUsersOutputUser {
@@ -304,7 +454,7 @@ message UserPackageUserServiceGetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserPackageUserServiceGetUsersUserRole role = 3 [
+  UserPackageUserServiceGetUsersUserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -448,15 +598,17 @@ import "google/api/annotations.proto";
 package services.authentification.v1;
 
 service UserService {
-  option (deprecated) = true;
+  option deprecated = true;
   rpc GetUsers(google.protobuf.Empty) returns (stream GetUsersOutput) {
     option (google.api.http).get = "/users";
   }
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message User {
@@ -464,7 +616,7 @@ message User {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }

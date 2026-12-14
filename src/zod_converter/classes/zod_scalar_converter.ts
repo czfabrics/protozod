@@ -60,7 +60,7 @@ export class ZodScalarConverter {
                     return match(schema)
                         .with({ format: 'safeint' }, () => {
                             //// int64 because int can be int32 or int64
-                            return Proto3Int64Type.new()
+                            return Proto3Int64Type.new('number')
                         })
                         .with({ format: 'int32' }, () => Proto3Int32Type.new())
                         .with({ format: 'float32' }, () => Proto3FloatType.new())
@@ -81,8 +81,8 @@ export class ZodScalarConverter {
                     assertsZodFormat(['int64', 'uint64'], schema)
 
                     return match(schema)
-                        .with({ format: 'int64' }, () => Proto3Int64Type.new())
-                        .with({ format: 'uint64' }, () => Proto3UInt64Type.new())
+                        .with({ format: 'int64' }, () => Proto3Int64Type.new('bigint'))
+                        .with({ format: 'uint64' }, () => Proto3UInt64Type.new('bigint'))
                         .exhaustive()
                 }
             )

@@ -39,6 +39,7 @@ export type Proto3MessageField = Proto3BaseField & {
     propagateTypePrefix(prefixList: string[]): ReadOnlyProto3MessageField
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
     index: number
     internalName: 'message_field'
     optionalState: Proto3OptionalState
@@ -96,6 +97,9 @@ export const Proto3MessageField = {
                         extension.getDeepImportedTypes()
                     ),
                 ].flat()
+            },
+            getDeepImportedTypesWithoutExtensions() {
+                return this.type.getDeepImportedTypesWithoutExtensions()
             },
             ...params,
         }
@@ -164,6 +168,7 @@ export type Proto3MessageOneOfField = Proto3BaseField & {
     propagateTypePrefix(prefixList: string[]): ReadOnlyProto3MessageOneOfField
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
     internalName: 'message_one_of_field'
     subFields: readonly ReadOnlyProto3MessageOneOfFieldSubField[]
     extensions: readonly ReadOnlyProto3Extension[]
@@ -202,7 +207,17 @@ export const Proto3MessageOneOfField = {
                 return this.subFields.map((field) => field.getDeepMessages()).flat()
             },
             getDeepImportedTypes() {
-                return this.subFields.map((field) => field.getDeepImportedTypes()).flat()
+                return [
+                    ...this.subFields.map((field) => field.getDeepImportedTypes()),
+                    ...this.extensions.map((extension) =>
+                        extension.getDeepImportedTypes()
+                    ),
+                ].flat()
+            },
+            getDeepImportedTypesWithoutExtensions() {
+                return this.subFields
+                    .map((field) => field.getDeepImportedTypesWithoutExtensions())
+                    .flat()
             },
             ...params,
         }

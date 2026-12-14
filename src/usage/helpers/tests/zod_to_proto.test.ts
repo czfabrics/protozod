@@ -577,4 +577,163 @@ describe('`zodToProto` test suite', () => {
 
         expect(result).toMatchSnapshot('result')
     })
+
+    test('Testing that a one of annotation brings its import', async ({ expect }) => {
+        const result = zodToProto({
+            syntax: 'proto3',
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [
+                        {
+                            name: 'PostTasks',
+                            in: MessageIn.new(
+                                z.object({
+                                    task: pz.oneOfUnion([
+                                        ['label', z.string().optional()],
+                                        ['count', z.int().optional()],
+                                    ]),
+                                })
+                            ),
+                            inStream: false,
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(result).toContain('import "buf/validate/validate.proto";')
+        expect(result).toMatchSnapshot('result')
+    })
+
+    test('Testing that two enums converting to the same name are rejected', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            role: z.enum(['ADMIN', 'VIEWER']),
+            roles: z.array(z.enum(['ADMIN', 'VIEWER'])),
+        })
+
+        expect(() =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                    },
+                ],
+            })
+        ).toThrowError(/"GetUsersInputRole".*protoDefinitionName/)
+    })
+
+    test('Testing that two messages converting to the same name are rejected', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            target: z.object({ id: z.string() }),
+            targets: z.array(z.object({ name: z.string() })),
+        })
+
+        expect(() =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                    },
+                ],
+            })
+        ).toThrowError(/"GetUsersInputTarget".*protoDefinitionName/)
+    })
+
+    test('Testing that a definition name resolves a name collision', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            role: z.enum(['ADMIN', 'VIEWER']),
+            roles: z.array(
+                setProtoMeta(z.enum(['OWNER', 'GUEST']), {
+                    protoDefinitionName: 'AccessRole',
+                })
+            ),
+        })
+
+        const result = zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                },
+            ],
+        })
+
+        expect(result).toContain('message GetUsersInputRole {')
+        expect(result).toContain('message AccessRole {')
+    })
+
+    test('Testing that a key not surviving the snake case round trip is rejected', async ({
+        expect,
+    }) => {
+        const convert = (input: z.ZodObject) =>
+            zodToProto({
+                packageName: 'services.user.v1',
+                services: [
+                    {
+                        name: 'UserService',
+                        functions: [{ name: 'GetUsers', in: MessageIn.new(input) }],
+                    },
+                ],
+            })
+
+        expect(() => convert(z.object({ userID: z.string() }))).toThrowError(
+            /"userID".*"user_id".*"userId"/
+        )
+        expect(() => convert(z.object({ full_name: z.string() }))).toThrowError(
+            /"full_name"/
+        )
+        expect(() =>
+            convert(z.object({ task: pz.oneOfUnion([['syncHTTP', z.string()]]) }))
+        ).toThrowError(/"syncHTTP"/)
+        expect(() => convert(z.object({ field_1: z.string() }))).toThrowError(
+            /"field_1" should be "field1"/
+        )
+        expect(() =>
+            convert(z.object({ field1: z.string(), address2Line: z.string() }))
+        ).not.toThrow()
+    })
+
+    test('Testing that deprecated is written as the built-in option', async ({
+        expect,
+    }) => {
+        const Input = z.object({
+            name: z.string().meta({ deprecated: true }),
+            role: z.enum(['ADMIN', 'VIEWER']).meta({ deprecated: true }),
+            target: z.object({ id: z.string() }).meta({ deprecated: true }),
+            task: pz
+                .oneOfUnion([
+                    ['byId', z.string()],
+                    ['byName', z.string()],
+                ])
+                .meta({ deprecated: true }),
+        })
+
+        const result = zodToProto({
+            packageName: 'services.user.v1',
+            services: [
+                {
+                    name: 'UserService',
+                    functions: [{ name: 'GetUsers', in: MessageIn.new(Input) }],
+                },
+            ],
+        })
+
+        expect(result).not.toContain('(deprecated)')
+        expect(result.match(/^ +option deprecated = true;$/gm)).toHaveLength(2)
+        expect(result.match(/^ +deprecated = true,?$/gm)).toHaveLength(5)
+        expect(result).toMatch(/oneof task \{\n(?! +option deprecated)/)
+    })
 })

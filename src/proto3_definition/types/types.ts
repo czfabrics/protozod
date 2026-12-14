@@ -30,6 +30,7 @@ export type Proto3ImportedType = {
     internalName: 'imported_type'
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
     importPath: string
     typeReference: string
 }
@@ -43,6 +44,9 @@ export const Proto3ImportedType = {
                 return []
             },
             getDeepImportedTypes() {
+                return [this]
+            },
+            getDeepImportedTypesWithoutExtensions() {
                 return [this]
             },
             ...params,

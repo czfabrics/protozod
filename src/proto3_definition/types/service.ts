@@ -16,6 +16,7 @@ export type Proto3RpcService = {
     propagateTypePrefix(prefixList: string[]): ReadOnlyProto3RpcService
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
     /**
      * @example 'UserService'
      */
@@ -67,6 +68,13 @@ export const Proto3RpcService = {
             getDeepImportedTypes() {
                 return this.functions
                     .map((rpcFunction) => rpcFunction.getDeepImportedTypes())
+                    .flat()
+            },
+            getDeepImportedTypesWithoutExtensions() {
+                return this.functions
+                    .map((rpcFunction) =>
+                        rpcFunction.getDeepImportedTypesWithoutExtensions()
+                    )
                     .flat()
             },
             ...params,

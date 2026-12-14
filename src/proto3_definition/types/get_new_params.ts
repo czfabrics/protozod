@@ -13,8 +13,12 @@ export type GetNewParams<T> =
           | 'computeNewIndexForFields'
           | 'getDeepMessages'
           | 'getDeepImportedTypes'
+          | 'getDeepImportedTypesWithoutExtensions'
           | 'getDeepInnerType'
           | 'getNextIndex'
+          | 'getProtosetOptionName'
+          | 'getProtoOptionName'
+          | 'getTypeReference'
       >
     | ReadOnly<
           Omit<
@@ -29,8 +33,12 @@ export type GetNewParams<T> =
               | 'computeNewIndexForFields'
               | 'getDeepMessages'
               | 'getDeepImportedTypes'
+              | 'getDeepImportedTypesWithoutExtensions'
               | 'getDeepInnerType'
               | 'getNextIndex'
+              | 'getProtosetOptionName'
+              | 'getProtoOptionName'
+              | 'getTypeReference'
           >
       >
 
@@ -46,8 +54,12 @@ export type GetOverrideParams<T> =
           | 'computeNewIndexForFields'
           | 'getDeepMessages'
           | 'getDeepImportedTypes'
+          | 'getDeepImportedTypesWithoutExtensions'
           | 'getDeepInnerType'
           | 'getNextIndex'
+          | 'getProtosetOptionName'
+          | 'getProtoOptionName'
+          | 'getTypeReference'
       >
     | ReadOnly<
           Omit<
@@ -61,8 +73,12 @@ export type GetOverrideParams<T> =
               | 'computeNewIndexForFields'
               | 'getDeepMessages'
               | 'getDeepImportedTypes'
+              | 'getDeepImportedTypesWithoutExtensions'
               | 'getDeepInnerType'
               | 'getNextIndex'
+              | 'getProtosetOptionName'
+              | 'getProtoOptionName'
+              | 'getTypeReference'
           >
       >
 
@@ -77,6 +93,10 @@ export type GetAnyNewParams<T> = Omit<
     | 'computeNewIndexForFields'
     | 'getDeepMessages'
     | 'getDeepImportedTypes'
+    | 'getDeepImportedTypesWithoutExtensions'
     | 'getDeepInnerType'
     | 'getNextIndex'
+    | 'getProtosetOptionName'
+    | 'getProtoOptionName'
+    | 'getTypeReference'
 >

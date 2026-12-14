@@ -18,11 +18,16 @@ export class ZodDeprecatedOneOfFieldConversionTransformer implements ZodMessageO
             return protoDefinition
         }
 
+        //// `OneofOptions` has no `deprecated` field, so each member carries it instead
         return protoDefinition.clone({
-            extensions: [
-                ...protoDefinition.extensions,
-                Proto3Deprecated.useExtension(true),
-            ],
+            subFields: protoDefinition.subFields.map((subField) =>
+                subField.clone({
+                    extensions: [
+                        ...subField.extensions,
+                        Proto3Deprecated.useExtension(true),
+                    ],
+                })
+            ),
         })
     }
 }

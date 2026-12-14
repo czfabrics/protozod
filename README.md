@@ -27,6 +27,7 @@
 * [Usage](#usage)
 	* [Basic](#basic)
 	* [gRPC Service](#grpc-service)
+	* [gRPC runtime](#grpc-runtime)
 	* [gRPC Service with gRPC gateway annotations](#grpc-service-with-grpc-gateway-annotations)
 	* [Type prefix](#type-prefix)
 	* [Enforced typecheck](#enforced-typecheck)
@@ -36,8 +37,11 @@
 	* [Proto3](#proto3)
 	* [Protovalidate](#protovalidate)
 	* [Google](#google)
+	* [Runtime](#runtime)
 * [Plugin](#plugin)
 	* [Custom Type](#custom-type)
+	* [Void type](#void-type)
+	* [Absent value](#absent-value)
 	* [Custom Extension](#custom-extension)
 	* [Zod Conversion Transformer](#zod-conversion-transformer)
 		* [Writing a transformer](#writing-a-transformer)
@@ -115,9 +119,11 @@ import "buf/validate/validate.proto";
 
 package services.authentication.v1;
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message User {
@@ -125,7 +131,7 @@ message User {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -167,9 +173,11 @@ import "buf/validate/validate.proto";
 
 package services.authentication.v1;
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message User {
@@ -177,7 +185,7 @@ message User {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -233,9 +241,11 @@ service UserService {
   rpc GetUsers(google.protobuf.Empty) returns (stream GetUsersOutput) {}
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message GetUsersOutputUser {
@@ -243,7 +253,7 @@ message GetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -254,6 +264,146 @@ message GetUsersOutput {
   ];
 }
 ```
+
+### gRPC runtime
+
+`zodToRuntime` returns a runnable counterpart of the same definition instead of
+`.proto` text: a `protobufjs` root and one `@grpc/grpc-js` `ServiceDefinition` per
+service, keyed by fully qualified service name.
+
+```ts
+import { MessageIn, zodToRuntime } from '@czfabrics/zod-to-proto'
+import { Server, ServerCredentials, makeClientConstructor } from '@grpc/grpc-js'
+import z from 'zod'
+
+const PostUsersInput = z.object({
+    fullName: z.string(),
+    role: z.enum(['ADMIN', 'VIEWER']),
+})
+
+const { root, services } = zodToRuntime({
+    syntax: 'proto3',
+    packageName: 'services.user.v1',
+    services: [
+        {
+            name: 'UserService',
+            functions: [
+                {
+                    name: 'PostUsers',
+                    in: MessageIn.new(PostUsersInput),
+                },
+            ],
+        },
+    ],
+})
+
+const definition = services['services.user.v1.UserService']!
+
+const server = new Server()
+
+server.addService(definition, {
+    PostUsers: (call, callback) => {
+        //// `call.request` is `{ fullName: string, role: 'ADMIN' | 'VIEWER' }`
+        callback(null, {})
+    },
+})
+
+server.bindAsync('0.0.0.0:50051', ServerCredentials.createInsecure(), () => {})
+
+const UserClient = makeClientConstructor(definition, 'UserService')
+```
+
+**Result:**
+
+```ts
+{
+    root: Root,                                   //// protobufjs, for lookups
+    services: {
+        'services.user.v1.UserService': {
+            PostUsers: {
+                path: '/services.user.v1.UserService/PostUsers',
+                originalName: 'postUsers',        //// camelCase, as `@grpc/proto-loader` emits
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (value) => Buffer,
+                requestDeserialize: (bytes) => object,
+                responseSerialize: (value) => Buffer,
+                responseDeserialize: (bytes) => object,
+            },
+        },
+    },
+}
+```
+
+Methods are keyed by their Proto3 name (`PostUsers`) with `originalName` holding the
+camelCase form, matching what `@grpc/proto-loader` produces.
+
+The same definition is accepted as-is by `nice-grpc`, which also takes what
+`zodToRuntime` returns beside it:
+
+- `validation`, a middleware checking every request and response against the Zod
+  schemas
+- `reflection`, the server reflection service of the file's services, so tools like
+  `grpcurl` work without the `.proto` files
+- `protoset`, the encoded `FileDescriptorSet` that `reflection` serves, external
+  imports included
+
+```ts
+import { MessageIn, zodToRuntime } from '@czfabrics/zod-to-proto'
+import { createServer } from 'nice-grpc'
+import z from 'zod'
+
+const PostUsersInput = z.object({
+    fullName: z.string(),
+    role: z.enum(['ADMIN', 'VIEWER']),
+})
+
+const { services, validation, reflection } = zodToRuntime({
+    syntax: 'proto3',
+    packageName: 'services.user.v1',
+    services: [
+        {
+            name: 'UserService',
+            functions: [
+                {
+                    name: 'PostUsers',
+                    in: MessageIn.new(PostUsersInput),
+                },
+            ],
+        },
+    ],
+})
+
+const server = createServer().use(validation)
+
+server.add(services['services.user.v1.UserService']!, {
+    PostUsers: async (request: z.output<typeof PostUsersInput>) => {
+        //// `validation` already parsed `request` with `PostUsersInput`
+        return {}
+    },
+})
+
+server.add(reflection.definition, reflection.implementation)
+
+await server.listen('0.0.0.0:50051')
+```
+
+A plain `@grpc/grpc-js` server gets no validation: the middleware needs `nice-grpc`.
+
+Values crossing the codecs use the JS shapes the Zod schemas were written in, not the
+protobuf ones — see [Compatibility](#runtime) for the full table:
+
+- keys are camelCase (`fullName`), while the `.proto` declares them snake_case
+  (`full_name`)
+- enums are their string names (`'VIEWER'`), not their numeric ids
+- `oneof` values are `{ $case, value }`, as produced by `pz.oneOfUnion`
+- 64-bit integers are `number` for `z.int()` and `bigint` for `z.int64()`
+- an absent `optional` field is an absent key
+
+Only the `protobufjs` well-known google types resolve at runtime. Any other imported
+type used as a field or an rpc input/output throws, naming the import path. Extension
+imports (protovalidate, gateway annotations) are ignored by the codecs but kept in
+`protoset`.
 
 ### gRPC Service with gRPC gateway annotations
 
@@ -314,14 +464,16 @@ service UserService {
   }
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message AddUserInputUser {
   optional string full_name = 1;
-  UserRole role = 2 [
+  UserRole.Value role = 2 [
     (buf.validate.field).required = true
   ];
 }
@@ -383,7 +535,7 @@ const result = zodToProto({
                         z.object({
                             users: z.array(User2),
                         })
-                    ),,
+                    ),
                 },
             ],
         },
@@ -409,9 +561,11 @@ service UserService2 {
   rpc GetUsers(google.protobuf.Empty) returns (UserPackageUserService2GetUsersOutput) {}
 }
 
-enum UserPackageUserService2GetUsersUserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserPackageUserService2GetUsersUserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message UserPackageUserService2GetUsersOutputUser {
@@ -419,7 +573,7 @@ message UserPackageUserService2GetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserPackageUserService2GetUsersUserRole role = 3 [
+  UserPackageUserService2GetUsersUserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -430,9 +584,11 @@ message UserPackageUserService2GetUsersOutput {
   ];
 }
 
-enum UserPackageUserServiceGetUsersUserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserPackageUserServiceGetUsersUserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message UserPackageUserServiceGetUsersOutputUser {
@@ -440,7 +596,7 @@ message UserPackageUserServiceGetUsersOutputUser {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserPackageUserServiceGetUsersUserRole role = 3 [
+  UserPackageUserServiceGetUsersUserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -584,15 +740,17 @@ import "google/api/annotations.proto";
 package services.authentification.v1;
 
 service UserService {
-  option (deprecated) = true;
+  option deprecated = true;
   rpc GetUsers(google.protobuf.Empty) returns (stream GetUsersOutput) {
     option (google.api.http).get = "/users";
   }
 }
 
-enum UserRole {
-  ADMIN = 0;
-  VIEWER = 1;
+message UserRole {
+  enum Value {
+    ADMIN = 0;
+    VIEWER = 1;
+  }
 }
 
 message User {
@@ -600,7 +758,7 @@ message User {
     (buf.validate.field).required = true
   ];
   optional string full_name = 2;
-  UserRole role = 3 [
+  UserRole.Value role = 3 [
     (buf.validate.field).required = true
   ];
 }
@@ -633,7 +791,7 @@ message GetUsersOutput {
 | ~~`ZodDate`~~           | Not handled                                                        | Use a `ZodCodec` with a `string` input and convert it to a JS `Date` instead.                                                                                        |
 | **Structure Types**     |                                                                    |                                                                                                                                                                      |
 | `ZodObject`             | `message Some {}`                                                  |                                                                                                                                                                      |
-| `ZodEnum`               | `enum Some {}`                                                     |                                                                                                                                                                      |
+| `ZodEnum`               | `message Some { enum Value {} }`                                   | Wrapped in a message so two enums can share value names; a field references it as `Some.Value`.                                                                      |
 | `ZodRecord`             | `map<{key type}, {value type}>`                                    | Not all Zod types are supported due to Proto limitations.<br>Keys can be an integer or a string.<br>Values can be any types except array or another map.             |
 | ~~`ZodMap`~~            | Not handled                                                        | Use `ZodRecord` instead.                                                                                                                                             |
 | `ZodArray`              | `repeated {}`                                                      | Not all Zod types are supported due to Proto limitations.<br>Elements can be any types except map.                                                                   |
@@ -655,6 +813,21 @@ message GetUsersOutput {
 | ~~`ZodUnion`~~          | Not handled                                                        | Use `ZodOneOfUnion` instead.                                                                                                                                         |
 
 **Note:** Other Zod types are not handled.
+
+**Note on type names.** A nested `ZodObject` or `ZodEnum` is named after its
+parent and its key, singular for an array: `role` and `roles: z.array(...)` both
+become `...Role`. Two different schemas that end up with the same name make
+`zodToProto` and `zodToRuntime` throw. Name one of them explicitly:
+
+```ts
+import { setProtoMeta } from '@czfabrics/zod-to-proto'
+
+roles: z.array(
+    setProtoMeta(z.enum(['OWNER', 'GUEST']), {
+        protoDefinitionName: 'AccessRole',
+    })
+),
+```
 
 ### Proto3
 
@@ -688,6 +861,52 @@ message GetUsersOutput {
 | `google.api.http`       | `Proto3HttpAnnotation` |
 | `google.protobuf.Empty` | `Proto3Empty`          |
 
+### Runtime
+
+`zodToRuntime` converts values at the codec boundary so they match the Zod schemas they
+came from rather than the protobuf wire representation. The wire format itself is
+unaffected — a message encoded here is byte-identical to one produced from the generated
+`.proto`.
+
+| Proto3                                              | JS at runtime                | Notice                                                              |
+| --------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------- |
+| `string`                                            | `string`                     |                                                                       |
+| `bool`                                              | `boolean`                    |                                                                       |
+| `bytes`                                             | `Uint8Array`                 |                                                                       |
+| `int32`<br>`uint32`<br>`sint32`<br>`fixed32`<br>`sfixed32`<br>`float`<br>`double` | `number` |                                                            |
+| `int64`<br>`uint64`<br>`sint64`<br>`fixed64`<br>`sfixed64` | `number` or `bigint`  | `number` for `z.int()`, `bigint` for `z.int64()`/`z.uint64()`.        |
+| `enum`                                              | `string`                     | The value name (`'VIEWER'`), not its id. An id the schema does not declare throws on decode. |
+| `repeated`                                          | `Array`                      | Absent means `[]`. `null` encodes as absent.                          |
+| `map`                                               | `Record`                     | Keys are passed through verbatim, never camel cased. A 64-bit key decodes to its decimal string. `null` encodes as absent. |
+| `oneof`                                             | `{ $case, value }`           | The shape `pz.oneOfUnion` produces. The last member on the wire wins. |
+| `optional`                                          | absent key                   | A non-optional absent field decodes to its proto3 default instead.    |
+
+Field keys are camelCase at runtime and snake_case in the `.proto`: a Zod `fullName`
+is declared `full_name` and decodes back to `fullName`. A key whose casing does not round
+trip through `snakeCase`/`camelCase` — an acronym such as `userID`, or a snake_case key —
+makes the conversion throw: write it `userId`. So does a key whose JSON name differs,
+such as `field_1`, whose `json_name` is `field1`: write it `field1`.
+
+The value an absent field decodes to can be changed: see
+[Absent value](#absent-value).
+
+**Note on 64-bit integers.** A value outside the safe integer range decoded for a
+`z.int()` field throws, validation or not.
+
+Only the `protobufjs` well-known google types (`any`, `duration`, `empty`, `field_mask`,
+`struct`, `timestamp`, `wrappers`) resolve at runtime. The conversions above do **not**
+apply to them: they keep their `protobufjs` representation, so a `google.protobuf.Empty`
+response — the default for a function without an `out` — decodes to an `Empty` message
+instance rather than a plain `{}`, and a `google.protobuf.Timestamp` decodes to
+`{ seconds, nanos }` with `seconds` as a `Long`. Any other imported type used as a field
+or an rpc input/output throws, naming its import path. Extension imports (protovalidate,
+gateway annotations) are ignored by the codecs but kept in `protoset`.
+
+Values are validated by the Zod schemas instead of protovalidate. `validation`, returned
+by `zodToRuntime`, is a `nice-grpc` server middleware: a request failing its schema
+answers `INVALID_ARGUMENT`, a response failing its schema answers `INTERNAL`. Handlers
+receive the schema's parsed output, so transforms and defaults apply.
+
 
 [![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/dark.png)](#plugin)
 
@@ -707,6 +926,44 @@ export const Proto3Empty = {
     },
 } as const
 ```
+
+### Void type
+
+A function without `in` or `out` takes `google.protobuf.Empty` there. The
+`protoVoidType` setting replaces it with any `Proto3ImportedType` or
+`Proto3Message`, for both `zodToProto` and `zodToRuntime`:
+
+```ts
+zodToProto(<...>, {
+    protoVoidType: Proto3ImportedType.new({
+        importPath: 'acme/common/v1/void.proto',
+        typeReference: 'acme.common.v1.Void',
+    }),
+})
+```
+
+`zodToRuntime` only resolves the `protobufjs` well-known google types: any other
+imported type throws there, naming its import path.
+
+### Absent value
+
+The value an absent field decodes to at runtime comes from the
+`absentValueStrategy` setting of `zodToRuntime`. The default strategy returns a
+copy of the matching entry of `PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES`, and
+`undefined` leaves the key out. Pass your own values to change them:
+
+```ts
+zodToRuntime(<...>, {
+    absentValueStrategy: new Proto3RuntimeDefaultAbsentValueStrategy({
+        ...PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES,
+        bytes: Buffer.alloc(0),
+    }),
+})
+```
+
+An enum always falls back to its value numbered 0. To change that too, implement
+`Proto3RuntimeAbsentValueStrategy`, whose `getAbsentValue(field)` receives the
+`protobufjs` field.
 
 ### Custom Extension
 

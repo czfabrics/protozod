@@ -63,9 +63,13 @@
         }
     },
     "dependencies": {
+        "@grpc/grpc-js": "^1.14.3",
         "change-case": "^5.4.4",
         "crypto-random-string": "^5.0.0",
+        "nice-grpc": "^2.2.0",
+        "nice-grpc-server-reflection": "^3.0.8",
         "pluralize": "^8.0.0",
+        "protobufjs": "^8.0.0",
         "ts-pattern": "^5.9.0"
     },
     "peerDependencies": {
@@ -79,6 +83,7 @@
         "prettier": "^3.6.2",
         "rimraf": "^6.0.1",
         "ts-arithmetic": "^0.1.1",
+        "ts-proto": "^2.25.0",
         "tsc-alias": "^1.8.16",
         "tsx": "^4.21.0",
         "type-fest": "^5.3.1",

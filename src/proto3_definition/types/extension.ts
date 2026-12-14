@@ -29,6 +29,8 @@ export type ReadOnlyAnyProto3ExtensionValue = ReadOnly<AnyProto3ExtensionValue>
 export type Proto3Extension = {
     internalName: 'extension'
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getProtosetOptionName(): string
+    getProtoOptionName(): string
     //// TODO: handle extend keyword (custom extension)
     key: ReadOnlyAnyProto3Type
     value: ReadOnlyAnyProto3ExtensionValue
@@ -41,6 +43,16 @@ export const Proto3Extension = {
             internalName: 'extension',
             getDeepImportedTypes() {
                 return this.key.getDeepImportedTypes()
+            },
+            getProtosetOptionName() {
+                return this.key.internalName === 'imported_type'
+                    ? `.${this.key.typeReference}`
+                    : this.key.typeReference
+            },
+            getProtoOptionName() {
+                return this.key.internalName === 'global_type'
+                    ? this.key.typeReference
+                    : `(${this.key.typeReference})`
             },
             ...params,
         }

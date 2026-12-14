@@ -13,6 +13,7 @@ export type Proto3RpcFunction = {
     propagateTypePrefix(prefixList: string[]): ReadOnlyProto3RpcFunction
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
     /**
      * @example 'GetUsers'
      */
@@ -90,6 +91,12 @@ export const Proto3RpcFunction = {
                         extension.getDeepImportedTypes()
                     ),
                 ].flat()
+            },
+            getDeepImportedTypesWithoutExtensions() {
+                return [
+                    ...this.in.getDeepImportedTypesWithoutExtensions(),
+                    ...this.out.getDeepImportedTypesWithoutExtensions(),
+                ]
             },
             ...params,
         }

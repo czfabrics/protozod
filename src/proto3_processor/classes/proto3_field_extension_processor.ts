@@ -43,7 +43,7 @@ export class Proto3FieldExtensionProcessor {
             }
 
             this.content
-                .write(`(${extension.key.typeReference}).${firstKey} = `)
+                .write(`${extension.getProtoOptionName()}.${firstKey} = `)
                 .write(extensionValueContent)
 
             return
@@ -56,7 +56,7 @@ export class Proto3FieldExtensionProcessor {
         }
 
         this.content
-            .write(`(${extension.key.typeReference}) = `)
+            .write(`${extension.getProtoOptionName()} = `)
             .write(extensionValueContent)
     }
 }

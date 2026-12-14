@@ -1,3 +1,4 @@
+import { assertsUniqueTypeNames } from '#proto3_definition/asserts/unique_type_names'
 import { Proto3File } from '#proto3_definition/types/file'
 import type { GetNewParams } from '#proto3_definition/types/get_new_params'
 import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
@@ -45,7 +46,7 @@ export const Proto3RawFile = {
             convertedMessages.push(message)
         }
 
-        return Proto3File.new({
+        const file = Proto3File.new({
             ...raw,
             syntax: raw.syntax ?? 'proto3',
             typePrefix: raw.typePrefix ?? null,
@@ -53,5 +54,9 @@ export const Proto3RawFile = {
             unscopedMessages: convertedMessages,
             extensions: raw.extensions ?? [],
         })
+
+        assertsUniqueTypeNames(file)
+
+        return file
     },
 }

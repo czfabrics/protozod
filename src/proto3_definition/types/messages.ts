@@ -30,6 +30,7 @@ export type Proto3Message = {
     ): readonly ReadOnlyAnyProto3MessageField[]
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
     getNextIndex(): number
     /**
      * @example 'User'
@@ -153,6 +154,11 @@ export const Proto3Message = {
             getDeepImportedTypes() {
                 return this.fields.map((field) => field.getDeepImportedTypes()).flat()
             },
+            getDeepImportedTypesWithoutExtensions() {
+                return this.fields
+                    .map((field) => field.getDeepImportedTypesWithoutExtensions())
+                    .flat()
+            },
             getNextIndex() {
                 const normalFieldsCount = this.fields.filter(
                     (field) => field.internalName === 'message_field'
@@ -175,6 +181,8 @@ export const Proto3Message = {
     },
 } as const
 
+export const PROTO3_WRAPPED_ENUM_NAME = 'Value'
+
 export type Proto3Enum = {
     id: string
     internalName: 'enum'
@@ -186,6 +194,8 @@ export type Proto3Enum = {
     ): readonly ReadOnlyProto3EnumField[]
     getDeepMessages(): readonly AnyProto3Message[]
     getDeepImportedTypes(): readonly Proto3ImportedType[]
+    getDeepImportedTypesWithoutExtensions(): readonly Proto3ImportedType[]
+    getTypeReference(): string
     name: string
     fields: readonly Proto3EnumField[]
     extensions: readonly Proto3Extension[]
@@ -275,6 +285,12 @@ export const Proto3Enum = {
             },
             getDeepImportedTypes() {
                 return []
+            },
+            getDeepImportedTypesWithoutExtensions() {
+                return []
+            },
+            getTypeReference(this: ReadOnlyProto3Enum): string {
+                return `${this.name}.${PROTO3_WRAPPED_ENUM_NAME}`
             },
             ...params,
         }

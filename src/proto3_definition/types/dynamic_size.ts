@@ -33,6 +33,7 @@ type Proto3DynamicSizeTypes = {
         propagateTypePrefix(prefixList: string[]): ReadOnlyProto3MapType
         getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
         getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+        getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
         key: ReadOnlyProto3ScalarType
         value: ReadOnlyProto3MapValueType
     }
@@ -44,6 +45,7 @@ type Proto3DynamicSizeTypes = {
         propagateTypePrefix(prefixList: string[]): ReadOnlyProto3RepeatedType
         getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
         getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
+        getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
         getDeepInnerType(): ReadOnly<
             Exclude<Proto3RepeatedInnerType, { internalName: 'repeated' }>
         >
@@ -95,6 +97,9 @@ export const Proto3MapType = {
             },
             getDeepImportedTypes() {
                 return this.value.getDeepImportedTypes()
+            },
+            getDeepImportedTypesWithoutExtensions() {
+                return this.value.getDeepImportedTypesWithoutExtensions()
             },
             ...params,
         }
@@ -205,6 +210,9 @@ export const Proto3RepeatedType = {
                 }
 
                 return currentItem.getDeepImportedTypes()
+            },
+            getDeepImportedTypesWithoutExtensions() {
+                return this.getDeepInnerType().getDeepImportedTypesWithoutExtensions()
             },
             getDeepInnerType() {
                 let currentItem:

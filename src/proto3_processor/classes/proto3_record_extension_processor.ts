@@ -43,7 +43,7 @@ export class Proto3RecordExtensionProcessor {
             }
 
             this.content
-                .write(`option (${extension.key.typeReference}).${firstKey} = `)
+                .write(`option ${extension.getProtoOptionName()}.${firstKey} = `)
                 .write(extensionValueContent)
                 .write(';')
 
@@ -57,7 +57,7 @@ export class Proto3RecordExtensionProcessor {
         }
 
         this.content
-            .write(`option (${extension.key.typeReference}) = `)
+            .write(`option ${extension.getProtoOptionName()} = `)
             .write(extensionValueContent)
             .write(';')
     }

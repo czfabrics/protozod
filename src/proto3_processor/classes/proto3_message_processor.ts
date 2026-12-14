@@ -1,7 +1,7 @@
 import { fileContentMatter } from '#file/classes/content_matter'
 import type { FileContentMatter } from '#file/types/content_matter'
 import type { ReadOnlyProto3Extension } from '#proto3_definition/types/extension'
-import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
+import { PROTO3_WRAPPED_ENUM_NAME, type ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
 import { Proto3CommentProcessor } from '#proto3_processor/classes/proto3_comment_processor'
 import { Proto3FieldProcessor } from '#proto3_processor/classes/proto3_field_processor'
 import { Proto3RecordExtensionProcessor } from '#proto3_processor/classes/proto3_record_extension_processor'
@@ -33,10 +33,10 @@ export class Proto3MessageProcessor {
     public process(anyMessage: ReadOnlyAnyProto3Message): void {
         const commentContent = this.getCommentContent(anyMessage.comments)
 
-        this.content.write(commentContent)
-
         match(anyMessage)
             .with({ internalName: 'message' }, (message) => {
+                this.content.write(commentContent)
+
                 const messageContent = fileContentMatter()
 
                 let isFirst = true
@@ -104,7 +104,16 @@ export class Proto3MessageProcessor {
                     isFirst = false
                 }
 
-                this.content.write(`enum ${messageEnum.name} `).writeBlock(enumContent)
+                const wrapperContent = fileContentMatter()
+
+                wrapperContent
+                    .write(commentContent)
+                    .write(`enum ${PROTO3_WRAPPED_ENUM_NAME} `)
+                    .writeBlock(enumContent)
+
+                this.content
+                    .write(`message ${messageEnum.name} `)
+                    .writeBlock(wrapperContent)
             })
             .exhaustive()
     }
