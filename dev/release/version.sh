@@ -9,7 +9,13 @@ fi
 name="$(bun --print 'require("./packages/zod-to-proto/package.json").name')"
 version="$(bun --print 'require("./packages/zod-to-proto/package.json").version')"
 
-if ! compgen -G '.changeset/*.md' > /dev/null; then
+leaving_prerelease="$(bun --print '
+    const { existsSync, readFileSync } = require("node:fs")
+    existsSync(".changeset/pre.json") &&
+        JSON.parse(readFileSync(".changeset/pre.json", "utf8")).mode === "exit"
+')"
+
+if ! compgen -G '.changeset/*.md' > /dev/null && [[ "${leaving_prerelease}" != 'true' ]]; then
     if [[ -n "$(npm view "${name}@${version}" version 2> /dev/null)" ]]; then
         echo "Nothing to release: v${version} is published and no changeset is pending." >&2
         exit 1

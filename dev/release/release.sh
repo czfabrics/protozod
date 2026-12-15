@@ -17,7 +17,13 @@ done
 
 git push --force origin "${tags[@]/#/refs/tags/}"
 
-read -r -p "Publish ${tags[*]} to npm and create their GitHub releases? This cannot be undone. [y/N] " answer
+npm_tag='latest'
+if [[ "${version}" == *-* ]]; then
+    prerelease="${version#*-}"
+    npm_tag="${prerelease%%.*}"
+fi
+
+read -r -p "Publish ${tags[*]} to npm under the ${npm_tag} tag and create their GitHub releases? This cannot be undone. [y/N] " answer
 
 if [[ "${answer}" != 'y' ]]; then
     echo 'Stopped before publishing: run bun run release again to resume.'
@@ -25,6 +31,6 @@ if [[ "${answer}" != 'y' ]]; then
 fi
 
 bun run build
-bun run --filter './packages/*' publish:npm
+bun run --filter './packages/*' publish:npm -- "--tag=${npm_tag}"
 
 bash "${release_directory}/github.sh"

@@ -13,6 +13,8 @@
         "build": "bun run --filter './packages/*' build",
         "generate:readme": "bun run --filter './packages/*' generate:readme",
         "changeset": "changeset",
+        "beta:enter": "changeset pre enter beta && git add .changeset/pre.json && git commit --message 'chore(release): enter the beta prerelease'",
+        "beta:exit": "changeset pre exit && git add .changeset/pre.json && git commit --message 'chore(release): exit the beta prerelease'",
         "release": "bash dev/release/release.sh"
     },
     "devDependencies": {

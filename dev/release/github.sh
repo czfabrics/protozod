@@ -16,6 +16,11 @@ for package_directory in packages/*/; do
         continue
     fi
 
-    gh release create "${tag}" --verify-tag --title "${name} ${version}" \
+    prerelease_flags=()
+    if [[ "${version}" == *-* ]]; then
+        prerelease_flags=(--prerelease --latest=false)
+    fi
+
+    gh release create "${tag}" --verify-tag --title "${name} ${version}" "${prerelease_flags[@]}" \
         --notes "$(git tag --list --format='%(contents:body)' "${tag}")"
 done

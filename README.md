@@ -63,3 +63,30 @@ bun run release     # release everything the pending changesets describe
   takes everything under `packages/`.
 - `bun publish` uses your npm login (`npm login`, or a token in `~/.npmrc`), and
   `gh` your GitHub login (`gh auth login`, once).
+
+### Beta
+
+```sh
+bun run beta:enter   # switch to beta versions, commit .changeset/pre.json
+bun run release      # 0.3.0-beta.0, then 0.3.0-beta.1, ... one per release
+bun run beta:exit    # switch back, commit .changeset/pre.json
+bun run release      # 0.3.0
+```
+
+Between `beta:enter` and `beta:exit`, `release` runs the same steps, except:
+
+- The version is the one the changesets ask for, suffixed `-beta.<n>`, where
+  `<n>` grows by one with each release.
+- Both packages are published under the npm `beta` tag:
+  `npm install @czfabrics/zod-to-proto` keeps installing the stable version,
+  `@czfabrics/zod-to-proto@beta` installs the beta.
+- The GitHub releases are prereleases, never marked as latest.
+- Each beta gets its own changelog section and tag. The changesets it used move
+  to `.changeset/pre/`, so the stable release lists them all again in one
+  section.
+
+After `beta:exit`, the next `release` is the stable one, even without a new
+changeset; it deletes `.changeset/pre.json` and `.changeset/pre/`.
+
+- `beta:enter` and `beta:exit` commit, taking along anything already staged.
+- `beta:enter` fails when already in beta, `beta:exit` when not.
