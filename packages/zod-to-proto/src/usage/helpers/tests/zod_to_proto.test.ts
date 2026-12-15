@@ -547,6 +547,34 @@ describe('`zodToProto` test suite', () => {
         expect(result).toContain('message AccessRole {')
     })
 
+    test('Testing that a definition name survives a second conversion', async ({
+        expect,
+    }) => {
+        const Todo = setProtoMeta(z.object({ id: z.string() }), {
+            protoDefinitionName: 'Todo',
+        })
+
+        const convert = () =>
+            zodToProto({
+                packageName: 'services.todo.v1',
+                services: [
+                    {
+                        name: 'TodoService',
+                        functions: [
+                            {
+                                name: 'ListTodos',
+                                out: MessageOut.new(z.object({ todos: z.array(Todo) })),
+                            },
+                        ],
+                    },
+                ],
+            })
+
+        convert()
+
+        expect(convert()).toContain('repeated Todo todos = 1;')
+    })
+
     test('Testing that a key not surviving the snake case round trip is rejected', async ({
         expect,
     }) => {
