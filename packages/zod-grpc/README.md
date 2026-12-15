@@ -422,6 +422,8 @@ const user = await client.GetUser({ id: '42' })
 handlers return an `Effect` or a `Stream`, the server is a `Layer`, and client
 methods return an `Effect` or a `Stream`.
 
+A runnable todo list using it: [`examples/effect-todo`](https://github.com/czfabrics/protozod/tree/develop/examples/effect-todo).
+
 ```ts
 import { RpcServer } from '@czfabrics/zod-grpc'
 import {
@@ -499,6 +501,8 @@ const program = Effect.gen(function* () {
 
 `@czfabrics/zod-grpc/nestjs` serves an `RpcContract` from NestJS controllers, through
 a custom transport, and injects `RpcClient`s.
+
+A runnable todo list using it: [`examples/nestjs-todo`](https://github.com/czfabrics/protozod/tree/develop/examples/nestjs-todo).
 
 ```ts
 import 'reflect-metadata'

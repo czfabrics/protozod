@@ -320,6 +320,8 @@ const user = await client.GetUser({ id: '42' })
 handlers return an `Effect` or a `Stream`, the server is a `Layer`, and client
 methods return an `Effect` or a `Stream`.
 
+A runnable todo list using it: [`examples/effect-todo`]({{ examples.effect }}).
+
 ```ts
 import { RpcServer } from '{{ pkg.name }}'
 import {
@@ -397,6 +399,8 @@ const program = Effect.gen(function* () {
 
 `{{ pkg.name }}/nestjs` serves an `RpcContract` from NestJS controllers, through
 a custom transport, and injects `RpcClient`s.
+
+A runnable todo list using it: [`examples/nestjs-todo`]({{ examples.nestjs }}).
 
 ```ts
 import 'reflect-metadata'

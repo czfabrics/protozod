@@ -18,6 +18,10 @@
             "url": "https://github.com/czfabrics/protozod/graphs/commit-activity"
         }
     ],
+    "examples": {
+        "effect": "https://github.com/czfabrics/protozod/tree/develop/examples/effect-todo",
+        "nestjs": "https://github.com/czfabrics/protozod/tree/develop/examples/nestjs-todo"
+    },
     "siblings": {
         "zodToProto": {
             "name": "@czfabrics/zod-to-proto",
