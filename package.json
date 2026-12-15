@@ -11,10 +11,14 @@
         "test": "vitest",
         "test:coverage": "vitest --coverage.enabled",
         "build": "bun run --filter './packages/*' build",
-        "generate:readme": "bun run --filter './packages/*' generate:readme"
+        "generate:readme": "bun run --filter './packages/*' generate:readme",
+        "changeset": "changeset",
+        "version:packages": "bash dev/release/version.sh",
+        "release": "bun run build && bun run --filter './packages/*' publish:npm && changeset tag"
     },
     "devDependencies": {
         "@appnest/readme": "^1.2.7",
+        "@changesets/cli": "^3.2.0",
         "@typescript/analyze-trace": "^0.10.1",
         "lefthook": "^2.3.3",
         "oxfmt": "^0.83.0",

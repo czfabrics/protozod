@@ -1,0 +1,10 @@
+{
+    "$schema": "../node_modules/@changesets/config/schema.json",
+    "baseBranch": "develop",
+    "access": "public",
+    "changelog": "@changesets/cli/changelog",
+    "commit": false,
+    "fixed": [["@czfabrics/zod-to-proto", "@czfabrics/zod-grpc"]],
+    "format": "oxfmt",
+    "updateInternalDependencies": "patch"
+}

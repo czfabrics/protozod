@@ -29,3 +29,21 @@ bun run test
 `zod-grpc` imports `@czfabrics/zod-to-proto` from its built `.dist`: run
 `bun run build` after changing `zod-to-proto`, before testing or typechecking
 `zod-grpc`, or it sees the previous build.
+
+## Release
+
+Both packages always share one version: a changeset for either bumps both.
+
+```sh
+bun run changeset          # describe a change, commit the file with it
+bun run version:packages   # bump the versions and changelogs, commit them
+bun run release            # build, publish both packages, tag them
+git push --follow-tags
+```
+
+- Publish with `bun run release`, never `changeset publish` or `npm publish`:
+  only `bun publish` turns `workspace:^` into a real version range.
+- `version:packages` refuses to run with uncommitted changes, since its
+  `chore(release): v<version>` commit takes everything under `packages/`.
+- `bun publish` uses your npm login (`npm login`, or a token in `~/.npmrc`).
+- `changeset tag` only creates the tags locally: push them.

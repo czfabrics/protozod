@@ -41,7 +41,8 @@
         "prepare:imports": "tsc-alias --project tsconfig.declaration.json --outDir .dist",
         "build": "rimraf .dist && bun run prepare:index && bun run prepare:dist && bun run prepare:declaration && bun run prepare:imports",
         "generate:readme": "readme generate --config .blueprint.json",
-        "prepublishOnly": "bun run generate:readme && bun run build"
+        "prepublishOnly": "bun run generate:readme && bun run build",
+        "publish:npm": "bun publish"
     },
     "files": [
         "package.json",
@@ -76,5 +77,8 @@
         "@czfabrics/zod-to-proto": "workspace:*",
         "ts-proto": "^2.25.0",
         "type-fest": "^5.3.1"
+    },
+    "publishConfig": {
+        "access": "public"
     }
 }
