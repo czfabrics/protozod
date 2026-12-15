@@ -15,7 +15,8 @@
         "rpc",
         "runtime",
         "schema",
-        "effect"
+        "effect",
+        "nestjs"
     ],
     "author": {
         "name": "Dylan Valentin",
@@ -36,7 +37,7 @@
         "typecheck": "tsc --project ./tsconfig.typecheck.json",
         "test": "vitest",
         "check:type-perf": "rimraf .tsc_traces && tsc --project ./tsconfig.typecheck.json --generateTrace .tsc_traces && analyze-trace .tsc_traces",
-        "prepare:index": "vscode-generate-index-standalone index.ts effect.ts",
+        "prepare:index": "vscode-generate-index-standalone index.ts effect.ts nestjs.ts",
         "prepare:dist": "tsx build.ts",
         "prepare:declaration": "tsc --project ./tsconfig.declaration.json",
         "prepare:imports": "tsc-alias --project tsconfig.declaration.json --outDir .dist",
@@ -66,6 +67,11 @@
             "types": "./.dist/effect.d.ts",
             "import": "./.dist/effect.mjs",
             "require": "./.dist/effect.cjs"
+        },
+        "./nestjs": {
+            "types": "./.dist/nestjs.d.ts",
+            "import": "./.dist/nestjs.mjs",
+            "require": "./.dist/nestjs.cjs"
         }
     },
     "dependencies": {
@@ -79,10 +85,30 @@
     "peerDependencies": {
         "@czfabrics/zod-to-proto": "workspace:^",
         "zod": "^4.3.5",
-        "effect": "^4.2.1"
+        "effect": "^4.2.1",
+        "@nestjs/common": "^12.7.0",
+        "@nestjs/core": "^12.7.0",
+        "@nestjs/microservices": "^12.7.0",
+        "reflect-metadata": "^0.2.2",
+        "rxjs": "^7.8.2"
     },
     "peerDependenciesMeta": {
         "effect": {
+            "optional": true
+        },
+        "@nestjs/common": {
+            "optional": true
+        },
+        "@nestjs/core": {
+            "optional": true
+        },
+        "@nestjs/microservices": {
+            "optional": true
+        },
+        "reflect-metadata": {
+            "optional": true
+        },
+        "rxjs": {
             "optional": true
         }
     },
@@ -90,7 +116,12 @@
         "@czfabrics/zod-to-proto": "workspace:*",
         "ts-proto": "^2.25.0",
         "type-fest": "^5.3.1",
-        "effect": "^4.2.1"
+        "effect": "^4.2.1",
+        "@nestjs/common": "^12.7.0",
+        "@nestjs/core": "^12.7.0",
+        "@nestjs/microservices": "^12.7.0",
+        "reflect-metadata": "^0.2.2",
+        "rxjs": "^7.8.2"
     },
     "publishConfig": {
         "access": "public"

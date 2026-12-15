@@ -23,12 +23,13 @@
 	* [Bun](#bun)
 	* [Yarn](#yarn)
 	* [NPM](#npm)
-	* [Effect](#effect)
+	* [Effect and NestJS](#effect-and-nestjs)
 * [Usage](#usage)
 	* [gRPC runtime](#grpc-runtime)
 	* [gRPC server](#grpc-server)
 	* [gRPC client](#grpc-client)
-	* [Effect](#effect-1)
+	* [Effect](#effect)
+	* [NestJS](#nestjs)
 * [Compatibility](#compatibility)
 	* [Runtime](#runtime)
 * [ts-proto runtime](#ts-proto-runtime)
@@ -79,13 +80,22 @@ yarn add @czfabrics/zod-grpc@0.3.0-beta.0 @czfabrics/zod-to-proto zod
 npm install @czfabrics/zod-grpc@0.3.0-beta.0 @czfabrics/zod-to-proto zod
 ```
 
-### Effect
+### Effect and NestJS
 
 `@czfabrics/zod-grpc/effect` needs `effect`:
 
 ```sh
 bun add effect
 ```
+
+`@czfabrics/zod-grpc/nestjs` needs NestJS and its peers:
+
+```sh
+bun add @nestjs/common @nestjs/core @nestjs/microservices reflect-metadata rxjs
+```
+
+`@czfabrics/zod-grpc/nestjs` loads NestJS 12, which is ESM-only: `require` needs
+Node ≥ 20.19 or ≥ 22.12.
 
 
 [![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/dark.png)](#usage)
@@ -484,6 +494,86 @@ const program = Effect.gen(function* () {
 - `with` middlewares are the `nice-grpc` ones of `RpcService`.
 - Client methods fail with `EffectRpcStatusError`; streams in and out are
   `Stream`s; interrupting a call cancels it.
+
+### NestJS
+
+`@czfabrics/zod-grpc/nestjs` serves an `RpcContract` from NestJS controllers, through
+a custom transport, and injects `RpcClient`s.
+
+```ts
+import 'reflect-metadata'
+
+import { RpcClient } from '@czfabrics/zod-grpc'
+import {
+    InjectNestRpcClient,
+    NestRpcClientModule,
+    NestRpcContext,
+    NestRpcMethod,
+    NestRpcTransport,
+    type NestRpcInput,
+} from '@czfabrics/zod-grpc/nestjs'
+import { Controller, Injectable, Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { Ctx, Payload, RpcException } from '@nestjs/microservices'
+import { Status } from 'nice-grpc'
+
+//// server, with `UserContract` from the gRPC client example
+@Controller()
+class UserController {
+    @NestRpcMethod(UserContract, 'GetUser')
+    getUser(
+        @Payload() input: NestRpcInput<typeof UserContract, 'GetUser'>,
+        @Ctx() context: NestRpcContext
+    ) {
+        if (input.id !== '42') {
+            throw new RpcException({ code: Status.NOT_FOUND, message: 'No user' })
+        }
+
+        return { id: input.id }
+    }
+}
+
+@Module({ controllers: [UserController] })
+class AppModule {}
+
+const app = await NestFactory.createMicroservice(AppModule, {
+    strategy: new NestRpcTransport({ address: '0.0.0.0:50051' }),
+})
+
+await app.listen()
+
+//// client
+@Injectable()
+class UserGateway {
+    constructor(
+        @InjectNestRpcClient(UserContract)
+        private readonly users: RpcClient<typeof UserContract>
+    ) {}
+}
+
+@Module({
+    imports: [
+        NestRpcClientModule.register({
+            contract: UserContract,
+            address: 'localhost:50051',
+        }),
+    ],
+    providers: [UserGateway],
+})
+class ClientModule {}
+```
+
+- Everything here is imported from `@czfabrics/zod-grpc/nestjs`.
+- Every function of a contract needs a `@NestRpcMethod`, or `listen` fails
+  naming the missing ones.
+- Guards, interceptors, pipes and exception filters apply as for any Nest
+  microservice.
+- Throw `RpcException({ code: Status.X, message })` to answer a status: any
+  other error answers `INTERNAL`.
+- Streams are `Observable`s, in and out.
+- `NestRpcContext#getMetadata()` gives the call metadata.
+- `new NestRpcTransport({ address, server, settings })` takes a `nice-grpc`
+  server for its `use` middlewares, and the settings given to `zodToProto`.
 
 
 [![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/dark.png)](#compatibility)

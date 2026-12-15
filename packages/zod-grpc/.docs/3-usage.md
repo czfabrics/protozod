@@ -392,3 +392,83 @@ const program = Effect.gen(function* () {
 - `with` middlewares are the `nice-grpc` ones of `RpcService`.
 - Client methods fail with `EffectRpcStatusError`; streams in and out are
   `Stream`s; interrupting a call cancels it.
+
+### NestJS
+
+`{{ pkg.name }}/nestjs` serves an `RpcContract` from NestJS controllers, through
+a custom transport, and injects `RpcClient`s.
+
+```ts
+import 'reflect-metadata'
+
+import { RpcClient } from '{{ pkg.name }}'
+import {
+    InjectNestRpcClient,
+    NestRpcClientModule,
+    NestRpcContext,
+    NestRpcMethod,
+    NestRpcTransport,
+    type NestRpcInput,
+} from '{{ pkg.name }}/nestjs'
+import { Controller, Injectable, Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
+import { Ctx, Payload, RpcException } from '@nestjs/microservices'
+import { Status } from 'nice-grpc'
+
+//// server, with `UserContract` from the gRPC client example
+@Controller()
+class UserController {
+    @NestRpcMethod(UserContract, 'GetUser')
+    getUser(
+        @Payload() input: NestRpcInput<typeof UserContract, 'GetUser'>,
+        @Ctx() context: NestRpcContext
+    ) {
+        if (input.id !== '42') {
+            throw new RpcException({ code: Status.NOT_FOUND, message: 'No user' })
+        }
+
+        return { id: input.id }
+    }
+}
+
+@Module({ controllers: [UserController] })
+class AppModule {}
+
+const app = await NestFactory.createMicroservice(AppModule, {
+    strategy: new NestRpcTransport({ address: '0.0.0.0:50051' }),
+})
+
+await app.listen()
+
+//// client
+@Injectable()
+class UserGateway {
+    constructor(
+        @InjectNestRpcClient(UserContract)
+        private readonly users: RpcClient<typeof UserContract>
+    ) {}
+}
+
+@Module({
+    imports: [
+        NestRpcClientModule.register({
+            contract: UserContract,
+            address: 'localhost:50051',
+        }),
+    ],
+    providers: [UserGateway],
+})
+class ClientModule {}
+```
+
+- Everything here is imported from `{{ pkg.name }}/nestjs`.
+- Every function of a contract needs a `@NestRpcMethod`, or `listen` fails
+  naming the missing ones.
+- Guards, interceptors, pipes and exception filters apply as for any Nest
+  microservice.
+- Throw `RpcException({ code: Status.X, message })` to answer a status: any
+  other error answers `INTERNAL`.
+- Streams are `Observable`s, in and out.
+- `NestRpcContext#getMetadata()` gives the call metadata.
+- `new NestRpcTransport({ address, server, settings })` takes a `nice-grpc`
+  server for its `use` middlewares, and the settings given to `zodToProto`.

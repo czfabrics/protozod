@@ -1,6 +1,6 @@
 {
     "extends": ["../../tsconfig.compiler.json", "./tsconfig.alias.json"],
-    "include": ["index.ts", "effect.ts", "src/**/*.ts"],
+    "include": ["index.ts", "effect.ts", "nestjs.ts", "src/**/*.ts"],
     "compilerOptions": {
         "rootDir": "."
     }
