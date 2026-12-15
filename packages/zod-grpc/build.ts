@@ -17,6 +17,8 @@ const ESM_OUTPUT_CONFIGURATION: OutputOptions = {
     dir: '.dist',
     entryFileNames: '[name].mjs',
     format: 'esm',
+    preserveModules: true,
+    preserveModulesRoot: '.',
     minify: false,
     sourcemap: false,
 } as const
@@ -25,6 +27,8 @@ const CJS_OUTPUT_CONFIGURATION: OutputOptions = {
     dir: '.dist',
     entryFileNames: '[name].cjs',
     format: 'cjs',
+    preserveModules: true,
+    preserveModulesRoot: '.',
     minify: false,
     sourcemap: false,
 } as const
