@@ -71,19 +71,19 @@ To serve or call these services without a `.proto` file, see
 ### Bun
 
 ```sh
-bun add @czfabrics/zod-to-proto@0.2.0
+bun add @czfabrics/zod-to-proto@0.3.0-beta.0
 ```
 
 ### Yarn
 
 ```sh
-yarn add @czfabrics/zod-to-proto@0.2.0
+yarn add @czfabrics/zod-to-proto@0.3.0-beta.0
 ```
 
 ### NPM
 
 ```sh
-npm install @czfabrics/zod-to-proto@0.2.0
+npm install @czfabrics/zod-to-proto@0.3.0-beta.0
 ```
 
 

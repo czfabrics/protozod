@@ -1,5 +1,48 @@
 # @czfabrics/zod-to-proto
 
+## 0.3.0-beta.0
+
+### Minor Changes
+
+- 4c2884f: Emit `buf.validate.field` rules for the Zod checks with a direct equivalent: number
+  `gt`/`gte`/`lt`/`lte`, string `const`/`in`/`prefix`/`suffix`/`contains` and the `ipv4`,
+  `ipv6`, cidr, `hostname`, `uuid` and `ulid` formats, enum `defined_only`, repeated
+  `min_items`/`max_items`/`unique`/`items` and map `keys`/`values`, through the new
+  `ZodValidateRulesFieldConversionTransformer`. Every enum field now carries
+  `defined_only`, so files with an enum import `buf/validate/validate.proto`.
+- 4c2884f: **Breaking:** reject the schemas that produced an invalid or ambiguous `.proto`, instead
+  of writing it: a map or repeated oneof member, a floating point map key, a repeated field
+  nested in another, a key whose JSON name differs from it or that does not survive the
+  snake_case/camelCase round trip, and two schemas converting to the same type name. The
+  element of a `z.set` is checked at compile time.
+- 4c2884f: **Breaking:** `ZodRequiredFieldConversionTransformer` is renamed
+  `ZodRequiredPresenceFieldConversionTransformer`, since it now only marks fields that track
+  presence.
+- 93ead74: **Breaking:** `required` is only written on fields with presence. A scalar or enum field
+  without `optional` loses it, so protovalidate accepts `""`, `0`, `false` and the first enum
+  value again, and so does a repeated or map field, so it accepts an empty list or map. Both
+  now match what the Zod schema accepts.
+- 4c2884f: **Breaking:** each enum is written as `message X { enum Value { ... } }` and referenced as
+  `X.Value`, so two enums sharing a value name no longer make protoc reject the file. Value
+  names, JSON and the wire format are unchanged, but generated code renames the type
+  (`X_Value` with ts-proto and protoc-gen-go) and `buf breaking` reports the top-level enum
+  as deleted.
+
+### Patch Changes
+
+- 4c2884f: Fix the generated `.proto`:
+
+    - A oneof member no longer gets `required`, which no message holding it could pass; the
+      oneof keeps its own.
+    - An optional repeated field or map gets no extra label.
+    - `deprecated` is written as the built-in option.
+    - A oneof's own extension imports are collected.
+    - String option values are escaped.
+    - A packable repeated field carrying an option is marked `packed = true`.
+
+- 79b75e7: Publish one ESM and one CJS file per source module instead of a single bundle, and mark
+  both packages free of side effects, so a bundler keeps only the modules an app imports.
+
 ## 0.2.0
 
 ### Minor Changes
