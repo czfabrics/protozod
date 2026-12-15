@@ -46,4 +46,5 @@ git push --follow-tags
 - `version:packages` refuses to run with uncommitted changes, since its
   `chore(release): v<version>` commit takes everything under `packages/`.
 - `bun publish` uses your npm login (`npm login`, or a token in `~/.npmrc`).
-- `changeset tag` only creates the tags locally: push them.
+- Each tag's description is its version's section of `CHANGELOG.md`. The tags
+  are only created locally: push them.
