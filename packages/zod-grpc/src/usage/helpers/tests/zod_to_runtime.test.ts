@@ -1,7 +1,8 @@
+import { Proto3ProtosetExternalDescriptorRoot } from '#proto3_protoset/classes/proto3_protoset_external_descriptor_root'
 import { zodToRuntime } from '#usage/helpers/zod_to_runtime'
 import { MessageIn, type Proto3RawFile, pz, zodToProto } from '@czfabrics/zod-to-proto'
 import { Status } from 'nice-grpc'
-import type { CallContext, ServerMiddlewareCall } from 'nice-grpc'
+import type { CallContext, ServerMiddleware, ServerMiddlewareCall } from 'nice-grpc'
 import { ServerReflectionService } from 'nice-grpc-server-reflection'
 import { describe, test } from 'vitest'
 import z from 'zod'
@@ -49,8 +50,11 @@ const getMethod = function () {
     return result.services[SERVICE_FULL_NAME]?.['PostAsyncTasks']
 }
 
-const runValidation = async function (path: string, request: unknown) {
-    const { validation } = zodToRuntime(getRawFile())
+const runValidation = async function (
+    path: string,
+    request: unknown,
+    validation: ServerMiddleware = zodToRuntime(getRawFile()).validation
+) {
     const received: unknown[] = []
 
     const call = {
@@ -102,6 +106,32 @@ const getBigIntMethod = function () {
     })
 
     return result.services[SERVICE_FULL_NAME]?.['GetTask']
+}
+
+const IdSchema = z.object({
+    id: z.string().nonempty(),
+})
+
+const getPackageRawFile = function (
+    packageName: string,
+    serviceName: string
+): Proto3RawFile {
+    return {
+        packageName,
+        services: [
+            {
+                name: serviceName,
+                functions: [{ name: 'GetById', in: MessageIn.new(IdSchema) }],
+            },
+        ],
+    }
+}
+
+const getSeveralPackagesRuntime = function () {
+    return zodToRuntime([
+        getPackageRawFile('services.user.v1', 'UserService'),
+        getPackageRawFile('services.billing.v1', 'BillingService'),
+    ])
 }
 
 describe('`zodToRuntime` test suite', () => {
@@ -239,5 +269,57 @@ describe('`zodToRuntime` test suite', () => {
                 ],
             })
         ).toThrowError(/"GetUsersInputRole".*protoDefinitionName/)
+    })
+
+    test('Testing that several packages share one runtime', async ({ expect }) => {
+        const { services, protoset } = getSeveralPackagesRuntime()
+
+        expect(Object.keys(services)).toStrictEqual([
+            'services.user.v1.UserService',
+            'services.billing.v1.BillingService',
+        ])
+
+        for (const service of Object.values(services)) {
+            const method = service['GetById']
+            const decoded = method?.requestDeserialize(
+                method.requestSerialize({ id: 'u-1' })
+            )
+
+            expect(decoded).toStrictEqual({ id: 'u-1' })
+        }
+
+        const { root } = new Proto3ProtosetExternalDescriptorRoot().get()
+        const FileDescriptorSet = root.lookupType('google.protobuf.FileDescriptorSet')
+        const set = FileDescriptorSet.toObject(FileDescriptorSet.decode(protoset)) as {
+            file: { name: string }[]
+        }
+        const names = set.file.map(({ name }) => name)
+
+        expect(new Set(names).size).toBe(names.length)
+        expect(names).toContain('services/user/v1.proto')
+        expect(names).toContain('services/billing/v1.proto')
+    })
+
+    test('Testing that one validation middleware covers every package', async ({
+        expect,
+    }) => {
+        const { validation } = getSeveralPackagesRuntime()
+
+        await expect(
+            runValidation(
+                '/services.billing.v1.BillingService/GetById',
+                { id: '' },
+                validation
+            )
+        ).rejects.toMatchObject({ code: Status.INVALID_ARGUMENT })
+    })
+
+    test('Testing that a package given twice is rejected', async ({ expect }) => {
+        expect(() =>
+            zodToRuntime([
+                getPackageRawFile('services.user.v1', 'UserService'),
+                getPackageRawFile('services.user.v1', 'AccountService'),
+            ])
+        ).toThrowError(/Package "services.user.v1" is given more than once/)
     })
 })

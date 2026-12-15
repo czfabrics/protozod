@@ -31,25 +31,31 @@ export class Proto3RuntimeRootResolver {
         return [...new Set(importedTypes.map((imported) => imported.importPath))]
     }
 
-    public resolveType(file: ReadOnlyProto3File): protobuf.Root {
+    public resolveType(
+        files: ReadOnlyProto3File | readonly ReadOnlyProto3File[]
+    ): protobuf.Root {
+        const fileList = [files].flat()
         const anyMessageResolver = new Proto3RuntimeAnyMessageResolver(
             this.absentValueStrategy
         )
         const serviceResolver = new Proto3RuntimeServiceResolver()
 
         const root = new protobuf.Root()
-        const namespace = root.define(file.packageName)
 
-        for (const message of file.getDeepMessages()) {
-            namespace.add(anyMessageResolver.resolveType(message))
-        }
+        for (const file of fileList) {
+            const namespace = root.define(file.packageName)
 
-        for (const service of file.services) {
-            namespace.add(serviceResolver.resolveType(service))
+            for (const message of file.getDeepMessages()) {
+                namespace.add(anyMessageResolver.resolveType(message))
+            }
+
+            for (const service of file.services) {
+                namespace.add(serviceResolver.resolveType(service))
+            }
         }
 
         for (const importPath of this.getUniqueImportPaths(
-            file.getDeepImportedTypesWithoutExtensions()
+            fileList.flatMap((file) => file.getDeepImportedTypesWithoutExtensions())
         )) {
             root.addJSON(this.getCommonNested(importPath))
         }

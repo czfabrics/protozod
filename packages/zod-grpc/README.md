@@ -181,10 +181,15 @@ The same definition is accepted as-is by `nice-grpc`, which also takes what
 
 - `validation`, a middleware checking every request and response against the Zod
   schemas
-- `reflection`, the server reflection service of the file's services, so tools like
+- `reflection`, the server reflection service of the given services, so tools like
   `grpcurl` work without the `.proto` files
 - `protoset`, the encoded `FileDescriptorSet` that `reflection` serves, external
   imports included
+
+`zodToRuntime` also takes a list of `zodToProto` inputs, one per package, as in
+`zodToRuntime([usersRaw, billingRaw])`, and returns one runtime for all of them: every
+service, one `validation`, one `protoset` holding each imported file once and one
+`reflection` listing every service. A package may appear only once in the list.
 
 ```ts
 import { MessageIn } from '@czfabrics/zod-to-proto'

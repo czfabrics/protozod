@@ -1,11 +1,10 @@
-import { mergeProtosets } from '#proto3_protoset/helpers/merge_protosets'
 import type { RpcService } from '#usage/classes/rpc_service'
 import type { RpcContextExt } from '#usage/types/rpc_context_ext'
 import { zodToRuntime } from '#usage/helpers/zod_to_runtime'
 import type { RuntimeSettings } from '#usage/types/runtime_settings'
 import type { Proto3RawFile } from '@czfabrics/zod-to-proto'
 import type { Server, ServerAddBuilder } from 'nice-grpc'
-import { ServerReflection, ServerReflectionService } from 'nice-grpc-server-reflection'
+import { ServerReflectionService } from 'nice-grpc-server-reflection'
 
 type RpcServerService<TContextExt extends RpcContextExt> = RpcService<
     TContextExt,
@@ -62,13 +61,9 @@ export class RpcServer<TContextExt extends RpcContextExt = {}> {
 
         this.#isLoaded = true
 
-        const runtimes = this.intoRawFiles().map((raw) =>
-            zodToRuntime(raw, this.settings)
-        )
+        const runtime = zodToRuntime(this.intoRawFiles(), this.settings)
 
         for (const service of this.#services) {
-            const runtime = runtimes.find(({ services }) => service.fullName in services)!
-
             let builder: Server<TContextExt> | ServerAddBuilder<TContextExt> = this.server
 
             for (const middleware of service.context.with) {
@@ -80,18 +75,9 @@ export class RpcServer<TContextExt extends RpcContextExt = {}> {
                 .add(runtime.services[service.fullName]!, service.implementations)
         }
 
-        const serviceNames = this.#services.map(({ fullName }) => fullName)
-        let reflection: ReturnType<typeof ServerReflection> | undefined
-
         this.server.add(ServerReflectionService, {
-            serverReflectionInfo: (requests, context) => {
-                reflection ??= ServerReflection(
-                    mergeProtosets(runtimes.map(({ protoset }) => protoset)),
-                    serviceNames
-                )
-
-                return reflection.serverReflectionInfo(requests, context)
-            },
+            serverReflectionInfo: (requests, context) =>
+                runtime.reflection.implementation.serverReflectionInfo(requests, context),
         })
     }
 }

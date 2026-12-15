@@ -16,59 +16,65 @@ export class Proto3RuntimeResolver {
             : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
     }
 
-    public resolveType(file: ReadOnlyProto3File): Proto3RuntimeDefinition {
-        file = file.propagateTypePrefix()
-
-        const resolver = new Proto3RuntimeRootResolver(this.absentValueStrategy)
-        const root = resolver.resolveType(file)
+    public resolveType(
+        files: ReadOnlyProto3File | readonly ReadOnlyProto3File[]
+    ): Proto3RuntimeDefinition {
+        const fileList = [files].flat().map((file) => file.propagateTypePrefix())
+        const root = new Proto3RuntimeRootResolver(this.absentValueStrategy).resolveType(
+            fileList
+        )
 
         root.resolveAll()
 
-        for (const message of file.getDeepMessages()) {
-            if (message.internalName === 'message') {
-                root.lookupType(`${file.packageName}.${message.name}`).setup()
+        for (const file of fileList) {
+            for (const message of file.getDeepMessages()) {
+                if (message.internalName === 'message') {
+                    root.lookupType(`${file.packageName}.${message.name}`).setup()
+                }
             }
         }
 
         const services: Record<string, ServiceDefinition> = {}
 
-        for (const service of file.services) {
-            const fullName = `${file.packageName}.${service.name}`
-            const runtimeService = root.lookupService(fullName)
+        for (const file of fileList) {
+            for (const service of file.services) {
+                const fullName = `${file.packageName}.${service.name}`
+                const runtimeService = root.lookupService(fullName)
 
-            const definition: Record<string, MethodDefinition<unknown, unknown>> = {}
+                const definition: Record<string, MethodDefinition<unknown, unknown>> = {}
 
-            for (const rpcFunction of service.functions) {
-                const method = runtimeService.methods[rpcFunction.name]
+                for (const rpcFunction of service.functions) {
+                    const method = runtimeService.methods[rpcFunction.name]
 
-                if (
-                    method === undefined ||
-                    method.resolvedRequestType === null ||
-                    method.resolvedResponseType === null
-                ) {
-                    throw new Error(
-                        `Cannot resolve runtime types for "${fullName}/${rpcFunction.name}"`
-                    )
+                    if (
+                        method === undefined ||
+                        method.resolvedRequestType === null ||
+                        method.resolvedResponseType === null
+                    ) {
+                        throw new Error(
+                            `Cannot resolve runtime types for "${fullName}/${rpcFunction.name}"`
+                        )
+                    }
+
+                    const requestType = method.resolvedRequestType
+                    const responseType = method.resolvedResponseType
+
+                    definition[rpcFunction.name] = {
+                        path: `/${fullName}/${rpcFunction.name}`,
+                        originalName: camelCase(rpcFunction.name),
+                        requestStream: rpcFunction.inStream,
+                        responseStream: rpcFunction.outStream,
+                        requestSerialize: (value) =>
+                            this.toBuffer(requestType.encode(value as object).finish()),
+                        requestDeserialize: (bytes) => requestType.decode(bytes),
+                        responseSerialize: (value) =>
+                            this.toBuffer(responseType.encode(value as object).finish()),
+                        responseDeserialize: (bytes) => responseType.decode(bytes),
+                    }
                 }
 
-                const requestType = method.resolvedRequestType
-                const responseType = method.resolvedResponseType
-
-                definition[rpcFunction.name] = {
-                    path: `/${fullName}/${rpcFunction.name}`,
-                    originalName: camelCase(rpcFunction.name),
-                    requestStream: rpcFunction.inStream,
-                    responseStream: rpcFunction.outStream,
-                    requestSerialize: (value) =>
-                        this.toBuffer(requestType.encode(value as object).finish()),
-                    requestDeserialize: (bytes) => requestType.decode(bytes),
-                    responseSerialize: (value) =>
-                        this.toBuffer(responseType.encode(value as object).finish()),
-                    responseDeserialize: (bytes) => responseType.decode(bytes),
-                }
+                services[fullName] = definition
             }
-
-            services[fullName] = definition
         }
 
         return { root, services }

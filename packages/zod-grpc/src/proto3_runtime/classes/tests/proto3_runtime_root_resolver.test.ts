@@ -36,11 +36,12 @@ const getUserMessage = function () {
 
 const getFile = function (
     functions: readonly ReadOnlyProto3RpcFunction[],
-    unscopedMessages: readonly ReadOnlyAnyProto3Message[] = []
+    unscopedMessages: readonly ReadOnlyAnyProto3Message[] = [],
+    packageName = 'services.authentication.v1'
 ) {
     return Proto3File.new({
         syntax: 'proto3',
-        packageName: 'services.authentication.v1',
+        packageName,
         typePrefix: null,
         services: [
             Proto3RpcService.new({
@@ -182,6 +183,27 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
             getFile([getFunction('GetUsers', user), getFunction('PostUsers', user)])
         )
 
+        expect(root.lookup('.google.protobuf.Empty')).not.toBeNull()
+    })
+
+    test('Testing that several files share one root and their imports', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const root = resolver.resolveType([
+            getFile([getFunction('GetUsers', getUserMessage())]),
+            getFile(
+                [getFunction('PostUsers', getUserMessage())],
+                [],
+                'services.billing.v1'
+            ),
+        ])
+
+        expect(root.lookupService('services.authentication.v1.UserService')).toBeDefined()
+        expect(root.lookupService('services.billing.v1.UserService')).toBeDefined()
         expect(root.lookup('.google.protobuf.Empty')).not.toBeNull()
     })
 
