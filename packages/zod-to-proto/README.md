@@ -29,6 +29,7 @@
 	* [gRPC Service](#grpc-service)
 	* [gRPC Service with gRPC gateway annotations](#grpc-service-with-grpc-gateway-annotations)
 	* [Type prefix](#type-prefix)
+	* [Type prefix of a shared message](#type-prefix-of-a-shared-message)
 	* [Enforced typecheck](#enforced-typecheck)
 	* [Extension](#extension)
 	* [Protovalidate rules](#protovalidate-rules)
@@ -465,6 +466,108 @@ message UserPackageUserServiceGetUsersOutput {
   repeated UserPackageUserServiceGetUsersOutputUser users = 1;
 }
 ```
+
+### Type prefix of a shared message
+
+A message shared by functions or services with different prefixes takes only
+the prefix they have in common: `Member`, shared by two functions of
+`MemberService`, keeps the file and service prefixes, and `Audit`, shared by
+both services, keeps only the file prefix.
+
+```ts
+import { MessageOut, zodToProto } from '@czfabrics/zod-to-proto'
+import z from 'zod'
+
+const Member = z.object({ id: z.string() })
+const Audit = z.object({ by: z.string() })
+
+const result = zodToProto({
+    syntax: 'proto3',
+    packageName: 'services.team.v1',
+    typePrefix: 'Team',
+    services: [
+        {
+            name: 'MemberService',
+            typePrefix: 'Members',
+            functions: [
+                {
+                    name: 'GetMember',
+                    typePrefix: 'GetMember',
+                    out: MessageOut.new(z.object({ member: Member, audit: Audit })),
+                },
+                {
+                    name: 'ListMembers',
+                    typePrefix: 'ListMembers',
+                    out: MessageOut.new(z.object({ members: z.array(Member) })),
+                },
+            ],
+        },
+        {
+            name: 'AuditService',
+            typePrefix: 'Audits',
+            functions: [
+                {
+                    name: 'GetAudit',
+                    typePrefix: 'GetAudit',
+                    out: MessageOut.new(z.object({ audit: Audit })),
+                },
+            ],
+        },
+    ],
+})
+```
+
+**Result:**
+
+```proto
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+import "buf/validate/validate.proto";
+
+package services.team.v1;
+
+service MemberService {
+  rpc GetMember(google.protobuf.Empty) returns (TeamMembersGetMemberOutput) {}
+  rpc ListMembers(google.protobuf.Empty) returns (TeamMembersListMembersOutput) {}
+}
+
+service AuditService {
+  rpc GetAudit(google.protobuf.Empty) returns (TeamAuditsGetAuditOutput) {}
+}
+
+message TeamOutputAudit {
+  string by = 1;
+}
+
+message TeamAuditsGetAuditOutput {
+  TeamOutputAudit audit = 1 [
+    (buf.validate.field).required = true
+  ];
+}
+
+message TeamMembersOutputMember {
+  string id = 1;
+}
+
+message TeamMembersListMembersOutput {
+  repeated TeamMembersOutputMember members = 1;
+}
+
+message TeamMembersGetMemberOutput {
+  TeamMembersOutputMember member = 1 [
+    (buf.validate.field).required = true
+  ];
+  TeamOutputAudit audit = 2 [
+    (buf.validate.field).required = true
+  ];
+}
+```
+
+A nested message is named after its parent before the prefix: with a function
+prefix, the parent is `Output`, hence `TeamMembersOutputMember`. Name it with
+`setProtoMeta(Member, { protoDefinitionName: 'Member' })` to get
+`TeamMembersMember`.
 
 ### Enforced typecheck
 

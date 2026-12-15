@@ -4,13 +4,14 @@ import type { CloneParams } from '#proto3_definition/types/clone'
 import type { ReadOnlyProto3Extension } from '#proto3_definition/types/extension'
 import type { GetNewParams } from '#proto3_definition/types/get_new_params'
 import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
+import type { Proto3TypePrefixes } from '#proto3_definition/types/type_prefixes'
 import type { ReadOnlyProto3ImportedType } from '#proto3_definition/types/types'
 import { match } from 'ts-pattern'
 
 export type Proto3RpcFunction = {
     internalName: 'rpc_function'
     clone(params: CloneParams<Proto3RpcFunction>): ReadOnlyProto3RpcFunction
-    propagateTypePrefix(prefixList: string[]): ReadOnlyProto3RpcFunction
+    propagateTypePrefix(typePrefixes: Proto3TypePrefixes): ReadOnlyProto3RpcFunction
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
     getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
@@ -43,19 +44,13 @@ export const Proto3RpcFunction = {
             },
             propagateTypePrefix(
                 this: ReadOnlyProto3RpcFunction,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3RpcFunction {
                 const newIn = match(params.in)
                     .with(
                         { internalName: 'message' },
                         { internalName: 'enum' },
-                        (message) => {
-                            if (this.typePrefix === null) {
-                                return message.addPrefix(prefixList)
-                            }
-
-                            return message.addPrefix([...prefixList, this.typePrefix])
-                        }
+                        (message) => message.addPrefix(typePrefixes)
                     )
                     .with({ internalName: 'imported_type' }, (type) => type)
                     .exhaustive()
@@ -64,13 +59,7 @@ export const Proto3RpcFunction = {
                     .with(
                         { internalName: 'message' },
                         { internalName: 'enum' },
-                        (message) => {
-                            if (this.typePrefix === null) {
-                                return message.addPrefix(prefixList)
-                            }
-
-                            return message.addPrefix([...prefixList, this.typePrefix])
-                        }
+                        (message) => message.addPrefix(typePrefixes)
                     )
                     .with({ internalName: 'imported_type' }, (type) => type)
                     .exhaustive()

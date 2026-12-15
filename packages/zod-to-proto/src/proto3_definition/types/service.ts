@@ -8,12 +8,13 @@ import type {
 } from '#proto3_definition/types/functions'
 import type { GetNewParams } from '#proto3_definition/types/get_new_params'
 import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
+import type { Proto3TypePrefixes } from '#proto3_definition/types/type_prefixes'
 import type { ReadOnlyProto3ImportedType } from '#proto3_definition/types/types'
 
 export type Proto3RpcService = {
     internalName: 'rpc_service'
     clone(params: CloneParams<Proto3RpcService>): ReadOnlyProto3RpcService
-    propagateTypePrefix(prefixList: string[]): ReadOnlyProto3RpcService
+    propagateTypePrefix(typePrefixes: Proto3TypePrefixes): ReadOnlyProto3RpcService
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
     getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
@@ -43,18 +44,11 @@ export const Proto3RpcService = {
             },
             propagateTypePrefix(
                 this: ReadOnlyProto3RpcService,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3RpcService {
-                const newFunctions = this.functions.map((rpcFunction) => {
-                    if (this.typePrefix !== null) {
-                        return rpcFunction.propagateTypePrefix([
-                            ...prefixList,
-                            this.typePrefix,
-                        ])
-                    }
-
-                    return rpcFunction.propagateTypePrefix(prefixList)
-                })
+                const newFunctions = this.functions.map((rpcFunction) =>
+                    rpcFunction.propagateTypePrefix(typePrefixes)
+                )
 
                 return this.clone({
                     functions: newFunctions,

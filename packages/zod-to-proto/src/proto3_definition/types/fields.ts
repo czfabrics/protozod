@@ -9,6 +9,7 @@ import type {
     ReadOnlyAnyProto3Message,
 } from '#proto3_definition/types/messages'
 import type { Proto3ScalarType } from '#proto3_definition/types/scalars'
+import type { Proto3TypePrefixes } from '#proto3_definition/types/type_prefixes'
 import type {
     Proto3ImportedType,
     ReadOnlyProto3ImportedType,
@@ -36,7 +37,7 @@ export type Proto3OptionalState =
 
 export type Proto3MessageField = Proto3BaseField & {
     clone(params: CloneParams<Proto3MessageField>): ReadOnlyProto3MessageField
-    propagateTypePrefix(prefixList: string[]): ReadOnlyProto3MessageField
+    propagateTypePrefix(typePrefixes: Proto3TypePrefixes): ReadOnlyProto3MessageField
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
     getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
@@ -64,21 +65,21 @@ export const Proto3MessageField = {
             },
             propagateTypePrefix(
                 this: ReadOnlyProto3MessageField,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3MessageField {
                 const newType = match(this.type)
                     .with(
                         { internalName: 'message' },
                         { internalName: 'enum' },
                         (type) => {
-                            return type.addPrefix(prefixList)
+                            return type.addPrefix(typePrefixes)
                         }
                     )
                     .with(
                         { internalName: 'repeated' },
                         { internalName: 'map' },
                         (type) => {
-                            return type.propagateTypePrefix(prefixList)
+                            return type.propagateTypePrefix(typePrefixes)
                         }
                     )
                     .otherwise((type) => type)
@@ -113,7 +114,9 @@ export type Proto3MessageOneOfFieldSubField = Omit<
     clone(
         params: CloneParams<Proto3MessageOneOfFieldSubField>
     ): ReadOnlyProto3MessageOneOfFieldSubField
-    propagateTypePrefix(prefixList: string[]): ReadOnlyProto3MessageOneOfFieldSubField
+    propagateTypePrefix(
+        typePrefixes: Proto3TypePrefixes
+    ): ReadOnlyProto3MessageOneOfFieldSubField
 }
 export type ReadOnlyProto3MessageOneOfFieldSubField =
     ReadOnly<Proto3MessageOneOfFieldSubField>
@@ -135,21 +138,21 @@ export const Proto3MessageOneOfFieldSubField = {
             },
             propagateTypePrefix(
                 this: ReadOnlyProto3MessageOneOfFieldSubField,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3MessageOneOfFieldSubField {
                 const newType = match(this.type)
                     .with(
                         { internalName: 'message' },
                         { internalName: 'enum' },
                         (type) => {
-                            return type.addPrefix(prefixList)
+                            return type.addPrefix(typePrefixes)
                         }
                     )
                     .with(
                         { internalName: 'repeated' },
                         { internalName: 'map' },
                         (type) => {
-                            return type.propagateTypePrefix(prefixList)
+                            return type.propagateTypePrefix(typePrefixes)
                         }
                     )
                     .otherwise((type) => type)
@@ -165,7 +168,7 @@ export const Proto3MessageOneOfFieldSubField = {
 
 export type Proto3MessageOneOfField = Proto3BaseField & {
     clone(params: CloneParams<Proto3MessageOneOfField>): ReadOnlyProto3MessageOneOfField
-    propagateTypePrefix(prefixList: string[]): ReadOnlyProto3MessageOneOfField
+    propagateTypePrefix(typePrefixes: Proto3TypePrefixes): ReadOnlyProto3MessageOneOfField
     getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
     getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
     getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
@@ -193,10 +196,10 @@ export const Proto3MessageOneOfField = {
             },
             propagateTypePrefix(
                 this: ReadOnlyProto3MessageOneOfField,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3MessageOneOfField {
                 const subFields = this.subFields.map((subField) =>
-                    subField.propagateTypePrefix(prefixList)
+                    subField.propagateTypePrefix(typePrefixes)
                 )
 
                 return this.clone({

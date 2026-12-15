@@ -5,6 +5,7 @@ import type { ReadOnlyProto3Extension } from '#proto3_definition/types/extension
 import type { GetNewParams } from '#proto3_definition/types/get_new_params'
 import type { ReadOnlyAnyProto3Message } from '#proto3_definition/types/messages'
 import type { ReadOnlyProto3RpcService } from '#proto3_definition/types/service'
+import { Proto3TypePrefixes } from '#proto3_definition/types/type_prefixes'
 import type { ReadOnlyProto3ImportedType } from '#proto3_definition/types/types'
 
 export type Proto3File = {
@@ -40,10 +41,10 @@ export const Proto3File = {
                 }
             },
             propagateTypePrefix(this: ReadOnlyProto3File): ReadOnlyProto3File {
-                const prefixList = this.typePrefix !== null ? [this.typePrefix] : []
+                const typePrefixes = Proto3TypePrefixes.fromFile(this)
 
                 const newServices = this.services.map((service) => {
-                    return service.propagateTypePrefix(prefixList)
+                    return service.propagateTypePrefix(typePrefixes)
                 })
 
                 return this.clone({

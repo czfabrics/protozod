@@ -22,6 +22,7 @@ export const setProtoConversionId = function <TMessage extends AnyZodMessage>(
     conversionId: string
 ): TMessage {
     protoSchemaRegistry.add(schema, {
+        ...protoSchemaRegistry.get(schema),
         protoConversionId: conversionId,
     })
 

@@ -1,0 +1,21 @@
+{
+    "name": "@czfabrics/example-nestjs-todo",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "server": "bun src/server.ts",
+        "client": "bun src/client.ts",
+        "typecheck": "tsc --project ./tsconfig.json"
+    },
+    "dependencies": {
+        "@czfabrics/zod-grpc": "workspace:*",
+        "@czfabrics/zod-to-proto": "workspace:*",
+        "@nestjs/common": "^12.7.0",
+        "@nestjs/core": "^12.7.0",
+        "@nestjs/microservices": "^12.7.0",
+        "nice-grpc": "^2.2.0",
+        "reflect-metadata": "^0.2.2",
+        "rxjs": "^7.8.2",
+        "zod": "^4.3.5"
+    }
+}

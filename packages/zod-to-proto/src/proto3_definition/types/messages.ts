@@ -13,6 +13,7 @@ import type {
     ReadOnlyProto3MessageOneOfFieldSubField,
 } from '#proto3_definition/types/fields'
 import type { GetNewParams } from '#proto3_definition/types/get_new_params'
+import type { Proto3TypePrefixes } from '#proto3_definition/types/type_prefixes'
 import type {
     Proto3ImportedType,
     ReadOnlyProto3ImportedType,
@@ -24,7 +25,7 @@ export type Proto3Message = {
     internalName: 'message'
     clone(params: CloneParams<Proto3Message>): ReadOnlyProto3Message
     duplicate(params: DuplicateParams<Proto3Message>): ReadOnlyProto3Message
-    addPrefix(prefixList: string[]): ReadOnlyProto3Message
+    addPrefix(typePrefixes: Proto3TypePrefixes): ReadOnlyProto3Message
     computeNewIndexForFields(
         fields: readonly ReadOnlyAnyProto3MessageField[]
     ): readonly ReadOnlyAnyProto3MessageField[]
@@ -91,13 +92,15 @@ export const Proto3Message = {
             },
             addPrefix(
                 this: ReadOnlyProto3Message,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3Message {
                 const fields = this.fields.map((field) =>
-                    field.propagateTypePrefix(prefixList)
+                    field.propagateTypePrefix(typePrefixes)
                 )
 
-                const finalName = pascalCase([...prefixList, this.name].join('_'))
+                const finalName = pascalCase(
+                    [...(typePrefixes.get(this.id) ?? []), this.name].join('_')
+                )
 
                 return {
                     ...this,
@@ -188,7 +191,7 @@ export type Proto3Enum = {
     internalName: 'enum'
     clone(params: CloneParams<Proto3Enum>): ReadOnlyProto3Enum
     duplicate(params: DuplicateParams<Proto3Enum>): ReadOnlyProto3Enum
-    addPrefix(prefixList: string[]): ReadOnlyProto3Enum
+    addPrefix(typePrefixes: Proto3TypePrefixes): ReadOnlyProto3Enum
     computeNewIndexForFields(
         fields: readonly ReadOnlyProto3EnumField[]
     ): readonly ReadOnlyProto3EnumField[]
@@ -252,9 +255,11 @@ export const Proto3Enum = {
             },
             addPrefix(
                 this: ReadOnlyProto3Enum,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3Enum {
-                const finalName = pascalCase([...prefixList, this.name].join('_'))
+                const finalName = pascalCase(
+                    [...(typePrefixes.get(this.id) ?? []), this.name].join('_')
+                )
 
                 return {
                     ...this,

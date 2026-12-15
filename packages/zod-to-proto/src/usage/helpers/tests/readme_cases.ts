@@ -222,6 +222,74 @@ const typePrefix: ReadmeCase = {
     ],
 }
 
+const Member = z.object({ id: z.string() })
+const Audit = z.object({ by: z.string() })
+
+const sharedTypePrefix: ReadmeCase = {
+    name: 'Type prefix of a shared message',
+    raw: {
+        syntax: 'proto3',
+        packageName: 'services.team.v1',
+        typePrefix: 'Team',
+        services: [
+            {
+                name: 'MemberService',
+                typePrefix: 'Members',
+                functions: [
+                    {
+                        name: 'GetMember',
+                        typePrefix: 'GetMember',
+                        out: MessageOut.new(z.object({ member: Member, audit: Audit })),
+                    },
+                    {
+                        name: 'ListMembers',
+                        typePrefix: 'ListMembers',
+                        out: MessageOut.new(z.object({ members: z.array(Member) })),
+                    },
+                ],
+            },
+            {
+                name: 'AuditService',
+                typePrefix: 'Audits',
+                functions: [
+                    {
+                        name: 'GetAudit',
+                        typePrefix: 'GetAudit',
+                        out: MessageOut.new(z.object({ audit: Audit })),
+                    },
+                ],
+            },
+        ],
+    },
+    messages: [],
+    calls: [
+        {
+            serviceName: 'services.team.v1.MemberService',
+            methodName: 'GetMember',
+            request: {},
+            receivedRequest: {},
+            handlerResponses: [{ member: { id: '42' }, audit: { by: 'Ada' } }],
+            responses: [{ member: { id: '42' }, audit: { by: 'Ada' } }],
+        },
+        {
+            serviceName: 'services.team.v1.MemberService',
+            methodName: 'ListMembers',
+            request: {},
+            receivedRequest: {},
+            handlerResponses: [{ members: [{ id: '42' }, { id: '43' }] }],
+            responses: [{ members: [{ id: '42' }, { id: '43' }] }],
+        },
+        {
+            serviceName: 'services.team.v1.AuditService',
+            methodName: 'GetAudit',
+            request: {},
+            receivedRequest: {},
+            handlerResponses: [{ audit: { by: 'Grace' } }],
+            responses: [{ audit: { by: 'Grace' } }],
+        },
+    ],
+}
+
 const enforcedTypecheck: ReadmeCase = {
     name: 'Enforced typecheck',
     raw: {
@@ -357,6 +425,7 @@ export const README_CASES: readonly ReadmeCase[] = [
     grpcService,
     gatewayAnnotations,
     typePrefix,
+    sharedTypePrefix,
     enforcedTypecheck,
     extension,
     protovalidateRules,
