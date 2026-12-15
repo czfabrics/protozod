@@ -1,6 +1,6 @@
 import { RpcClient, type RpcClientOptions } from '#usage/types/rpc_client'
 import { RpcContract, type RpcContractFunctions } from '#usage/types/rpc_contract'
-import { Inject, Module, type DynamicModule } from '@nestjs/common'
+import { Inject, type DynamicModule } from '@nestjs/common'
 import { createChannel, type Channel } from 'nice-grpc'
 
 export const getNestRpcClientToken = function (contract: RpcContract): string {
@@ -13,7 +13,6 @@ export const InjectNestRpcClient = function (
     return Inject(getNestRpcClientToken(contract))
 }
 
-@Module({})
 export class NestRpcClientModule {
     public static register<const TFunctions extends RpcContractFunctions>(registration: {
         contract: RpcContract<TFunctions>
