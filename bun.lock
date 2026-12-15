@@ -23,7 +23,7 @@
     },
     "packages/zod-grpc": {
       "name": "@czfabrics/zod-grpc",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@grpc/grpc-js": "^1.14.3",
         "change-case": "^5.4.4",
