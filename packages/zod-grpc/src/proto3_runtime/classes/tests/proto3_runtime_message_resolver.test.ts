@@ -18,7 +18,7 @@ import {
     type ReadOnlyProto3Message,
 } from '@czfabrics/zod-to-proto'
 import * as protobuf from 'protobufjs'
-import { describe, test } from 'vitest'
+import { describe, test, vi } from 'vitest'
 
 const getTaskMessage = function (name: string) {
     return Proto3Message.new({
@@ -688,5 +688,34 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         const decoded = Target.decode(Target.encode({ externalId: 'w-9' }).finish())
 
         expect(decoded).toStrictEqual({ externalId: 'w-9' })
+    })
+
+    test('Testing that encoding and decoding skip the protobufjs codegen', async ({
+        expect,
+    }) => {
+        const setup = vi.spyOn(protobuf.Type.prototype, 'setup')
+        const Target = getRoot().lookupType('demo.v1.Target')
+
+        Target.decode(Target.encode({ externalId: 'w-1' }).finish())
+
+        expect(setup).not.toHaveBeenCalled()
+
+        setup.mockRestore()
+    })
+
+    test('Testing that the protobufjs methods still work beside the codec', async ({
+        expect,
+    }) => {
+        const Target = getRoot().lookupType('demo.v1.Target')
+
+        expect(Target.verify({ external_id: 'w-1' })).toBeNull()
+        expect(Target.toObject(Target.fromObject({ external_id: 'w-1' }))).toStrictEqual({
+            external_id: 'w-1',
+        })
+        expect(
+            Target.decode(Target.encode({ externalId: 'w-2' }).finish())
+        ).toStrictEqual({
+            externalId: 'w-2',
+        })
     })
 })

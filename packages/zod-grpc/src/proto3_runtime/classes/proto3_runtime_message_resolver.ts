@@ -48,17 +48,31 @@ export class Proto3RuntimeMessageResolver {
     private overrideSetupMethod(type: protobuf.Type): void {
         const setup = type.setup.bind(type)
 
-        //// protobufjs generates the codecs lazily and drops them again whenever a field is
-        //// added, so the overrides are reapplied from here rather than installed once
+        //// protobufjs drops its codecs whenever a field is added and calls `setup` again on the
+        //// next use, so the overrides are installed from here rather than once
         type.setup = () => {
-            setup()
-
             const codec = new Proto3RuntimeMessageCodec(type, this.absentValueStrategy)
 
-            type.encode = (value, writer) => codec.encode(value, writer)
-            //// the override hands back the JS shape, not the `protobuf.Message` the signature promises
-            type.decode = ((input: protobuf.Reader | Uint8Array, length?: number) =>
-                codec.decode(input, length)) as unknown as protobuf.Type['decode']
+            const installCodec = () => {
+                type.encode = (value, writer) => codec.encode(value, writer)
+                //// the override hands back the JS shape, not the `protobuf.Message` the signature promises
+                type.decode = ((input: protobuf.Reader | Uint8Array, length?: number) =>
+                    codec.decode(input, length)) as unknown as protobuf.Type['decode']
+            }
+
+            //// protobufjs generates its own codecs only once one of its other methods is called
+            const setupProtobufjs = () => {
+                setup()
+                installCodec()
+
+                return type
+            }
+
+            installCodec()
+            type.verify = (message) => setupProtobufjs().verify(message)
+            type.fromObject = (object) => setupProtobufjs().fromObject(object)
+            type.toObject = (message, options) =>
+                setupProtobufjs().toObject(message, options)
 
             return type
         }
