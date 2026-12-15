@@ -16,6 +16,7 @@ export * from './src/proto3_runtime/classes/proto3_runtime_default_absent_value_
 export * from './src/proto3_runtime/classes/proto3_runtime_dynamic_size_field_resolver'
 export * from './src/proto3_runtime/classes/proto3_runtime_enum_resolver'
 export * from './src/proto3_runtime/classes/proto3_runtime_field_resolver'
+export * from './src/proto3_runtime/classes/proto3_runtime_message_codec'
 export * from './src/proto3_runtime/classes/proto3_runtime_message_resolver'
 export * from './src/proto3_runtime/classes/proto3_runtime_method_resolver'
 export * from './src/proto3_runtime/classes/proto3_runtime_resolver'
