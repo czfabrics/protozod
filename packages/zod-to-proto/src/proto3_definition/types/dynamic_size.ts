@@ -10,6 +10,7 @@ import type {
     Proto3ScalarType,
     ReadOnlyProto3ScalarType,
 } from '#proto3_definition/types/scalars'
+import type { Proto3TypePrefixes } from '#proto3_definition/types/type_prefixes'
 import type {
     Proto3ImportedType,
     ReadOnlyProto3ImportedType,
@@ -31,7 +32,7 @@ export type ReadOnlyProto3MapValueType = ReadOnly<Proto3MapValueType>
 type Proto3DynamicSizeTypes = {
     MAP: {
         clone(params: CloneParams<Proto3MapType>): ReadOnlyProto3MapType
-        propagateTypePrefix(prefixList: string[]): ReadOnlyProto3MapType
+        propagateTypePrefix(typePrefixes: Proto3TypePrefixes): ReadOnlyProto3MapType
         getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
         getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
         getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
@@ -40,7 +41,7 @@ type Proto3DynamicSizeTypes = {
     }
     REPEATED: {
         clone(params: CloneParams<Proto3RepeatedType>): ReadOnlyProto3RepeatedType
-        propagateTypePrefix(prefixList: string[]): ReadOnlyProto3RepeatedType
+        propagateTypePrefix(typePrefixes: Proto3TypePrefixes): ReadOnlyProto3RepeatedType
         getDeepMessages(): readonly ReadOnlyAnyProto3Message[]
         getDeepImportedTypes(): readonly ReadOnlyProto3ImportedType[]
         getDeepImportedTypesWithoutExtensions(): readonly ReadOnlyProto3ImportedType[]
@@ -72,14 +73,14 @@ export const Proto3MapType = {
             },
             propagateTypePrefix(
                 this: ReadOnlyProto3MapType,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3MapType {
                 const newValue = match(this.value)
                     .with(
                         { internalName: 'message' },
                         { internalName: 'enum' },
                         (type) => {
-                            return type.addPrefix(prefixList)
+                            return type.addPrefix(typePrefixes)
                         }
                     )
                     .otherwise((type) => type)
@@ -123,14 +124,14 @@ export const Proto3RepeatedType = {
             },
             propagateTypePrefix(
                 this: ReadOnlyProto3RepeatedType,
-                prefixList: string[]
+                typePrefixes: Proto3TypePrefixes
             ): ReadOnlyProto3RepeatedType {
                 const newInner = match(this.inner)
                     .with(
                         { internalName: 'message' },
                         { internalName: 'enum' },
                         (type) => {
-                            return type.addPrefix(prefixList)
+                            return type.addPrefix(typePrefixes)
                         }
                     )
                     .otherwise((type) => type)

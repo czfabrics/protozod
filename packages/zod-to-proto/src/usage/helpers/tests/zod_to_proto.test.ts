@@ -547,6 +547,40 @@ describe('`zodToProto` test suite', () => {
         expect(result).toContain('message AccessRole {')
     })
 
+    test('Testing that a message shared by prefixed functions takes their common prefix', async ({
+        expect,
+    }) => {
+        const Todo = z.object({ id: z.string() })
+
+        const result = zodToProto({
+            packageName: 'services.todo.v1',
+            typePrefix: 'Todo',
+            services: [
+                {
+                    name: 'TodoService',
+                    functions: [
+                        {
+                            name: 'CreateTodo',
+                            typePrefix: 'CreateTodo',
+                            out: MessageOut.new(z.object({ todo: Todo })),
+                        },
+                        {
+                            name: 'ListTodos',
+                            typePrefix: 'ListTodos',
+                            out: MessageOut.new(z.object({ todos: z.array(Todo) })),
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain('message TodoCreateTodoOutput {')
+        expect(result).toContain('message TodoListTodosOutput {')
+        expect(result).toContain('message TodoOutputTodo {')
+        expect(result).toContain('repeated TodoOutputTodo todos = 1;')
+    })
+
     test('Testing that a message used as an rpc message and as a field keeps one name', async ({
         expect,
     }) => {

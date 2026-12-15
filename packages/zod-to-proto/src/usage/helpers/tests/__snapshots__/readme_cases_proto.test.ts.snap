@@ -200,6 +200,51 @@ message AddAccountInput {
 }"
 `;
 
+exports[`README case \`Type prefix of a shared message\`: generated .proto > Testing that the generated .proto is the expected one 1`] = `
+"syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+import "buf/validate/validate.proto";
+
+package services.team.v1;
+
+service MemberService {
+  rpc GetMember(google.protobuf.Empty) returns (TeamMembersGetMemberOutput) {}
+  rpc ListMembers(google.protobuf.Empty) returns (TeamMembersListMembersOutput) {}
+}
+
+service AuditService {
+  rpc GetAudit(google.protobuf.Empty) returns (TeamAuditsGetAuditOutput) {}
+}
+
+message TeamOutputAudit {
+  string by = 1;
+}
+
+message TeamAuditsGetAuditOutput {
+  TeamOutputAudit audit = 1 [
+    (buf.validate.field).required = true
+  ];
+}
+
+message TeamMembersOutputMember {
+  string id = 1;
+}
+
+message TeamMembersListMembersOutput {
+  repeated TeamMembersOutputMember members = 1;
+}
+
+message TeamMembersGetMemberOutput {
+  TeamMembersOutputMember member = 1 [
+    (buf.validate.field).required = true
+  ];
+  TeamOutputAudit audit = 2 [
+    (buf.validate.field).required = true
+  ];
+}"
+`;
+
 exports[`README case \`Type prefix\`: generated .proto > Testing that the generated .proto is the expected one 1`] = `
 "syntax = "proto3";
 
