@@ -143,6 +143,37 @@ export class ZodMessageConverter {
         return updatedMessageEnum
     }
 
+    public convertRoot(
+        name: string,
+        rootSchema: WithMaybeZodPassthrough<AnyZodMessage>
+    ): ReadOnlyAnyProto3Message {
+        const conversion = this.convert(name, rootSchema)
+
+        if (conversion.internalName === 'enum') {
+            const store = this.transformationReuseStrategies.enum
+            const transformed = store.reuseTransformation(conversion.id)
+
+            if (transformed !== undefined) {
+                return transformed
+            }
+
+            store.storeTransformation(conversion.id, conversion)
+
+            return conversion
+        }
+
+        const store = this.transformationReuseStrategies.message
+        const transformed = store.reuseTransformation(conversion.id)
+
+        if (transformed !== undefined) {
+            return transformed
+        }
+
+        store.storeTransformation(conversion.id, conversion)
+
+        return conversion
+    }
+
     public convert(
         name: string,
         rootSchema: WithMaybeZodPassthrough<AnyZodMessage>

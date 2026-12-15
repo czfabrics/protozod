@@ -38,7 +38,7 @@ export const Proto3RpcRawFunction = {
             )
 
             assertsAnyZodMessage({ direction: 'IN' }, raw.in.schema)
-            functionInOut.in = converter.convert(inMessageName, raw.in.schema)
+            functionInOut.in = converter.convertRoot(inMessageName, raw.in.schema)
         }
 
         if (raw.out !== undefined) {
@@ -50,7 +50,7 @@ export const Proto3RpcRawFunction = {
             )
 
             assertsAnyZodMessage({ direction: 'OUT' }, raw.out.schema)
-            functionInOut.out = converter.convert(outMessageName, raw.out.schema)
+            functionInOut.out = converter.convertRoot(outMessageName, raw.out.schema)
         }
 
         return Proto3RpcFunction.new({

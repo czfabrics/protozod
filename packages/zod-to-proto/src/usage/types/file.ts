@@ -41,7 +41,10 @@ export const Proto3RawFile = {
                 unscopedMessage.schema
             )
 
-            const message = converter.convert(pascalCase(name), unscopedMessage.schema)
+            const message = converter.convertRoot(
+                pascalCase(name),
+                unscopedMessage.schema
+            )
 
             convertedMessages.push(message)
         }

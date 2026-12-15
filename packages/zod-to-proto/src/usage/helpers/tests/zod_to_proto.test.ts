@@ -547,6 +547,34 @@ describe('`zodToProto` test suite', () => {
         expect(result).toContain('message AccessRole {')
     })
 
+    test('Testing that a message used as an rpc message and as a field keeps one name', async ({
+        expect,
+    }) => {
+        const Todo = z.object({ id: z.string() })
+
+        const result = zodToProto({
+            packageName: 'services.todo.v1',
+            services: [
+                {
+                    name: 'TodoService',
+                    functions: [
+                        { name: 'GetTodo', out: MessageOut.new(Todo) },
+                        {
+                            name: 'ListTodos',
+                            out: MessageOut.new(z.object({ todos: z.array(Todo) })),
+                        },
+                    ],
+                },
+            ],
+        })
+
+        expect(() => compileWithProtoc(result)).not.toThrow()
+        expect(result).toContain(
+            'rpc GetTodo(google.protobuf.Empty) returns (GetTodoOutput)'
+        )
+        expect(result).toContain('repeated GetTodoOutput todos = 1;')
+    })
+
     test('Testing that a definition name survives a second conversion', async ({
         expect,
     }) => {
