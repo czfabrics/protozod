@@ -126,3 +126,17 @@ Add new rules below as their own subsection — this file is already imported fr
   `zod-to-proto` is changed in the copy in that same change.
 - **A new case carries at least one message or call sample**, or the codec tests it
   feeds assert nothing and fail.
+
+## Changesets
+
+- **A change a package's users can see is unfinished until `.changeset/` holds a
+  changeset for it**, committed with that change. Write the file by hand, since
+  `bun run changeset` is interactive: a kebab-case name saying what changed, a front
+  matter naming each package the change concerns with its bump, then the summary as
+  it should read in that package's `CHANGELOG.md`.
+- **Below 1.0, a breaking change is a `minor` whose summary starts with
+  `**Breaking:**`**, a feature is a `minor`, and a fix is a `patch`. A change that
+  alters what an existing schema produces or accepts is breaking, even if it fixes a
+  bug. Tests, tooling and docs that do not ship get no changeset.
+- **Never run `bun run release`.** It pushes, publishes to npm and creates GitHub
+  releases: releasing is the operator's call.
