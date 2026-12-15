@@ -35,6 +35,7 @@
           default_shell = pkgs.mkShellNoCC {
             packages = [
               pkgs.bun
+              pkgs.gh
               pkgs.nodejs
               pkgs.protobuf
               pkgs.claude-code

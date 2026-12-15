@@ -7,8 +7,8 @@
 
 ## Development
 
-Enter the dev shell (`nix develop`), which provides `bun`, `node` and `protoc`,
-then run from the repository root:
+Enter the dev shell (`nix develop`), which provides `bun`, `node`, `protoc` and
+`gh`, then run from the repository root:
 
 ```sh
 bun install
@@ -35,16 +35,31 @@ bun run test
 Both packages always share one version: a changeset for either bumps both.
 
 ```sh
-bun run changeset          # describe a change, commit the file with it
-bun run version:packages   # bump the versions and changelogs, commit them
-bun run release            # build, publish both packages, tag them
-git push --follow-tags
+bun run changeset   # write a changeset, commit it with its change
+bun run release     # release everything the pending changesets describe
 ```
 
-- Publish with `bun run release`, never `changeset publish` or `npm publish`:
-  only `bun publish` turns `workspace:^` into a real version range.
-- `version:packages` refuses to run with uncommitted changes, since its
-  `chore(release): v<version>` commit takes everything under `packages/`.
-- `bun publish` uses your npm login (`npm login`, or a token in `~/.npmrc`).
-- Each tag's description is its version's section of `CHANGELOG.md`. The tags
-  are only created locally: push them.
+`release` runs, stopping at the first failure:
+
+1. `dev/release/version.sh` bumps the versions, writes each `CHANGELOG.md` and
+   commits them as `chore(release): v<version>`, then the branch is pushed.
+2. `dev/release/tag.sh` tags each package on the current commit with its
+   version's changelog section, then the tags are pushed.
+3. It asks for confirmation, then builds and publishes both packages with
+   `bun publish`.
+4. `dev/release/github.sh` creates each tag's GitHub release, with the same
+   notes.
+
+- Up to the confirmation, `release` can be run again: an unpublished version is
+  kept rather than bumped, and its tags are recreated on the current commit and
+  force-pushed. Answer anything but `y` to stop there.
+- After it, nothing can be run again: a published version is final. If a step
+  fails there, finish by hand (`bun publish` in the package left, or
+  `dev/release/github.sh`, which skips the releases that exist).
+- A changeset added after a stopped run bumps past the unpublished version.
+- Never publish with `changeset publish` or `npm publish`: only `bun publish`
+  turns `workspace:^` into a real version range.
+- `release` refuses to run with uncommitted changes, since its release commit
+  takes everything under `packages/`.
+- `bun publish` uses your npm login (`npm login`, or a token in `~/.npmrc`), and
+  `gh` your GitHub login (`gh auth login`, once).

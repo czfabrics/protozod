@@ -13,8 +13,7 @@
         "build": "bun run --filter './packages/*' build",
         "generate:readme": "bun run --filter './packages/*' generate:readme",
         "changeset": "changeset",
-        "version:packages": "bash dev/release/version.sh",
-        "release": "bun run build && bun run --filter './packages/*' publish:npm && bash dev/release/tag.sh"
+        "release": "bash dev/release/release.sh"
     },
     "devDependencies": {
         "@appnest/readme": "^1.2.7",

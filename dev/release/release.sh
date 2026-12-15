@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+release_directory="$(dirname "$0")"
+
+bash "${release_directory}/version.sh"
+git push
+
+bash "${release_directory}/tag.sh"
+
+tags=()
+for package_directory in packages/*/; do
+    name="$(bun --print "require('./${package_directory}package.json').name")"
+    version="$(bun --print "require('./${package_directory}package.json').version")"
+    tags+=("${name}@${version}")
+done
+
+git push --force origin "${tags[@]/#/refs/tags/}"
+
+read -r -p "Publish ${tags[*]} to npm and create their GitHub releases? This cannot be undone. [y/N] " answer
+
+if [[ "${answer}" != 'y' ]]; then
+    echo 'Stopped before publishing: run bun run release again to resume.'
+    exit 0
+fi
+
+bun run build
+bun run --filter './packages/*' publish:npm
+
+bash "${release_directory}/github.sh"

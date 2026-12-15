@@ -6,11 +6,6 @@ for package_directory in packages/*/; do
     version="$(bun --print "require('./${package_directory}package.json').version")"
     tag="${name}@${version}"
 
-    if git rev-parse --quiet --verify "refs/tags/${tag}" > /dev/null; then
-        echo "Skipping ${tag}: it already exists"
-        continue
-    fi
-
     changes="$(awk -v version="${version}" '
         /^## / { if (found) exit; if ($2 == version) { found = 1; next } }
         found { print }
@@ -21,7 +16,7 @@ for package_directory in packages/*/; do
         exit 1
     fi
 
-    git tag "${tag}" --cleanup=whitespace \
+    git tag --force "${tag}" --cleanup=whitespace \
         --message "Release ${name} ${version}" --message "${changes}"
-    echo "Created ${tag}"
+    echo "Tagged ${tag}"
 done

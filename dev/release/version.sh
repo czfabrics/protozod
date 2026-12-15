@@ -6,6 +6,24 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
     exit 1
 fi
 
+name="$(bun --print 'require("./packages/zod-to-proto/package.json").name')"
+version="$(bun --print 'require("./packages/zod-to-proto/package.json").version')"
+
+if ! compgen -G '.changeset/*.md' > /dev/null; then
+    if [[ -n "$(npm view "${name}@${version}" version 2> /dev/null)" ]]; then
+        echo "Nothing to release: v${version} is published and no changeset is pending." >&2
+        exit 1
+    fi
+
+    if git log --format=%s | grep --fixed-strings --line-regexp "chore(release): v${version}" > /dev/null; then
+        echo "Keeping v${version}: bumped but not published yet"
+        exit 0
+    fi
+
+    echo 'No changeset to release: write one in .changeset/ first.' >&2
+    exit 1
+fi
+
 changeset version
 bun install
 bun run generate:readme
