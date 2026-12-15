@@ -1,24 +1,7 @@
+import { getFileDescriptorName } from '#proto3_protoset/helpers/get_file_descriptor_name'
 import protobuf from 'protobufjs'
 
 const FILE_TAG = (1 << 3) | 2
-
-const NAME_FIELD_NUMBER = 1
-
-const readFileName = function (file: Uint8Array): string | undefined {
-    const reader = protobuf.Reader.create(file)
-
-    while (reader.pos < reader.len) {
-        const tag = reader.uint32()
-
-        if (tag >>> 3 === NAME_FIELD_NUMBER) {
-            return reader.string()
-        }
-
-        reader.skipType(tag & 7)
-    }
-
-    return undefined
-}
 
 //// files are copied as raw bytes: decoding and encoding them again would drop their custom options
 export const mergeProtosets = function (protosets: readonly Uint8Array[]): Uint8Array {
@@ -38,13 +21,13 @@ export const mergeProtosets = function (protosets: readonly Uint8Array[]): Uint8
             }
 
             const file = reader.bytes()
-            const name = readFileName(file)
-
-            if (name !== undefined && names.has(name)) {
-                continue
-            }
+            const name = getFileDescriptorName(file)
 
             if (name !== undefined) {
+                if (names.has(name)) {
+                    continue
+                }
+
                 names.add(name)
             }
 
