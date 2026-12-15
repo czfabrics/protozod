@@ -1,5 +1,5 @@
 {
-  description = "zod_to_proto";
+  description = "protozod";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -35,6 +35,7 @@
           default_shell = pkgs.mkShellNoCC {
             packages = [
               pkgs.bun
+              pkgs.gh
               pkgs.nodejs
               pkgs.protobuf
               pkgs.claude-code

@@ -1,6 +1,4 @@
-import tsconfigPaths from 'vite-tsconfig-paths'
-import { defineConfig, defineProject, mergeConfig } from 'vitest/config'
-import packageInfo from './package.json'
+import { defineConfig, mergeConfig } from 'vitest/config'
 
 export const vitestDefaultConfig = defineConfig({
     test: {
@@ -38,18 +36,9 @@ export const vitestDefaultConfig = defineConfig({
 
 export default mergeConfig(
     vitestDefaultConfig,
-    defineProject({
-        plugins: [
-            tsconfigPaths({
-                projects: ['tsconfig.alias.json'],
-            }),
-        ],
+    defineConfig({
         test: {
-            name: packageInfo.name,
-            typecheck: {
-                enabled: true,
-                tsconfig: './tsconfig.typecheck.json',
-            },
+            projects: ['packages/*'],
         },
     })
 )
