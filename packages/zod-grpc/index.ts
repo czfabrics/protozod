@@ -1,11 +1,11 @@
 // @index(['./src/**/*.ts', '!./src/**/*.test.ts', '!./src/**/tests/**', '!./src/**/assets/*.ts', '!./src/effect/**', '!./src/nestjs/**'], file => `export * from '${file.path}'`)
 export * from './src/proto3_protoset/classes/proto3_protoset_enum_resolver'
+export * from './src/proto3_protoset/classes/proto3_protoset_external_descriptor_root'
 export * from './src/proto3_protoset/classes/proto3_protoset_field_resolver'
 export * from './src/proto3_protoset/classes/proto3_protoset_file_resolver'
 export * from './src/proto3_protoset/classes/proto3_protoset_message_resolver'
 export * from './src/proto3_protoset/classes/proto3_protoset_resolver'
 export * from './src/proto3_protoset/classes/proto3_protoset_service_resolver'
-export * from './src/proto3_protoset/helpers/get_external_descriptor_root'
 export * from './src/proto3_protoset/helpers/get_protoset_options'
 export * from './src/proto3_protoset/helpers/merge_protosets'
 export * from './src/proto3_protoset/types/descriptor'

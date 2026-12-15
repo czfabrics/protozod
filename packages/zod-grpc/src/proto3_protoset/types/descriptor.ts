@@ -7,6 +7,10 @@ export type Proto3ProtosetContext = {
     externalRoot: protobuf.Root
 }
 
+export type Proto3ProtosetDescriptorRootConstructor = typeof protobuf.Root & {
+    fromDescriptor(set: protobuf.Message): protobuf.Root
+}
+
 export type Proto3ProtosetExternalSet = {
     root: protobuf.Root
     files: readonly protobuf.Message[]
