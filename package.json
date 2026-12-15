@@ -1,5 +1,5 @@
 {
-    "name": "@czfabrics/zod-to-proto-monorepo",
+    "name": "@czfabrics/protozod",
     "private": true,
     "workspaces": [
         "packages/*"

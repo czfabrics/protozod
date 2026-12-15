@@ -2,7 +2,7 @@
 <p align="center">
 		<a href="https://npmcharts.com/compare/@czfabrics/zod-grpc?minimal=true"><img alt="Downloads per month" src="https://img.shields.io/npm/dm/@czfabrics/zod-grpc.svg" height="20"/></a>
 <a href="https://www.npmjs.com/package/@czfabrics/zod-grpc"><img alt="NPM Version" src="https://img.shields.io/npm/v/@czfabrics/zod-grpc.svg" height="20"/></a>
-<a href="https://github.com/czfabrics/zod-to-proto/graphs/commit-activity"><img alt="Maintained" src="https://img.shields.io/badge/Maintained%3F-yes-green.svg" height="20"/></a>
+<a href="https://github.com/czfabrics/protozod/graphs/commit-activity"><img alt="Maintained" src="https://img.shields.io/badge/Maintained%3F-yes-green.svg" height="20"/></a>
 	</p>
 
 <p align="center">

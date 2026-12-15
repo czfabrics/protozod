@@ -22,14 +22,14 @@
         "email": "dylan.valentin@ik.me",
         "url": "https://github.com/czyrok"
     },
-    "homepage": "https://github.com/czfabrics/zod-to-proto/tree/develop/packages/zod-to-proto#readme",
+    "homepage": "https://github.com/czfabrics/protozod/tree/develop/packages/zod-to-proto#readme",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/czfabrics/zod-to-proto.git",
+        "url": "git+https://github.com/czfabrics/protozod.git",
         "directory": "packages/zod-to-proto"
     },
     "bugs": {
-        "url": "https://github.com/czfabrics/zod-to-proto/issues"
+        "url": "https://github.com/czfabrics/protozod/issues"
     },
     "license": "MIT",
     "scripts": {

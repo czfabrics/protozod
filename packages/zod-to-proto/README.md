@@ -2,7 +2,7 @@
 <p align="center">
 		<a href="https://npmcharts.com/compare/@czfabrics/zod-to-proto?minimal=true"><img alt="Downloads per month" src="https://img.shields.io/npm/dm/@czfabrics/zod-to-proto.svg" height="20"/></a>
 <a href="https://www.npmjs.com/package/@czfabrics/zod-to-proto"><img alt="NPM Version" src="https://img.shields.io/npm/v/@czfabrics/zod-to-proto.svg" height="20"/></a>
-<a href="https://github.com/czfabrics/zod-to-proto/graphs/commit-activity"><img alt="Maintained" src="https://img.shields.io/badge/Maintained%3F-yes-green.svg" height="20"/></a>
+<a href="https://github.com/czfabrics/protozod/graphs/commit-activity"><img alt="Maintained" src="https://img.shields.io/badge/Maintained%3F-yes-green.svg" height="20"/></a>
 	</p>
 
 <p align="center">
@@ -61,7 +61,7 @@ A TypeScript library for seamlessly converting Zod schemas into Protocol Buffers
 - **Flexible Zod conversion**: Write custom transformers to modify Protobuf definitions after conversion.
 
 To serve or call these services without a `.proto` file, see
-[`@czfabrics/zod-grpc`](https://github.com/czfabrics/zod-to-proto/tree/develop/packages/zod-grpc#readme).
+[`@czfabrics/zod-grpc`](https://github.com/czfabrics/protozod/tree/develop/packages/zod-grpc#readme).
 
 
 [![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/dark.png)](#installation)

@@ -1,5 +1,5 @@
 {
-  description = "zod_to_proto";
+  description = "protozod";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
