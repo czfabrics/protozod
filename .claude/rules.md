@@ -65,19 +65,20 @@ Add new rules below as their own subsection — this file is already imported fr
 
 ## README generation
 
-- **`README.md` is generated, never edited by hand.** `.blueprint.md` assembles it from
-  `{{ load:... }}` lines; change the source file, then run `bun run generate:readme` and
-  commit the regenerated `README.md` with it.
-- **A doc loaded into the README lives in `.docs/`, never in `docs/`.** Name it
-  `<n>-<subject>.md` in kebab-case, `<n>` being its place in the load order, and renumber
-  the files after it when one is inserted. `docs/` holds only what the README links to.
+- **A package's `README.md` is generated, never edited by hand.** The package's
+  `.blueprint.md` (`packages/<name>/.blueprint.md`) assembles it from `{{ load:... }}`
+  lines; change the source file, then run `bun run generate:readme` and commit the
+  regenerated `README.md` with it. Only the root `README.md` is written by hand.
+- **A doc loaded into the README lives in its package's `.docs/`, never in `docs/`.**
+  Name it `<n>-<subject>.md` in kebab-case, `<n>` being its place in the load order, and
+  renumber the files after it when one is inserted. `docs/` holds only what the README links to.
 - **A new doc meant for the README gets its `{{ load:... }}` line in `.blueprint.md`** in
   the same change, placed where the reader needs it. A loaded file starts at `##` and
   nests below it, like the files in `.docs/`.
 - **Write package facts as variables, never as literals:** `{{ pkg.name }}`,
   `{{ pkg.version }}`, `{{ pkg.description }}`, or any other `{{ pkg.<field> }}` of
-  `package.json`. A literal goes stale on the next rename or release; the variable is
-  filled in at generation.
+  the package's `package.json`. A literal goes stale on the next rename or release; the
+  variable is filled in at generation.
 
 ## Commits
 
@@ -103,13 +104,14 @@ Add new rules below as their own subsection — this file is already imported fr
   and every file it imports to the manifest, pinned to a tag or a commit sha, then
   running `update-external-protos` from the dev shell in the same change.
 - **Never edit `external_proto/proto/`, `external.binpb` or
-  `src/proto3_protoset/assets/external_descriptor_set.ts` by hand.** All three are the
-  script's output, and an edit there is lost on the next run.
+  `packages/zod-to-proto/src/proto3_protoset/assets/external_descriptor_set.ts` by hand.**
+  All three are the script's output, and an edit there is lost on the next run.
 
 ## README examples
 
-- **A README example and its case in `src/usage/helpers/tests/readme_cases.ts` change
-  together.** Each example in `.docs/` with a `**Result:**` block has a `ReadmeCase`
+- **A README example and its case in its package's
+  `src/usage/helpers/tests/readme_cases.ts` change together.** Each example in a
+  package's `.docs/` with a `**Result:**` block has a `ReadmeCase`
   named after its heading (Quick Start reuses `Basic`), with the same schemas and the
   same raw file: adding, editing or removing one means doing the same to the other in
   that change, then regenerating `README.md`.

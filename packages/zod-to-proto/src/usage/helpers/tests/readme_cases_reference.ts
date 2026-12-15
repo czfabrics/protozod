@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-const REPOSITORY_DIRECTORY = resolve(import.meta.dirname, '../../../..')
+const REPOSITORY_DIRECTORY = resolve(import.meta.dirname, '../../../../../..')
 const EXTERNAL_PROTO_DIRECTORY = join(REPOSITORY_DIRECTORY, 'external_proto/proto')
 const TS_PROTO_PLUGIN = join(
     REPOSITORY_DIRECTORY,

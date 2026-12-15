@@ -1,98 +1,28 @@
 {
-    "name": "@czfabrics/zod-to-proto",
-    "version": "0.2.0",
-    "description": "A TypeScript library for seamlessly converting Zod schemas into Protocol Buffers v3 definitions, with built-in support for generating RPC services and functions from structured object definitions.",
-    "keywords": [
-        "zod",
-        "zod4",
-        "zod-v4",
-        "proto",
-        "proto3",
-        "protobuf",
-        "protobuf-schema",
-        "protobuf-generator",
-        "grpc",
-        "grpc-server",
-        "grpc-client",
-        "nice-grpc",
-        "converter",
-        "generator",
-        "builder",
-        "schema"
+    "name": "@czfabrics/zod-to-proto-monorepo",
+    "private": true,
+    "workspaces": [
+        "packages/*"
     ],
-    "author": {
-        "name": "Dylan Valentin",
-        "email": "dylan.valentin@ik.me",
-        "url": "https://github.com/czyrok"
-    },
-    "homepage": "https://github.com/czfabrics/zod-to-proto#readme",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/czfabrics/zod-to-proto.git"
-    },
-    "bugs": {
-        "url": "https://github.com/czfabrics/zod-to-proto/issues"
-    },
-    "license": "MIT",
     "scripts": {
         "format:all": "oxfmt './**/*.ts' './**/*.json'",
         "lint": "oxlint",
-        "typecheck": "tsc --project ./tsconfig.typecheck.json",
+        "typecheck": "bun run --filter './packages/*' typecheck",
         "test": "vitest",
         "test:coverage": "vitest --coverage.enabled",
-        "check:type-perf": "rimraf .tsc_traces && tsc --project ./tsconfig.typecheck.json --generateTrace .tsc_traces && analyze-trace .tsc_traces",
-        "prepare:index": "vscode-generate-index-standalone index.ts",
-        "prepare:dist": "tsx build.ts",
-        "prepare:declaration": "tsc --project ./tsconfig.declaration.json",
-        "prepare:imports": "tsc-alias --project tsconfig.declaration.json --outDir .dist",
-        "build": "rimraf .dist && bun run prepare:index && bun run prepare:dist && bun run prepare:declaration && bun run prepare:imports",
-        "generate:readme": "readme generate --config .blueprint.json",
-        "prepublishOnly": "bun run generate:readme && bun run build"
-    },
-    "files": [
-        "package.json",
-        "README.md",
-        "LICENSE",
-        ".dist/**/*"
-    ],
-    "types": "./.dist/index.d.ts",
-    "module": "./.dist/index.mjs",
-    "main": "./.dist/index.cjs",
-    "exports": {
-        "./package.json": "./package.json",
-        ".": {
-            "types": "./.dist/index.d.ts",
-            "import": "./.dist/index.mjs",
-            "require": "./.dist/index.cjs"
-        }
-    },
-    "dependencies": {
-        "@grpc/grpc-js": "^1.14.3",
-        "change-case": "^5.4.4",
-        "crypto-random-string": "^5.0.0",
-        "nice-grpc": "^2.2.0",
-        "nice-grpc-server-reflection": "^3.0.8",
-        "pluralize": "^8.0.0",
-        "protobufjs": "^8.0.0",
-        "ts-pattern": "^5.9.0"
-    },
-    "peerDependencies": {
-        "zod": "^4.3.5"
+        "build": "bun run --filter './packages/*' build",
+        "generate:readme": "bun run --filter './packages/*' generate:readme"
     },
     "devDependencies": {
         "@appnest/readme": "^1.2.7",
-        "@types/pluralize": "^0.0.33",
         "@typescript/analyze-trace": "^0.10.1",
         "lefthook": "^2.3.3",
         "oxfmt": "^0.83.0",
         "oxlint": "^1.98.0",
         "rimraf": "^6.0.1",
         "rolldown": "^1.5.0",
-        "ts-arithmetic": "^0.1.1",
-        "ts-proto": "^2.25.0",
         "tsc-alias": "^1.8.16",
         "tsx": "^4.21.0",
-        "type-fest": "^5.3.1",
         "typescript": "^7.0.2",
         "vite-tsconfig-paths": "^6.1.0",
         "vitest": "^5.1.2",

@@ -4,6 +4,25 @@
   "workspaces": {
     "": {
       "name": "@czlab/zod-to-proto",
+      "devDependencies": {
+        "@appnest/readme": "^1.2.7",
+        "@typescript/analyze-trace": "^0.10.1",
+        "lefthook": "^2.3.3",
+        "oxfmt": "^0.83.0",
+        "oxlint": "^1.98.0",
+        "rimraf": "^6.0.1",
+        "rolldown": "^1.5.0",
+        "tsc-alias": "^1.8.16",
+        "tsx": "^4.21.0",
+        "typescript": "^7.0.2",
+        "vite-tsconfig-paths": "^6.1.0",
+        "vitest": "^5.1.2",
+        "vscode-generate-index-standalone": "^1.7.1",
+      },
+    },
+    "packages/zod-to-proto": {
+      "name": "@czfabrics/zod-to-proto",
+      "version": "0.2.0",
       "dependencies": {
         "@grpc/grpc-js": "^1.14.3",
         "change-case": "^5.4.4",
@@ -15,23 +34,10 @@
         "ts-pattern": "^5.9.0",
       },
       "devDependencies": {
-        "@appnest/readme": "^1.2.7",
         "@types/pluralize": "^0.0.33",
-        "@typescript/analyze-trace": "^0.10.1",
-        "lefthook": "^2.3.3",
-        "oxfmt": "^0.83.0",
-        "oxlint": "^1.98.0",
-        "rimraf": "^6.0.1",
-        "rolldown": "^1.5.0",
         "ts-arithmetic": "^0.1.1",
         "ts-proto": "^2.25.0",
-        "tsc-alias": "^1.8.16",
-        "tsx": "^4.21.0",
         "type-fest": "^5.3.1",
-        "typescript": "^7.0.2",
-        "vite-tsconfig-paths": "^6.1.0",
-        "vitest": "^5.1.2",
-        "vscode-generate-index-standalone": "^1.7.1",
       },
       "peerDependencies": {
         "zod": "^4.3.5",
@@ -42,6 +48,8 @@
     "@appnest/readme": ["@appnest/readme@1.2.7", "", { "dependencies": { "@types/glob": "^7.1.1", "check-links": "^1.1.8", "colors": "^1.4.0", "commander": "^5.0.0", "fs-extra": "^9.0.0", "glob": "^7.1.6", "path": "^0.12.7", "web-component-analyzer": "1.0.3" }, "bin": { "readme": "cli.cjs.js" } }, "sha512-Gf60vp2sws3rIaz5SGUPmSBA49z/SC3qej0B83TvAttX5CXO26/QU49SfzKI8xNjU9HJCTgQ3mHm1vB2ZY5Mzg=="],
 
     "@bufbuild/protobuf": ["@bufbuild/protobuf@2.17.0", "", {}, "sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw=="],
+
+    "@czfabrics/zod-to-proto": ["@czfabrics/zod-to-proto@workspace:packages/zod-to-proto"],
 
     "@esbuild/aix-ppc64": ["@esbuild/aix-ppc64@0.27.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-GZMB+a0mOMZs4MpDbj8RJp4cw+w1WV5NYD6xzgvzUJ5Ek2jerwfO2eADyI6ExDSUED+1X8aMbegahsJi+8mgpw=="],
 

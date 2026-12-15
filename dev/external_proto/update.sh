@@ -16,7 +16,7 @@ repository_directory="$(git rev-parse --show-toplevel)"
 external_proto_directory="${repository_directory}/external_proto"
 proto_directory="${external_proto_directory}/proto"
 output_path="${external_proto_directory}/external.binpb"
-asset_path="${repository_directory}/src/proto3_protoset/assets/external_descriptor_set.ts"
+asset_path="${repository_directory}/packages/zod-to-proto/src/proto3_protoset/assets/external_descriptor_set.ts"
 import_paths=()
 
 rm -rf "${proto_directory}"
