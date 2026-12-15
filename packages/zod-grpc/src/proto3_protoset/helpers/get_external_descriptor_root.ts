@@ -7,7 +7,9 @@ type DescriptorRootConstructor = typeof protobuf.Root & {
     fromDescriptor(set: protobuf.Message): protobuf.Root
 }
 
-export const getExternalDescriptorRoot = function (): Proto3ProtosetExternalSet {
+let externalDescriptorRoot: Proto3ProtosetExternalSet | undefined
+
+const decodeExternalDescriptorRoot = function (): Proto3ProtosetExternalSet {
     const bytes = Buffer.from(EXTERNAL_DESCRIPTOR_SET, 'base64')
     const root = (protobuf.Root as DescriptorRootConstructor).fromDescriptor(
         descriptor.FileDescriptorSet.decode(bytes)
@@ -20,4 +22,10 @@ export const getExternalDescriptorRoot = function (): Proto3ProtosetExternalSet 
     const set = root.lookupType('google.protobuf.FileDescriptorSet').decode(bytes)
 
     return { root, files: (set as unknown as { file: protobuf.Message[] }).file }
+}
+
+export const getExternalDescriptorRoot = function (): Proto3ProtosetExternalSet {
+    externalDescriptorRoot ??= decodeExternalDescriptorRoot()
+
+    return externalDescriptorRoot
 }

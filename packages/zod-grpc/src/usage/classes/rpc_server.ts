@@ -1,3 +1,4 @@
+import { mergeProtosets } from '#proto3_protoset/helpers/merge_protosets'
 import type { RpcService } from '#usage/classes/rpc_service'
 import type { RpcContextExt } from '#usage/types/rpc_context_ext'
 import { zodToRuntime } from '#usage/helpers/zod_to_runtime'
@@ -79,15 +80,18 @@ export class RpcServer<TContextExt extends RpcContextExt = {}> {
                 .add(runtime.services[service.fullName]!, service.implementations)
         }
 
-        //// Concatenated FileDescriptorSets decode as one set holding every file
-        const protoset = Buffer.concat(runtimes.map(({ protoset }) => protoset))
+        const serviceNames = this.#services.map(({ fullName }) => fullName)
+        let reflection: ReturnType<typeof ServerReflection> | undefined
 
-        this.server.add(
-            ServerReflectionService,
-            ServerReflection(
-                protoset,
-                this.#services.map(({ fullName }) => fullName)
-            )
-        )
+        this.server.add(ServerReflectionService, {
+            serverReflectionInfo: (requests, context) => {
+                reflection ??= ServerReflection(
+                    mergeProtosets(runtimes.map(({ protoset }) => protoset)),
+                    serviceNames
+                )
+
+                return reflection.serverReflectionInfo(requests, context)
+            },
+        })
     }
 }

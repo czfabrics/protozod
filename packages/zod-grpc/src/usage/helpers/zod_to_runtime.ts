@@ -2,7 +2,7 @@ import { Proto3ProtosetResolver } from '#proto3_protoset/classes/proto3_protoset
 import { Proto3RuntimeResolver } from '#proto3_runtime/classes/proto3_runtime_resolver'
 import { getFullRuntimeSettings } from '#usage/helpers/get_full_runtime_settings'
 import { getZodValidationMiddleware } from '#usage/helpers/get_zod_validation_middleware'
-import type { ZodRuntimeDefinition } from '#usage/types/runtime'
+import type { ZodRuntimeDefinition, ZodRuntimeReflection } from '#usage/types/runtime'
 import type { RuntimeSettings } from '#usage/types/runtime_settings'
 import { Proto3RawFile } from '@czfabrics/zod-to-proto'
 import { ServerReflection, ServerReflectionService } from 'nice-grpc-server-reflection'
@@ -18,15 +18,27 @@ export const zodToRuntime = function (
     const protosetResolver = new Proto3ProtosetResolver()
 
     const runtime = runtimeResolver.resolveType(file)
-    const protoset = protosetResolver.resolveType(file)
+    let protoset: Uint8Array | undefined
+    let reflection: ZodRuntimeReflection | undefined
 
     return {
         ...runtime,
         validation: getZodValidationMiddleware(raw),
-        protoset,
-        reflection: {
-            definition: ServerReflectionService,
-            implementation: ServerReflection(protoset, Object.keys(runtime.services)),
+        get protoset() {
+            protoset ??= protosetResolver.resolveType(file)
+
+            return protoset
+        },
+        get reflection() {
+            reflection ??= {
+                definition: ServerReflectionService,
+                implementation: ServerReflection(
+                    this.protoset,
+                    Object.keys(runtime.services)
+                ),
+            }
+
+            return reflection
         },
     }
 }
