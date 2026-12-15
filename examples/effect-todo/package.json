@@ -1,0 +1,17 @@
+{
+    "name": "@czfabrics/example-effect-todo",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "server": "bun src/server.ts",
+        "client": "bun src/client.ts",
+        "typecheck": "tsc --project ./tsconfig.json"
+    },
+    "dependencies": {
+        "@czfabrics/zod-grpc": "workspace:*",
+        "@czfabrics/zod-to-proto": "workspace:*",
+        "effect": "^4.2.1",
+        "nice-grpc": "^2.2.0",
+        "zod": "^4.3.5"
+    }
+}

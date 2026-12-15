@@ -2,12 +2,13 @@
     "name": "@czfabrics/protozod",
     "private": true,
     "workspaces": [
-        "packages/*"
+        "packages/*",
+        "examples/*"
     ],
     "scripts": {
         "format:all": "oxfmt './**/*.ts' './**/*.json'",
         "lint": "oxlint",
-        "typecheck": "bun run --filter './packages/*' typecheck",
+        "typecheck": "bun run --filter './packages/*' --filter './examples/*' typecheck",
         "test": "vitest",
         "test:coverage": "vitest --coverage.enabled",
         "build": "bun run --filter './packages/*' build",

@@ -30,6 +30,28 @@ bun run test
 `bun run build` after changing `zod-to-proto`, before testing or typechecking
 `zod-grpc`, or it sees the previous build.
 
+## Examples
+
+`examples/` holds a todo list served and called over gRPC from one
+`RpcContract`, in two flavours:
+
+| Example                  | Uses                          |
+| ------------------------ | ----------------------------- |
+| `examples/effect-todo`   | `@czfabrics/zod-grpc/effect`  |
+| `examples/nestjs-todo`   | `@czfabrics/zod-grpc/nestjs`  |
+
+They import the packages from their built `.dist`: run `bun run build` first.
+Then, from an example's folder, in two terminals:
+
+```sh
+bun run server   # listens on 0.0.0.0:50051
+bun run client   # creates, completes, deletes and lists todos
+```
+
+`ADDRESS` overrides the address of either, like `ADDRESS=localhost:50052`.
+Run them with `bun`: the NestJS one needs the decorator metadata that `tsx`
+does not emit.
+
 ## Release
 
 Both packages always share one version: a changeset for either bumps both.
