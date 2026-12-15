@@ -692,15 +692,16 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
 
     test('Testing that encoding and decoding skip the protobufjs codegen', async ({
         expect,
+        onTestFinished,
     }) => {
         const setup = vi.spyOn(protobuf.Type.prototype, 'setup')
+        onTestFinished(() => setup.mockRestore())
+
         const Target = getRoot().lookupType('demo.v1.Target')
 
         Target.decode(Target.encode({ externalId: 'w-1' }).finish())
 
         expect(setup).not.toHaveBeenCalled()
-
-        setup.mockRestore()
     })
 
     test('Testing that the protobufjs methods still work beside the codec', async ({

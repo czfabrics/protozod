@@ -3,52 +3,16 @@ import { isOptionalField } from '#proto3_runtime/helpers/is_optional_field'
 import { isSetField } from '#proto3_runtime/helpers/is_set_field'
 import { isUnknownRecord } from '#proto3_runtime/helpers/is_unknown_record'
 import type { Proto3RuntimeAbsentValueStrategy } from '#proto3_runtime/types/absent_value'
+import type {
+    Proto3RuntimeFieldPlan,
+    Proto3RuntimeOneOfPlan,
+    Proto3RuntimeOneOfValue,
+    Proto3RuntimeRead,
+    Proto3RuntimeWrite,
+} from '#proto3_runtime/types/codec'
 import type { UnknownRecord } from '@czfabrics/zod-to-proto'
 import { camelCase, snakeCase } from 'change-case'
 import protobuf from 'protobufjs'
-
-type Proto3RuntimeRead = (reader: protobuf.Reader) => unknown
-
-type Proto3RuntimeWrite = (writer: protobuf.Writer, value: any) => protobuf.Writer
-
-type Proto3RuntimeFieldPlan = {
-    field: protobuf.Field
-    slot: number
-    oneofIndex: number
-    caseName: string
-    tag: number
-    delimitedTag: number
-    isMap: boolean
-    isRepeated: boolean
-    isSet: boolean
-    isPacked: boolean
-    isPackable: boolean
-    isLong: boolean
-    omitsDefault: boolean
-    messageType: protobuf.Type | undefined
-    read: Proto3RuntimeRead
-    write: Proto3RuntimeWrite
-    toJs: ((value: unknown) => unknown) | undefined
-    toProto: (value: unknown) => unknown
-    keyTag: number
-    valueTag: number
-    isLongKey: boolean
-    readKey: Proto3RuntimeRead
-    writeKey: Proto3RuntimeWrite
-    keyDefault: unknown
-    valueDefault: unknown
-}
-
-type Proto3RuntimeOneOfPlan = {
-    key: string
-    members: readonly Proto3RuntimeFieldPlan[]
-    membersByCase: Map<string, Proto3RuntimeFieldPlan | null>
-}
-
-type Proto3RuntimeOneOfValue = {
-    plan: Proto3RuntimeFieldPlan
-    value: unknown
-}
 
 const READERS: Record<string, Proto3RuntimeRead> = {
     double: (reader) => reader.double(),
@@ -100,17 +64,8 @@ const LENGTH_DELIMITED = 2
 
 const EMPTY_RECORD: UnknownRecord = {}
 
-const SCALAR_FIELD_RESOLVER = new Proto3RuntimeScalarFieldResolver()
-
-const readMessage: Proto3RuntimeRead = () => undefined
-
-const writeMessage: Proto3RuntimeWrite = (writer) => writer
-
-const convertBigInt = function (value: unknown): unknown {
-    return typeof value === 'bigint' ? value.toString() : value
-}
-
 export class Proto3RuntimeMessageCodec {
+    private readonly scalarFieldResolver = new Proto3RuntimeScalarFieldResolver()
     private readonly plansById: (Proto3RuntimeFieldPlan | undefined)[] = []
     private readonly encodePlans: readonly Proto3RuntimeFieldPlan[]
     private readonly oneofs: readonly Proto3RuntimeOneOfPlan[]
@@ -163,6 +118,18 @@ export class Proto3RuntimeMessageCodec {
         this.setSlots = setSlots
     }
 
+    private readNothing(): undefined {
+        return undefined
+    }
+
+    private writeNothing(writer: protobuf.Writer): protobuf.Writer {
+        return writer
+    }
+
+    private convertBigInt(value: unknown): unknown {
+        return typeof value === 'bigint' ? value.toString() : value
+    }
+
     private resolvePlan(
         field: protobuf.Field,
         slot: number,
@@ -177,6 +144,8 @@ export class Proto3RuntimeMessageCodec {
         const isMap = field.map
         const keyType = field instanceof protobuf.MapField ? field.keyType : 'string'
         const isConverted = isEnum || isLong
+        const isPackable = PACKED_WIRE_TYPES[type] !== undefined
+        const scalarFieldResolver = this.scalarFieldResolver
 
         return {
             field,
@@ -188,9 +157,8 @@ export class Proto3RuntimeMessageCodec {
             isMap,
             isRepeated: field.repeated,
             isSet: isSetField(field),
-            isPacked:
-                field.repeated && field.packed && PACKED_WIRE_TYPES[type] !== undefined,
-            isPackable: PACKED_WIRE_TYPES[type] !== undefined,
+            isPacked: field.repeated && field.packed && isPackable,
+            isPackable,
             isLong,
             omitsDefault:
                 !field.repeated &&
@@ -199,14 +167,14 @@ export class Proto3RuntimeMessageCodec {
                 !isOptionalField(field) &&
                 messageType === undefined,
             messageType,
-            read: messageType ? readMessage : READERS[type]!,
-            write: messageType ? writeMessage : WRITERS[type]!,
+            read: messageType ? this.readNothing : READERS[type]!,
+            write: messageType ? this.writeNothing : WRITERS[type]!,
             toJs: isConverted
-                ? (value) => SCALAR_FIELD_RESOLVER.resolveJsValue(field, value)
+                ? (value) => scalarFieldResolver.resolveJsValue(field, value)
                 : undefined,
             toProto: isConverted
-                ? (value) => SCALAR_FIELD_RESOLVER.resolveProtoValue(field, value)
-                : convertBigInt,
+                ? (value) => scalarFieldResolver.resolveProtoValue(field, value)
+                : this.convertBigInt,
             keyTag: (8 | BASIC_WIRE_TYPES[keyType]!) >>> 0,
             valueTag: (16 | wireType) >>> 0,
             isLongKey: LONG_TYPES.has(keyType),

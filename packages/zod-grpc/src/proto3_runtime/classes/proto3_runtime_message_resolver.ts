@@ -48,8 +48,7 @@ export class Proto3RuntimeMessageResolver {
     private overrideSetupMethod(type: protobuf.Type): void {
         const setup = type.setup.bind(type)
 
-        //// protobufjs drops its codecs whenever a field is added and calls `setup` again on the
-        //// next use, so the overrides are installed from here rather than once
+        //// protobufjs drops the codecs on every added field and calls `setup` again on next use
         type.setup = () => {
             const codec = new Proto3RuntimeMessageCodec(type, this.absentValueStrategy)
 
@@ -60,7 +59,7 @@ export class Proto3RuntimeMessageResolver {
                     codec.decode(input, length)) as unknown as protobuf.Type['decode']
             }
 
-            //// protobufjs generates its own codecs only once one of its other methods is called
+            //// protobufjs's own `setup` overwrites `encode` and `decode` with its generated codecs
             const setupProtobufjs = () => {
                 setup()
                 installCodec()

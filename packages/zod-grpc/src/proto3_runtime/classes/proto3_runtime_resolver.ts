@@ -5,16 +5,16 @@ import type { ReadOnlyProto3File } from '@czfabrics/zod-to-proto'
 import type { MethodDefinition, ServiceDefinition } from '@grpc/grpc-js'
 import { camelCase } from 'change-case'
 
-const toBuffer = function (bytes: Uint8Array): Buffer {
-    return Buffer.isBuffer(bytes)
-        ? bytes
-        : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-}
-
 export class Proto3RuntimeResolver {
     public constructor(
         private readonly absentValueStrategy: Proto3RuntimeAbsentValueStrategy
     ) {}
+
+    private toBuffer(bytes: Uint8Array): Buffer {
+        return Buffer.isBuffer(bytes)
+            ? bytes
+            : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    }
 
     public resolveType(file: ReadOnlyProto3File): Proto3RuntimeDefinition {
         file = file.propagateTypePrefix()
@@ -60,10 +60,10 @@ export class Proto3RuntimeResolver {
                     requestStream: rpcFunction.inStream,
                     responseStream: rpcFunction.outStream,
                     requestSerialize: (value) =>
-                        toBuffer(requestType.encode(value as object).finish()),
+                        this.toBuffer(requestType.encode(value as object).finish()),
                     requestDeserialize: (bytes) => requestType.decode(bytes),
                     responseSerialize: (value) =>
-                        toBuffer(responseType.encode(value as object).finish()),
+                        this.toBuffer(responseType.encode(value as object).finish()),
                     responseDeserialize: (bytes) => responseType.decode(bytes),
                 }
             }
