@@ -1,6 +1,6 @@
 {
     "extends": ["../../tsconfig.compiler.json", "./tsconfig.alias.json"],
-    "include": ["index.ts", "src/**/*.ts"],
+    "include": ["index.ts", "effect.ts", "src/**/*.ts"],
     "compilerOptions": {
         "rootDir": "."
     }

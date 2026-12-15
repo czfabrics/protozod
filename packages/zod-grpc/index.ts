@@ -1,4 +1,4 @@
-// @index(['./src/**/*.ts', '!./src/**/*.test.ts', '!./src/**/tests/**', '!./src/**/assets/*.ts'], file => `export * from '${file.path}'`)
+// @index(['./src/**/*.ts', '!./src/**/*.test.ts', '!./src/**/tests/**', '!./src/**/assets/*.ts', '!./src/effect/**'], file => `export * from '${file.path}'`)
 export * from './src/proto3_protoset/classes/proto3_protoset_enum_resolver'
 export * from './src/proto3_protoset/classes/proto3_protoset_field_resolver'
 export * from './src/proto3_protoset/classes/proto3_protoset_file_resolver'

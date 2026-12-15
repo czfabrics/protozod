@@ -4,7 +4,7 @@ import { isAbsolute } from 'node:path'
 import { rolldown, type InputOptions, type OutputOptions } from 'rolldown'
 
 const INPUT_CONFIGURATION: InputOptions = {
-    input: 'index.ts',
+    input: ['index.ts', 'effect.ts'],
     external: (id) => !id.startsWith('.') && !id.startsWith('#') && !isAbsolute(id),
     platform: 'neutral',
     transform: {

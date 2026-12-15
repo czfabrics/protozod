@@ -1,6 +1,7 @@
 {
     "compilerOptions": {
         "paths": {
+            "#effect/*": ["./src/effect/*"],
             "#proto3_protoset/*": ["./src/proto3_protoset/*"],
             "#proto3_runtime/*": ["./src/proto3_runtime/*"],
             "#usage/*": ["./src/usage/*"]

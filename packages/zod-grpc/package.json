@@ -14,7 +14,8 @@
         "nice-grpc",
         "rpc",
         "runtime",
-        "schema"
+        "schema",
+        "effect"
     ],
     "author": {
         "name": "Dylan Valentin",
@@ -35,7 +36,7 @@
         "typecheck": "tsc --project ./tsconfig.typecheck.json",
         "test": "vitest",
         "check:type-perf": "rimraf .tsc_traces && tsc --project ./tsconfig.typecheck.json --generateTrace .tsc_traces && analyze-trace .tsc_traces",
-        "prepare:index": "vscode-generate-index-standalone index.ts",
+        "prepare:index": "vscode-generate-index-standalone index.ts effect.ts",
         "prepare:dist": "tsx build.ts",
         "prepare:declaration": "tsc --project ./tsconfig.declaration.json",
         "prepare:imports": "tsc-alias --project tsconfig.declaration.json --outDir .dist",
@@ -60,6 +61,11 @@
             "types": "./.dist/index.d.ts",
             "import": "./.dist/index.mjs",
             "require": "./.dist/index.cjs"
+        },
+        "./effect": {
+            "types": "./.dist/effect.d.ts",
+            "import": "./.dist/effect.mjs",
+            "require": "./.dist/effect.cjs"
         }
     },
     "dependencies": {
@@ -72,12 +78,19 @@
     },
     "peerDependencies": {
         "@czfabrics/zod-to-proto": "workspace:^",
-        "zod": "^4.3.5"
+        "zod": "^4.3.5",
+        "effect": "^4.2.1"
+    },
+    "peerDependenciesMeta": {
+        "effect": {
+            "optional": true
+        }
     },
     "devDependencies": {
         "@czfabrics/zod-to-proto": "workspace:*",
         "ts-proto": "^2.25.0",
-        "type-fest": "^5.3.1"
+        "type-fest": "^5.3.1",
+        "effect": "^4.2.1"
     },
     "publishConfig": {
         "access": "public"

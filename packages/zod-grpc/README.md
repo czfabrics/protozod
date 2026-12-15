@@ -23,10 +23,12 @@
 	* [Bun](#bun)
 	* [Yarn](#yarn)
 	* [NPM](#npm)
+	* [Effect](#effect)
 * [Usage](#usage)
 	* [gRPC runtime](#grpc-runtime)
 	* [gRPC server](#grpc-server)
 	* [gRPC client](#grpc-client)
+	* [Effect](#effect-1)
 * [Compatibility](#compatibility)
 	* [Runtime](#runtime)
 * [ts-proto runtime](#ts-proto-runtime)
@@ -75,6 +77,14 @@ yarn add @czfabrics/zod-grpc@0.3.0-beta.0 @czfabrics/zod-to-proto zod
 
 ```sh
 npm install @czfabrics/zod-grpc@0.3.0-beta.0 @czfabrics/zod-to-proto zod
+```
+
+### Effect
+
+`@czfabrics/zod-grpc/effect` needs `effect`:
+
+```sh
+bun add effect
 ```
 
 
@@ -395,6 +405,85 @@ const user = await client.GetUser({ id: '42' })
   once and reuse it, passing per call what changes, like a token.
 - Settings given to the server must also be given to the client, through
   `RpcClient.new(contract, channel, { settings })`.
+
+### Effect
+
+`@czfabrics/zod-grpc/effect` serves and calls the same `RpcContract` with Effect:
+handlers return an `Effect` or a `Stream`, the server is a `Layer`, and client
+methods return an `Effect` or a `Stream`.
+
+```ts
+import { RpcServer } from '@czfabrics/zod-grpc'
+import {
+    EffectRpcClient,
+    EffectRpcServer,
+    EffectRpcService,
+    EffectRpcStatusError,
+} from '@czfabrics/zod-grpc/effect'
+import { Context, Effect, Layer } from 'effect'
+import { createChannel, createServer, Status } from 'nice-grpc'
+
+class UserRepository extends Context.Service<
+    UserRepository,
+    { find: (id: string) => Effect.Effect<{ id: string } | undefined> }
+>()('UserRepository') {}
+
+const UserRepositoryLive = Layer.succeed(UserRepository, {
+    find: (id) => Effect.succeed(id === '42' ? { id } : undefined),
+})
+
+//// server, with `UserContract` from the gRPC client example
+const UserService = EffectRpcService.withContext<{}, UserRepository>().implement(
+    UserContract,
+    { with: [] },
+    {
+        GetUser: (input) =>
+            Effect.gen(function* () {
+                const user = yield* (yield* UserRepository).find(input.id)
+
+                if (user === undefined) {
+                    return yield* Effect.fail(
+                        new EffectRpcStatusError({
+                            status: Status.NOT_FOUND,
+                            details: 'No user',
+                        })
+                    )
+                }
+
+                return user
+            }),
+    }
+)
+
+Layer.launch(
+    EffectRpcServer.layer({
+        rpcServer: new RpcServer(createServer()),
+        services: [UserService],
+        address: '0.0.0.0:50051',
+    }).pipe(Layer.provide(UserRepositoryLive))
+).pipe(Effect.runFork)
+
+//// client
+const client = EffectRpcClient.new(UserContract, createChannel('localhost:50051'))
+
+const program = Effect.gen(function* () {
+    const user = yield* client.GetUser({ id: '42' })
+    //// `user` is `{ id: string, role: string }`
+})
+```
+
+- Everything here is imported from `@czfabrics/zod-grpc/effect`.
+- A handler returns an `Effect`, or a `Stream` when `outStream` is set, and
+  fails only with `EffectRpcStatusError`. A defect answers `UNKNOWN`, an
+  interruption `CANCELLED`.
+- The services handlers need are declared as `R` in
+  `EffectRpcService.withContext<Ext, R>()`; `EffectRpcService.implement` and
+  `new` require none.
+- A service built by hand takes a `Context.Context<R>`:
+  `new UserService(await runtime.context())` with a `ManagedRuntime`.
+- `with` middlewares are the `nice-grpc` ones of `RpcService`.
+- Client methods fail with `EffectRpcStatusError`; streams in and out are
+  `Stream`s; interrupting a call cancels it.
 
 
 [![-----------------------------------------------------](https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/dark.png)](#compatibility)
