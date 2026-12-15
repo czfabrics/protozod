@@ -11,7 +11,7 @@
     "endOfLine": "lf",
     "ignorePatterns": [
         "bun.lock",
-        "packages/zod-to-proto/src/proto3_protoset/assets/external_descriptor_set.ts"
+        "packages/zod-grpc/src/proto3_protoset/assets/external_descriptor_set.ts"
     ],
     "sortPackageJson": false
 }

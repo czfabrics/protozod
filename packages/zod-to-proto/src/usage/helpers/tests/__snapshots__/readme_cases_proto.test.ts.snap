@@ -333,32 +333,3 @@ message GetUsersOutput {
   repeated GetUsersOutputUser users = 1;
 }"
 `;
-
-exports[`README case \`gRPC runtime\`: generated .proto > Testing that the generated .proto is the expected one 1`] = `
-"syntax = "proto3";
-
-import "buf/validate/validate.proto";
-import "google/protobuf/empty.proto";
-
-package services.user.v1;
-
-service UserService {
-  rpc PostUsers(PostUsersInput) returns (google.protobuf.Empty) {}
-}
-
-message PostUsersInputRole {
-  enum Value {
-    ADMIN = 0;
-    VIEWER = 1;
-  }
-}
-
-message PostUsersInput {
-  string full_name = 1;
-  PostUsersInputRole.Value role = 2 [
-    (buf.validate.field).enum = {
-      defined_only: true
-    }
-  ];
-}"
-`;

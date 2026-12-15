@@ -2,6 +2,8 @@
     "extends": ["../../tsconfig.compiler.json", "./tsconfig.alias.json"],
     "include": ["index.ts", "src/**/*.ts"],
     "compilerOptions": {
-        "rootDir": "."
+        "rootDir": ".",
+        "typeRoots": ["../../node_modules/@types"],
+        "types": ["node"]
     }
 }

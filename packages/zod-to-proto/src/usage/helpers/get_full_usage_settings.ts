@@ -1,5 +1,4 @@
 import { Proto3Empty } from '#plugin/types/google_protobuf'
-import { Proto3RuntimeDefaultAbsentValueStrategy } from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
 import { getFullTransformers } from '#usage/helpers/get_full_transformers'
 import type { UsageSettings } from '#usage/types/settings'
 import {
@@ -18,8 +17,5 @@ export const getFullUsageSettings = function (
             settings?.transformationReuseStrategies ??
             getDefaultTransformationReuseStrategies(),
         protoVoidType: settings?.protoVoidType ?? Proto3Empty.useType(),
-        absentValueStrategy:
-            settings?.absentValueStrategy ??
-            new Proto3RuntimeDefaultAbsentValueStrategy(),
     }
 }

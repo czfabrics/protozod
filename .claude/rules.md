@@ -79,6 +79,9 @@ Add new rules below as their own subsection — this file is already imported fr
   `{{ pkg.version }}`, `{{ pkg.description }}`, or any other `{{ pkg.<field> }}` of
   the package's `package.json`. A literal goes stale on the next rename or release; the
   variable is filled in at generation.
+- **The other package's facts are variables too:** `{{ siblings.<package>.name }}` and
+  `{{ siblings.<package>.homepage }}`, declared under `siblings` in `.blueprint.json`
+  and kept equal to that package's `package.json`.
 
 ## Commits
 
@@ -104,7 +107,7 @@ Add new rules below as their own subsection — this file is already imported fr
   and every file it imports to the manifest, pinned to a tag or a commit sha, then
   running `update-external-protos` from the dev shell in the same change.
 - **Never edit `external_proto/proto/`, `external.binpb` or
-  `packages/zod-to-proto/src/proto3_protoset/assets/external_descriptor_set.ts` by hand.**
+  `packages/zod-grpc/src/proto3_protoset/assets/external_descriptor_set.ts` by hand.**
   All three are the script's output, and an edit there is lost on the next run.
 
 ## README examples
@@ -118,5 +121,8 @@ Add new rules below as their own subsection — this file is already imported fr
 - **A `**Result:**` block is the case's generated `.proto`, copied verbatim.** When a
   change moves the generated output, the snapshot and every `**Result:**` block showing
   it are updated in the same commit; a snapshot updated alone leaves the README lying.
+- **`zod-grpc`'s `readme_cases.ts` holds a copy of every `zod-to-proto` case**, beside its
+  own, so its runtime tests cover them all: a case added, edited or removed in
+  `zod-to-proto` is changed in the copy in that same change.
 - **A new case carries at least one message or call sample**, or the codec tests it
   feeds assert nothing and fail.

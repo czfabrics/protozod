@@ -1,8 +1,9 @@
 # zod-to-proto
 
-| Package                                                  | Purpose                           |
-| -------------------------------------------------------- | --------------------------------- |
-| [`@czfabrics/zod-to-proto`](packages/zod-to-proto#readme) | Zod schemas to proto3 definitions |
+| Package                                                  | Purpose                                     |
+| -------------------------------------------------------- | ------------------------------------------- |
+| [`@czfabrics/zod-to-proto`](packages/zod-to-proto#readme) | Zod schemas to proto3 definitions           |
+| [`@czfabrics/zod-grpc`](packages/zod-grpc#readme)         | gRPC runtime, servers and clients from them |
 
 ## Development
 
@@ -17,10 +18,14 @@ bun run test
 
 | Command                    | Does                                              |
 | -------------------------- | ------------------------------------------------- |
-| `bun run build`            | Builds every package                              |
+| `bun run build`            | Builds every package, `zod-to-proto` first        |
 | `bun run test`             | Runs the tests of every package, in watch mode    |
 | `bun run typecheck`        | Typechecks every package                          |
 | `bun run lint`             | Lints the repository                              |
 | `bun run format:all`       | Formats the repository                            |
 | `bun run generate:readme`  | Regenerates each package's `README.md`            |
 | `update-external-protos`   | Refreshes `external_proto/` (dev shell only)      |
+
+`zod-grpc` imports `@czfabrics/zod-to-proto` from its built `.dist`: run
+`bun run build` after changing `zod-to-proto`, before testing or typechecking
+`zod-grpc`, or it sees the previous build.

@@ -41,11 +41,6 @@ const User2 = z.object({
     role: z.enum(['ADMIN', 'VIEWER']),
 })
 
-const PostUsersInput = z.object({
-    fullName: z.string(),
-    role: z.enum(['ADMIN', 'VIEWER']),
-})
-
 const UserWithCreatedAtOut = z.object({
     createdAt: z.codec(z.date(), z.iso.datetime(), {
         decode: (date) => date.toISOString(),
@@ -123,36 +118,6 @@ const grpcService: ReadmeCase = {
             receivedRequest: {},
             handlerResponses: [{ users: [ADA] }, { users: [GRACE, ADA] }],
             responses: [{ users: [ADA] }, { users: [GRACE, ADA] }],
-        },
-    ],
-}
-
-const grpcRuntime: ReadmeCase = {
-    name: 'gRPC runtime',
-    raw: {
-        syntax: 'proto3',
-        packageName: 'services.user.v1',
-        services: [
-            {
-                name: 'UserService',
-                functions: [
-                    {
-                        name: 'PostUsers',
-                        in: MessageIn.new(PostUsersInput),
-                    },
-                ],
-            },
-        ],
-    },
-    messages: [],
-    calls: [
-        {
-            serviceName: 'services.user.v1.UserService',
-            methodName: 'PostUsers',
-            request: { fullName: 'Ada', role: 'VIEWER' },
-            receivedRequest: { fullName: 'Ada', role: 'VIEWER' },
-            handlerResponses: [{}],
-            responses: [{}],
         },
     ],
 }
@@ -390,7 +355,6 @@ const protovalidateRules: ReadmeCase = {
 export const README_CASES: readonly ReadmeCase[] = [
     basic,
     grpcService,
-    grpcRuntime,
     gatewayAnnotations,
     typePrefix,
     enforcedTypecheck,

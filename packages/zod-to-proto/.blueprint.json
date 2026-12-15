@@ -17,5 +17,11 @@
             "img": "https://img.shields.io/badge/Maintained%3F-yes-green.svg",
             "url": "https://github.com/czfabrics/zod-to-proto/graphs/commit-activity"
         }
-    ]
+    ],
+    "siblings": {
+        "zodGrpc": {
+            "name": "@czfabrics/zod-grpc",
+            "homepage": "https://github.com/czfabrics/zod-to-proto/tree/develop/packages/zod-grpc#readme"
+        }
+    }
 }
