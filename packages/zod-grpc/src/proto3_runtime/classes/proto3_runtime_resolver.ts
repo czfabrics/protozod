@@ -24,6 +24,12 @@ export class Proto3RuntimeResolver {
 
         root.resolveAll()
 
+        for (const message of file.getDeepMessages()) {
+            if (message.internalName === 'message') {
+                root.lookupType(`${file.packageName}.${message.name}`).setup()
+            }
+        }
+
         const services: Record<string, ServiceDefinition> = {}
 
         for (const service of file.services) {

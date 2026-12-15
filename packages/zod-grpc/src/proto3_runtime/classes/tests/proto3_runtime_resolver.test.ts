@@ -83,6 +83,22 @@ describe('`Proto3RuntimeResolver` test suite', () => {
         expect(method?.responseStream).toBe(false)
     })
 
+    test('Testing that every message codec is set up before the first call', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const result = resolver.resolveType(getFile(Proto3Empty.useType()))
+        const input = result.root.lookupType(
+            'services.synchronization.v1.PostAsyncTasksInput'
+        )
+
+        expect(Object.hasOwn(input, 'encode')).toBe(true)
+        expect(Object.hasOwn(input, 'decode')).toBe(true)
+    })
+
     test('Testing the request serializer round trip', async ({ expect }) => {
         const resolver = new Proto3RuntimeResolver(
             new Proto3RuntimeDefaultAbsentValueStrategy()
