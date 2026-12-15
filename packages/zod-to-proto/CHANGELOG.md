@@ -1,5 +1,20 @@
 # @czfabrics/zod-to-proto
 
+## 0.3.0-beta.1
+
+### Minor Changes
+
+- 32888c0: **Breaking:** a `protoDefinitionName` set with `setProtoMeta` is kept on every
+  conversion, instead of being dropped after the first one, which named the message
+  after its field on the next `zodToProto`, `zodToRuntime` or `RpcClient.new`.
+- c567733: **Breaking:** a schema used both as an rpc's input or output and as a field keeps the
+  rpc message's name everywhere, instead of being renamed by the field, which left the
+  rpc referencing an undefined type.
+- c0741a5: **Breaking:** a message shared by functions or services with different type prefixes
+  takes only the prefix they have in common, instead of one name per function for a single
+  definition, which left the `.proto` referencing undefined types. An `RpcContract`
+  reusing a schema across its functions now produces a valid `.proto` and runtime.
+
 ## 0.3.0-beta.0
 
 ### Minor Changes

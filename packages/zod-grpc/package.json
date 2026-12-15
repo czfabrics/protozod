@@ -1,6 +1,6 @@
 {
     "name": "@czfabrics/zod-grpc",
-    "version": "0.3.0-beta.0",
+    "version": "0.3.0-beta.1",
     "description": "gRPC servers, clients and runtime codecs driven by the Zod schemas of @czfabrics/zod-to-proto, without a .proto file or generated code.",
     "keywords": [
         "zod",

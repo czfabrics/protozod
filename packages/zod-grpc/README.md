@@ -65,19 +65,19 @@ gRPC servers, clients and runtime codecs driven by the Zod schemas of @czfabrics
 ### Bun
 
 ```sh
-bun add @czfabrics/zod-grpc@0.3.0-beta.0 @czfabrics/zod-to-proto zod
+bun add @czfabrics/zod-grpc@0.3.0-beta.1 @czfabrics/zod-to-proto zod
 ```
 
 ### Yarn
 
 ```sh
-yarn add @czfabrics/zod-grpc@0.3.0-beta.0 @czfabrics/zod-to-proto zod
+yarn add @czfabrics/zod-grpc@0.3.0-beta.1 @czfabrics/zod-to-proto zod
 ```
 
 ### NPM
 
 ```sh
-npm install @czfabrics/zod-grpc@0.3.0-beta.0 @czfabrics/zod-to-proto zod
+npm install @czfabrics/zod-grpc@0.3.0-beta.1 @czfabrics/zod-to-proto zod
 ```
 
 ### Effect and NestJS
