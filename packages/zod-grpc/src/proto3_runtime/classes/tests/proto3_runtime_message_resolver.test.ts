@@ -651,6 +651,31 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         expect(Object.keys(decoded.accesses)).toStrictEqual(['team_a'])
     })
 
+    test('Testing that a map key named __proto__ decodes as an entry', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+
+        const value = {
+            userId: 1,
+            role: 'ADMIN',
+            tasks: [],
+            accesses: JSON.parse('{"__proto__": {"level": 7}}'),
+        }
+
+        const decoded = Input.decode(Input.encode(value).finish()) as unknown as {
+            accesses: Record<string, unknown>
+        }
+
+        expect(Object.getPrototypeOf(decoded.accesses)).toBe(Object.prototype)
+        expect(Object.keys(decoded.accesses)).toStrictEqual(['__proto__'])
+        expect(
+            Object.getOwnPropertyDescriptor(decoded.accesses, '__proto__')?.value
+        ).toStrictEqual({
+            level: 7,
+        })
+    })
+
     test('Testing that 64-bit map keys decode back to their decimal value', async ({
         expect,
     }) => {

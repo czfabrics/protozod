@@ -479,9 +479,19 @@ export class Proto3RuntimeMessageCodec {
             }
         }
 
-        map[plan.isLongKey ? String(key) : (key as string)] = plan.toJs
-            ? plan.toJs(value)
-            : value
+        const mapKey = plan.isLongKey ? String(key) : (key as string)
+        const mapValue = plan.toJs ? plan.toJs(value) : value
+
+        if (mapKey === '__proto__') {
+            Object.defineProperty(map, mapKey, {
+                value: mapValue,
+                enumerable: true,
+                writable: true,
+                configurable: true,
+            })
+        } else {
+            map[mapKey] = mapValue
+        }
 
         return map
     }
