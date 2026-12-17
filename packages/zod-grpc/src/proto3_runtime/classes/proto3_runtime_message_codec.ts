@@ -227,18 +227,6 @@ export class Proto3RuntimeMessageCodec {
         }
     }
 
-    private isDefault(plan: Proto3RuntimeFieldPlan, protoValue: unknown): boolean {
-        if (plan.isLong) {
-            return String(protoValue) === '0'
-        }
-
-        if (protoValue instanceof Uint8Array) {
-            return protoValue.length === 0
-        }
-
-        return Object.is(protoValue, 0) || protoValue === '' || protoValue === false
-    }
-
     private getOneOfMember(
         oneof: Proto3RuntimeOneOfPlan,
         caseName: string
@@ -282,10 +270,6 @@ export class Proto3RuntimeMessageCodec {
         value: unknown
     ): void {
         const protoValue = plan.toProto(value)
-
-        if (plan.omitsDefault && this.isDefault(plan, protoValue)) {
-            return
-        }
 
         if (plan.messageType) {
             plan.messageType
