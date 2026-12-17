@@ -63,6 +63,9 @@ const run = async function (config: LoadConfig): Promise<LoadResult> {
             return new Promise<LoadWorkerResult>((resolve, reject) => {
                 worker.once('message', resolve)
                 worker.once('error', reject)
+                worker.once('exit', (code) =>
+                    reject(new Error(`load worker exited with ${code}`))
+                )
             })
         })
     )
