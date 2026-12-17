@@ -15,7 +15,13 @@ export class Proto3RuntimeResolver {
     private serialize(type: protobuf.Type, value: unknown): Buffer {
         const writer = new Proto3RuntimeBufferWriter()
 
-        type.encode(value as object, writer)
+        try {
+            type.encode(value as object, writer)
+        } catch (error) {
+            writer.finish()
+
+            throw error
+        }
 
         return writer.finish()
     }
