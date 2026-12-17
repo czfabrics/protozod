@@ -12,6 +12,6 @@ export type ZodRuntimeReflection = {
 
 export type ZodRuntimeDefinition = Proto3RuntimeDefinition & {
     validation: ServerMiddleware
-    protoset: Uint8Array
-    reflection: ZodRuntimeReflection
+    readonly protoset: Uint8Array
+    readonly reflection: ZodRuntimeReflection
 }
