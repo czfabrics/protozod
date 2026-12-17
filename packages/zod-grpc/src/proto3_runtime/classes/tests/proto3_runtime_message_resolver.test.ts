@@ -5,6 +5,7 @@ import {
 import { Proto3RuntimeEnumResolver } from '#proto3_runtime/classes/proto3_runtime_enum_resolver'
 import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
 import {
+    Proto3BoolType,
     Proto3Enum,
     Proto3EnumField,
     Proto3Int32Type,
@@ -728,6 +729,43 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         const decoded = Ledger.decode(Ledger.encode(value).finish())
 
         expect(decoded).toStrictEqual(value)
+    })
+
+    test('Testing that a bool map key keeps false apart from true', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const message = Proto3Message.new({
+            name: 'Flags',
+            fields: [
+                Proto3MessageField.new({
+                    key: 'labels',
+                    index: 1,
+                    optionalState: 'NONE',
+                    type: Proto3MapType.new({
+                        key: Proto3BoolType.new(),
+                        value: Proto3StringType.new(),
+                    }),
+                    extensions: [],
+                    comments: [],
+                }),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Flags = root.lookupType('demo.v1.Flags')
+        const value = { labels: { true: 'on', false: 'off' } }
+
+        expect(Flags.decode(Flags.encode(value).finish())).toStrictEqual(value)
     })
 
     test('Testing that the wire format stays untouched by the conversion', async ({

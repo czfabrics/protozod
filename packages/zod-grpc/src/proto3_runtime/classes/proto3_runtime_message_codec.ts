@@ -138,6 +138,10 @@ export class Proto3RuntimeMessageCodec {
         return writer
     }
 
+    private writeBoolKey(writer: protobuf.Writer, key: string): protobuf.Writer {
+        return writer.bool(key === 'true')
+    }
+
     private convertBigInt(value: unknown): unknown {
         return typeof value === 'bigint' ? value.toString() : value
     }
@@ -221,7 +225,7 @@ export class Proto3RuntimeMessageCodec {
             valueTag: (16 | wireType) >>> 0,
             isLongKey: LONG_TYPES.has(keyType),
             readKey: READERS[keyType]!,
-            writeKey: WRITERS[keyType]!,
+            writeKey: keyType === 'bool' ? this.writeBoolKey : WRITERS[keyType]!,
             keyDefault: DEFAULT_VALUES[keyType],
             valueDefault: messageType ? null : DEFAULT_VALUES[type],
         }
