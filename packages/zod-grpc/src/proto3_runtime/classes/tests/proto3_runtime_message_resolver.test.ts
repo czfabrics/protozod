@@ -731,6 +731,44 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         expect(decoded).toStrictEqual(value)
     })
 
+    test('Testing that a set field maps a Set to and from its list', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const message = Proto3Message.new({
+            name: 'Tags',
+            fields: [
+                Proto3MessageField.new({
+                    key: 'names',
+                    index: 1,
+                    optionalState: 'NONE',
+                    type: Proto3RepeatedType.new({
+                        inner: Proto3StringType.new(),
+                        jsType: 'set',
+                    }),
+                    extensions: [],
+                    comments: [],
+                }),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Tags = root.lookupType('demo.v1.Tags')
+        const value = { names: new Set(['a', 'b']) }
+
+        expect(Tags.decode(Tags.encode(value).finish())).toStrictEqual(value)
+        expect(() => Tags.encode({ names: ['a'] })).toThrowError(/expected a Set/)
+    })
+
     test('Testing that a bool map key keeps false apart from true', async ({
         expect,
     }) => {

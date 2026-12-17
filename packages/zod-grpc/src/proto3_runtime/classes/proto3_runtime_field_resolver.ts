@@ -12,10 +12,6 @@ export class Proto3RuntimeFieldResolver {
     private readonly dynamicSizeFieldResolver =
         new Proto3RuntimeDynamicSizeFieldResolver()
 
-    private isDynamicSize(field: protobuf.Field): boolean {
-        return field.map || field.repeated
-    }
-
     public resolveType(
         field: ReadOnlyProto3MessageField | ReadOnlyProto3MessageOneOfFieldSubField
     ): protobuf.Field | protobuf.MapField {
@@ -25,29 +21,5 @@ export class Proto3RuntimeFieldResolver {
                 return this.dynamicSizeFieldResolver.resolveType(field, type)
             })
             .otherwise(() => this.scalarFieldResolver.resolveType(field))
-    }
-
-    public resolveProtoField(field: protobuf.Field, value: unknown): unknown {
-        if (this.isDynamicSize(field)) {
-            return this.dynamicSizeFieldResolver.resolveProtoField(field, value)
-        }
-
-        return this.scalarFieldResolver.resolveProtoValue(field, value)
-    }
-
-    public isOmittedDefault(field: protobuf.Field, protoValue: unknown): boolean {
-        if (this.isDynamicSize(field)) {
-            return false
-        }
-
-        return this.scalarFieldResolver.isOmittedDefault(field, protoValue)
-    }
-
-    public resolveJsField(field: protobuf.Field, value: unknown): unknown {
-        if (this.isDynamicSize(field)) {
-            return this.dynamicSizeFieldResolver.resolveJsField(field, value)
-        }
-
-        return this.scalarFieldResolver.resolveJsValue(field, value)
     }
 }

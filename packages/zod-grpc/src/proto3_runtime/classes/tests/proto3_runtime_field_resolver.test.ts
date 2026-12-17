@@ -142,29 +142,6 @@ describe('`Proto3RuntimeFieldResolver` test suite', () => {
         expect(result.toJSON()).toStrictEqual({ id: 1, rule: 'repeated', type: 'string' })
     })
 
-    test('Testing that a set field maps a Set to and from its list', async ({
-        expect,
-    }) => {
-        const resolver = new Proto3RuntimeFieldResolver()
-
-        const result = resolver.resolveType(
-            getField(
-                Proto3RepeatedType.new({ inner: Proto3StringType.new(), jsType: 'set' })
-            )
-        ) as protobuf.Field
-
-        expect(resolver.resolveProtoField(result, new Set(['a', 'b']))).toStrictEqual([
-            'a',
-            'b',
-        ])
-        expect(resolver.resolveJsField(result, ['a', 'b'])).toStrictEqual(
-            new Set(['a', 'b'])
-        )
-        expect(() => resolver.resolveProtoField(result, ['a'])).toThrowError(
-            /expected a Set/
-        )
-    })
-
     test('Testing that a set of 64-bit integers is both a set and a bigint field', async ({
         expect,
     }) => {
