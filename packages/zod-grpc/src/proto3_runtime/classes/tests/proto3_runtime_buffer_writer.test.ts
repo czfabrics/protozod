@@ -169,4 +169,14 @@ describe('Proto3RuntimeBufferWriter', () => {
         )
         expect(writer.uint32(7).finish()).toStrictEqual(Buffer.from([7]))
     })
+
+    test('Testing that a value other than a string is rejected by string', ({
+        expect,
+    }) => {
+        const writer = new Proto3RuntimeBufferWriter()
+
+        expect(() => writer.string(5 as unknown as string)).toThrowError(
+            new TypeError('Cannot write a number as a string')
+        )
+    })
 })

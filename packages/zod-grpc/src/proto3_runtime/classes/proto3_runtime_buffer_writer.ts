@@ -221,6 +221,10 @@ export class Proto3RuntimeBufferWriter extends protobuf.Writer {
     }
 
     public override string(value: string): this {
+        if (typeof value !== 'string') {
+            throw new TypeError(`Cannot write a ${typeof value} as a string`)
+        }
+
         const lengthPosition = this.position
 
         this.reserve(value.length * 3 + 5)
