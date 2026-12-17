@@ -17,8 +17,7 @@ export class Proto3ProtosetExternalDescriptorRoot {
 
         root.resolveAll()
 
-        //// decoded again through the vendored types, which know the custom options the
-        //// built-in descriptor drops
+        //// decoded again through the vendored types, which keep the custom options
         const set = root.lookupType('google.protobuf.FileDescriptorSet').decode(bytes)
 
         return { root, files: (set as unknown as { file: protobuf.Message[] }).file }
