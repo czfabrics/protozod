@@ -14,7 +14,7 @@ Each entry is one `benchmarks/run.ts` run on an Apple M1, with
 | ListProducts | 276.3 µs  | 430.0 µs  | 85.8 µs  | **40.3 µs**  | 53.1 µs     | 69.8 µs     |
 | CreateOrder  | 10.9 µs   | 39.6 µs   | 5.26 µs  | 3.22 µs      | **2.56 µs** | 5.31 µs     |
 
-- **Transport** (server CPU per request at 64 users, minus the codec time)
+- **Transport** (server CPU per request at 64 users, minus the server pipeline)
 
 | Method       | v0.2.0 (nice-grpc + grpc-js) | v0.3.0 (nice-grpc + grpc-js) | local (nice-grpc + grpc-js) | hono (node:http) | pbf | protobuf-es |
 | ------------ | ---------------------------: | ---------------------------: | --------------------------: | ---------------: | --: | ----------: |
@@ -34,7 +34,7 @@ Commits `8474551`, `2275373`, `0572619`.
 | ListProducts | 279.1 µs  | 454.2 µs  | **40.0 µs**  | 40.9 µs  | 54.2 µs  | 71.1 µs     |
 | CreateOrder  | 11.0 µs   | 40.3 µs   | **2.33 µs**  | 3.26 µs  | 2.68 µs  | 5.41 µs     |
 
-- **Transport** (server CPU per request at 64 users, minus the codec time)
+- **Transport** (server CPU per request at 64 users, minus the server pipeline)
 
 | Method       | v0.2.0 (nice-grpc + grpc-js) | v0.3.0 (nice-grpc + grpc-js) | local (nice-grpc + grpc-js) | hono (node:http) | pbf | protobuf-es |
 | ------------ | ---------------------------: | ---------------------------: | --------------------------: | ---------------: | --: | ----------: |
@@ -57,7 +57,7 @@ pipeline (decode → validate → handler → validate → encode): GetProduct 0
 | ListProducts | 277.5 µs  | 439.2 µs  | **39.7 µs**  | 40.9 µs  | 53.9 µs  | 71.0 µs     |
 | CreateOrder  | 11.0 µs   | 40.6 µs   | **2.34 µs**  | 3.26 µs  | 2.61 µs  | 5.42 µs     |
 
-- **Transport** (server CPU per request at 64 users, minus the codec time)
+- **Transport** (server CPU per request at 64 users, minus the server pipeline)
 
 | Method       | v0.2.0 (nice-grpc + grpc-js) | v0.3.0 (nice-grpc + grpc-js) | local (nice-grpc + grpc-js) | hono (node:http) | pbf | protobuf-es |
 | ------------ | ---------------------------: | ---------------------------: | --------------------------: | ---------------: | --: | ----------: |
@@ -79,7 +79,7 @@ the handler; `local/src/server.ts` used `new RpcServer(new RpcGrpcServer())`.
 | ListProducts | 280.3 µs  | 435.7 µs  | **40.4 µs**  | 40.8 µs  | 54.1 µs  | 71.3 µs     |
 | CreateOrder  | 11.0 µs   | 40.3 µs   | **2.35 µs**  | 3.23 µs  | 2.62 µs  | 5.43 µs     |
 
-- **Transport** (server CPU per request at 64 users, minus the codec time)
+- **Transport** (server CPU per request at 64 users, minus the server pipeline)
 
 | Method       | v0.2.0 (nice-grpc + grpc-js) | v0.3.0 (nice-grpc + grpc-js) | local (RpcGrpcServer + grpc-js) | hono (node:http) | pbf | protobuf-es |
 | ------------ | ---------------------------: | ---------------------------: | ------------------------------: | ---------------: | --: | ----------: |
@@ -102,7 +102,7 @@ methods.
 | ListProducts | 277.4 µs  | 434.2 µs  | **40.0 µs**  | 40.8 µs  | 55.4 µs  | 71.6 µs     |
 | CreateOrder  | 10.9 µs   | 40.4 µs   | **2.34 µs**  | 3.21 µs  | 2.65 µs  | 5.48 µs     |
 
-- **Transport** (server CPU per request at 64 users, minus the codec time)
+- **Transport** (server CPU per request at 64 users, minus the server pipeline)
 
 | Method       | v0.2.0 (nice-grpc + grpc-js) | v0.3.0 (nice-grpc + grpc-js) | local (nice-grpc + grpc-js, no channelz) | hono (node:http) | pbf | protobuf-es |
 | ------------ | ---------------------------: | ---------------------------: | ---------------------------------------: | ---------------: | --: | ----------: |
