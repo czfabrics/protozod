@@ -1,4 +1,5 @@
 import { Proto3RuntimeScalarFieldResolver } from '#proto3_runtime/classes/proto3_runtime_scalar_field_resolver'
+import { isBigIntField } from '#proto3_runtime/helpers/is_bigint_field'
 import { isOptionalField } from '#proto3_runtime/helpers/is_optional_field'
 import { isSetField } from '#proto3_runtime/helpers/is_set_field'
 import { isUnknownRecord } from '#proto3_runtime/helpers/is_unknown_record'
@@ -61,6 +62,11 @@ const PACKED_WIRE_TYPES: Readonly<Record<string, number | undefined>> =
 const DEFAULT_VALUES: Readonly<Record<string, unknown>> = protobuf.types.defaults
 
 const LONG_TYPES = new Set(['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64'])
+
+const VARINT_LONG_TYPES = new Set(['int64', 'uint64', 'sint64'])
+
+//// a varint of up to 4 bytes holds less than 2^28, which `uint32` reads exactly
+const SHORT_VARINT_SIZE = 4
 
 const LENGTH_DELIMITED = 2
 
@@ -136,6 +142,25 @@ export class Proto3RuntimeMessageCodec {
         return typeof value === 'bigint' ? value.toString() : value
     }
 
+    private readLongNumber(
+        reader: protobuf.Reader,
+        isZigZag: boolean,
+        read: Proto3RuntimeRead,
+        toJs: (value: unknown) => unknown
+    ): unknown {
+        const last = Math.min(reader.pos + SHORT_VARINT_SIZE, reader.len)
+
+        for (let position = reader.pos; position < last; position++) {
+            if (reader.buf[position]! < 128) {
+                const value = reader.uint32()
+
+                return isZigZag ? (value >>> 1) ^ -(value & 1) : value
+            }
+        }
+
+        return toJs(read(reader))
+    }
+
     private resolvePlan(
         field: protobuf.Field,
         slot: number,
@@ -152,6 +177,18 @@ export class Proto3RuntimeMessageCodec {
         const isConverted = isEnum || isLong
         const isPackable = PACKED_WIRE_TYPES[type] !== undefined
         const scalarFieldResolver = this.scalarFieldResolver
+        const toJs = isConverted
+            ? (value: unknown) => scalarFieldResolver.resolveJsValue(field, value)
+            : undefined
+        const readsLongNumber = VARINT_LONG_TYPES.has(type) && !isBigIntField(field)
+        let read = messageType ? this.readNothing : READERS[type]!
+
+        if (readsLongNumber) {
+            const readLong = read
+
+            read = (reader) =>
+                this.readLongNumber(reader, type === 'sint64', readLong, toJs!)
+        }
 
         return {
             field,
@@ -174,11 +211,9 @@ export class Proto3RuntimeMessageCodec {
                 messageType === undefined,
             messageType,
             scalarType: type,
-            read: messageType ? this.readNothing : READERS[type]!,
+            read,
             write: messageType ? this.writeNothing : WRITERS[type]!,
-            toJs: isConverted
-                ? (value) => scalarFieldResolver.resolveJsValue(field, value)
-                : undefined,
+            toJs: readsLongNumber ? undefined : toJs,
             toProto: isConverted
                 ? (value) => scalarFieldResolver.resolveProtoValue(field, value)
                 : this.convertBigInt,
@@ -314,9 +349,9 @@ export class Proto3RuntimeMessageCodec {
         index: number,
         variable: string
     ): string {
-        return plan.toJs
-            ? `${variable} = plans[${index}].toProto(${variable})`
-            : `if (typeof ${variable} === 'bigint') ${variable} = ${variable}.toString()`
+        return plan.toProto === this.convertBigInt
+            ? `if (typeof ${variable} === 'bigint') ${variable} = ${variable}.toString()`
+            : `${variable} = plans[${index}].toProto(${variable})`
     }
 
     private getWrite(
@@ -456,7 +491,9 @@ export class Proto3RuntimeMessageCodec {
             return `plans[${index}].messageType.decode(reader, reader.uint32())`
         }
 
-        const read = `reader.${plan.scalarType}()`
+        const read = plan.isLong
+            ? `plans[${index}].read(reader)`
+            : `reader.${plan.scalarType}()`
 
         return plan.toJs ? `plans[${index}].toJs(${read})` : read
     }

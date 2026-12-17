@@ -495,6 +495,51 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         expect(Input.decode(Input.encode(value).finish())).toStrictEqual(value)
     })
 
+    test('Testing that short and long 64-bit varints decode to the same numbers', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+        const getField = function (
+            key: string,
+            index: number,
+            inner: Parameters<typeof Proto3RepeatedType.new>[0]['inner']
+        ) {
+            return Proto3MessageField.new({
+                key,
+                index,
+                optionalState: 'NONE',
+                type: Proto3RepeatedType.new({ inner, jsType: 'array' }),
+                extensions: [],
+                comments: [],
+            })
+        }
+
+        const message = Proto3Message.new({
+            name: 'Counters',
+            fields: [
+                getField('signed', 1, Proto3Int64Type.new('number')),
+                getField('zig_zag', 2, Proto3SInt64Type.new()),
+                getField('unsigned', 3, Proto3UInt64Type.new('number')),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Counters = root.lookupType('demo.v1.Counters')
+        const signed = [0, 1, 127, 128, 2 ** 28 - 1, 2 ** 28, -1, Number.MIN_SAFE_INTEGER]
+        const unsigned = [0, 1, 127, 128, 2 ** 28 - 1, 2 ** 28, Number.MAX_SAFE_INTEGER]
+        const value = { signed, zigZag: signed, unsigned }
+
+        expect(Counters.decode(Counters.encode(value).finish())).toStrictEqual(value)
+    })
+
     test('Testing that the last one of member on the wire wins', async ({ expect }) => {
         const Task = getRoot().lookupType('demo.v1.Task')
         const Target = getRoot().lookupType('demo.v1.Target')
