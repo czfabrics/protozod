@@ -248,7 +248,12 @@ export class Proto3RuntimeMessageCodec {
         if (member === undefined) {
             const memberName = snakeCase(caseName)
 
-            member = oneof.members.find((plan) => plan.field.name === memberName) ?? null
+            member = oneof.members.find((plan) => plan.field.name === memberName)
+
+            if (member === undefined) {
+                return null
+            }
+
             oneof.membersByCase.set(caseName, member)
         }
 

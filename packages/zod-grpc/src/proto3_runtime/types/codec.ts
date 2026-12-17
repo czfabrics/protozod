@@ -42,7 +42,7 @@ export type Proto3RuntimeFieldPlan = {
 export type Proto3RuntimeOneOfPlan = {
     key: string
     members: readonly Proto3RuntimeFieldPlan[]
-    membersByCase: Map<string, Proto3RuntimeFieldPlan | null>
+    membersByCase: Map<string, Proto3RuntimeFieldPlan>
 }
 
 export type Proto3RuntimeOneOfValue = {
