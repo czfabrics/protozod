@@ -30,8 +30,19 @@ export const startServer = async function (
         },
         stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
     })
-    const pendingStats: ((stats: ServerStats) => void)[] = []
-    const exited = new Promise<void>((resolve) => child.once('exit', () => resolve()))
+    const pendingStats: {
+        resolve: (stats: ServerStats) => void
+        reject: (error: Error) => void
+    }[] = []
+    const exited = new Promise<void>((resolve) =>
+        child.once('exit', (code) => {
+            for (const pending of pendingStats.splice(0)) {
+                pending.reject(new Error(`${variant.name} server exited with ${code}`))
+            }
+
+            resolve()
+        })
+    )
 
     const ready = await new Promise<ServerReady>((resolve, reject) => {
         child.once('exit', (code) =>
@@ -45,7 +56,7 @@ export const startServer = async function (
                 }
 
                 if (message.type === 'stats') {
-                    pendingStats.shift()?.(message.stats)
+                    pendingStats.shift()?.resolve(message.stats)
                 }
             }
         )
@@ -54,8 +65,14 @@ export const startServer = async function (
     return {
         ready,
         requestStats() {
-            return new Promise((resolve) => {
-                pendingStats.push(resolve)
+            return new Promise((resolve, reject) => {
+                if (child.exitCode !== null || child.signalCode !== null) {
+                    reject(new Error(`${variant.name} server has exited`))
+
+                    return
+                }
+
+                pendingStats.push({ resolve, reject })
                 child.send({ type: 'stats' })
             })
         },
