@@ -13,6 +13,16 @@ export class Proto3RuntimeBufferWriter extends protobuf.Writer {
     private position = 0
     private readonly forkPositions: number[] = []
 
+    static {
+        //// protobufjs's constructor assigns `len`, which the setter has to absorb
+        Object.defineProperty(this.prototype, 'len', {
+            get(this: Proto3RuntimeBufferWriter): number {
+                return this.position
+            },
+            set(): void {},
+        })
+    }
+
     public constructor() {
         super()
         this.buffer = retainedBuffer ?? Buffer.allocUnsafe(INITIAL_BUFFER_SIZE)
@@ -239,7 +249,18 @@ export class Proto3RuntimeBufferWriter extends protobuf.Writer {
     }
 
     public override ldelim(): this {
-        this.writeDelimitedLength(this.forkPositions.pop()!)
+        const lengthPosition = this.forkPositions.pop()
+
+        if (lengthPosition === undefined) {
+            this.reserve(1)
+            this.buffer.copyWithin(1, 0, this.position)
+            this.position++
+            this.writeDelimitedLength(0)
+
+            return this
+        }
+
+        this.writeDelimitedLength(lengthPosition)
 
         return this
     }

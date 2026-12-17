@@ -86,6 +86,37 @@ describe('Proto3RuntimeBufferWriter', () => {
         expect(actual).toStrictEqual(expected)
     })
 
+    test('Testing that ldelim without a fork prefixes everything like protobufjs', ({
+        expect,
+    }) => {
+        const { actual, expected } = writeBoth((writer) =>
+            writer.uint32(8).string('z'.repeat(300)).ldelim()
+        )
+
+        expect(actual).toStrictEqual(expected)
+    })
+
+    test('Testing that len and encodeDelimited match protobufjs', ({ expect }) => {
+        const type = new protobuf.Type('Item').add(
+            new protobuf.Field('name', 1, 'string')
+        )
+
+        new protobuf.Root().add(type)
+
+        const writer = new Proto3RuntimeBufferWriter().uint32(300)
+
+        expect(writer.len).toBe(2)
+
+        const { actual, expected } = writeBoth((writer) =>
+            type.encodeDelimited(
+                { name: 'a' },
+                type.encodeDelimited({ name: 'b' }, writer)
+            )
+        )
+
+        expect(actual).toStrictEqual(expected)
+    })
+
     test('Testing that a message larger than the buffer matches protobufjs', ({
         expect,
     }) => {
