@@ -41,6 +41,10 @@ const run = async function (config: LoadConfig): Promise<LoadResult> {
     const endEpochMs = measureStartEpochMs + config.durationMs
 
     setTimeout(() => process.send?.({ type: 'measure-start' }), config.warmupMs)
+    setTimeout(
+        () => process.send?.({ type: 'measure-end' }),
+        config.warmupMs + config.durationMs
+    )
 
     const cpuBefore = process.cpuUsage()
 
@@ -69,8 +73,6 @@ const run = async function (config: LoadConfig): Promise<LoadResult> {
             })
         })
     )
-
-    process.send?.({ type: 'measure-end' })
 
     const cpu = process.cpuUsage(cpuBefore)
     const wallMs = config.warmupMs + config.durationMs
