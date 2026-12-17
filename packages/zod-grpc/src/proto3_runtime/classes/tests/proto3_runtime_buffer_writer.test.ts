@@ -179,4 +179,10 @@ describe('Proto3RuntimeBufferWriter', () => {
             new TypeError('Cannot write a number as a string')
         )
     })
+
+    test('Testing that create returns a Proto3RuntimeBufferWriter', ({ expect }) => {
+        expect(Proto3RuntimeBufferWriter.create()).toBeInstanceOf(
+            Proto3RuntimeBufferWriter
+        )
+    })
 })

@@ -29,6 +29,10 @@ export class Proto3RuntimeBufferWriter extends protobuf.Writer {
         retainedBuffer = undefined
     }
 
+    public static override create(): Proto3RuntimeBufferWriter {
+        return new Proto3RuntimeBufferWriter()
+    }
+
     private reserve(size: number): void {
         if (this.position + size <= this.buffer.length) {
             return
