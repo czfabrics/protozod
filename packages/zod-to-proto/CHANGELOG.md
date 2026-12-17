@@ -1,5 +1,11 @@
 # @czfabrics/zod-to-proto
 
+## 0.3.0-beta.2
+
+### Minor Changes
+
+- f3be7dc: `zod` is accepted from 4.1.0 instead of 4.3.5.
+
 ## 0.3.0-beta.1
 
 ### Minor Changes
