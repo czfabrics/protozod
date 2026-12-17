@@ -1,19 +1,23 @@
+import { Proto3RuntimeBufferWriter } from '#proto3_runtime/classes/proto3_runtime_buffer_writer'
 import { Proto3RuntimeRootResolver } from '#proto3_runtime/classes/proto3_runtime_root_resolver'
 import type { Proto3RuntimeAbsentValueStrategy } from '#proto3_runtime/types/absent_value'
 import type { Proto3RuntimeDefinition } from '#proto3_runtime/types/runtime'
 import type { ReadOnlyProto3File } from '@czfabrics/zod-to-proto'
 import type { MethodDefinition, ServiceDefinition } from '@grpc/grpc-js'
 import { camelCase } from 'change-case'
+import type protobuf from 'protobufjs'
 
 export class Proto3RuntimeResolver {
     public constructor(
         private readonly absentValueStrategy: Proto3RuntimeAbsentValueStrategy
     ) {}
 
-    private toBuffer(bytes: Uint8Array): Buffer {
-        return Buffer.isBuffer(bytes)
-            ? bytes
-            : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    private serialize(type: protobuf.Type, value: unknown): Buffer {
+        const writer = new Proto3RuntimeBufferWriter()
+
+        type.encode(value as object, writer)
+
+        return writer.finish()
     }
 
     public resolveType(
@@ -64,11 +68,9 @@ export class Proto3RuntimeResolver {
                         originalName: camelCase(rpcFunction.name),
                         requestStream: rpcFunction.inStream,
                         responseStream: rpcFunction.outStream,
-                        requestSerialize: (value) =>
-                            this.toBuffer(requestType.encode(value as object).finish()),
+                        requestSerialize: (value) => this.serialize(requestType, value),
                         requestDeserialize: (bytes) => requestType.decode(bytes),
-                        responseSerialize: (value) =>
-                            this.toBuffer(responseType.encode(value as object).finish()),
+                        responseSerialize: (value) => this.serialize(responseType, value),
                         responseDeserialize: (bytes) => responseType.decode(bytes),
                     }
                 }
