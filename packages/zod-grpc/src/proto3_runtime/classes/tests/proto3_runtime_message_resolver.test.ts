@@ -333,7 +333,7 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         ).toStrictEqual(['synchronize_users', 'create_workspace'])
     })
 
-    test('Testing that a repeated scalar keeps the proto3 packed encoding', async ({
+    test('Testing that a repeated scalar keeps the proto3 packed encoding and reads the expanded one', async ({
         expect,
     }) => {
         const resolver = new Proto3RuntimeMessageResolver(
@@ -370,6 +370,9 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
 
         //// proto2 would resolve the same field as expanded, emitting `080108020803`
         expect(bytes.toString('hex')).toBe('0a03010203')
+        expect(Scores.decode(Buffer.from('080108020803', 'hex'))).toStrictEqual({
+            values: [1, 2, 3],
+        })
     })
 
     test('Testing a full round trip in the JS shape', async ({ expect }) => {

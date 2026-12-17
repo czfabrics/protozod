@@ -4,6 +4,8 @@ import { isSetField } from '#proto3_runtime/helpers/is_set_field'
 import { isUnknownRecord } from '#proto3_runtime/helpers/is_unknown_record'
 import type { Proto3RuntimeAbsentValueStrategy } from '#proto3_runtime/types/absent_value'
 import type {
+    Proto3RuntimeDecodeFields,
+    Proto3RuntimeEncodeFields,
     Proto3RuntimeFieldPlan,
     Proto3RuntimeOneOfPlan,
     Proto3RuntimeOneOfValue,
@@ -64,14 +66,17 @@ const LENGTH_DELIMITED = 2
 
 const EMPTY_RECORD: UnknownRecord = {}
 
+const NO_ONEOF_VALUES: readonly (Proto3RuntimeOneOfValue | undefined)[] = []
+
 export class Proto3RuntimeMessageCodec {
     private readonly scalarFieldResolver = new Proto3RuntimeScalarFieldResolver()
-    private readonly plansById: (Proto3RuntimeFieldPlan | undefined)[] = []
     private readonly encodePlans: readonly Proto3RuntimeFieldPlan[]
     private readonly oneofs: readonly Proto3RuntimeOneOfPlan[]
     private readonly slotKeys: readonly string[]
     private readonly slotFields: readonly (protobuf.Field | undefined)[]
     private readonly setSlots: readonly boolean[]
+    private readonly encodeFields: Proto3RuntimeEncodeFields
+    private readonly decodeFields: Proto3RuntimeDecodeFields
 
     public constructor(
         type: protobuf.Type,
@@ -102,7 +107,6 @@ export class Proto3RuntimeMessageCodec {
             const plan = this.resolvePlan(field, slot, oneofIndex)
 
             plans.push(plan)
-            this.plansById[field.id] = plan
         }
 
         this.encodePlans = [...plans].sort(
@@ -116,6 +120,8 @@ export class Proto3RuntimeMessageCodec {
         this.slotKeys = slotKeys
         this.slotFields = slotFields
         this.setSlots = setSlots
+        this.encodeFields = this.compileEncodeFields()
+        this.decodeFields = this.compileDecodeFields(plans)
     }
 
     private readNothing(): undefined {
@@ -167,6 +173,7 @@ export class Proto3RuntimeMessageCodec {
                 !isOptionalField(field) &&
                 messageType === undefined,
             messageType,
+            scalarType: type,
             read: messageType ? this.readNothing : READERS[type]!,
             write: messageType ? this.writeNothing : WRITERS[type]!,
             toJs: isConverted
@@ -271,40 +278,6 @@ export class Proto3RuntimeMessageCodec {
         return value
     }
 
-    private writeList(
-        writer: protobuf.Writer,
-        plan: Proto3RuntimeFieldPlan,
-        value: unknown
-    ): void {
-        const list = this.getList(plan, value)
-
-        if (list.length === 0) {
-            return
-        }
-
-        if (plan.isPacked) {
-            writer.uint32(plan.delimitedTag).fork()
-
-            for (const item of list) {
-                plan.write(writer, plan.toProto(item))
-            }
-
-            writer.ldelim()
-
-            return
-        }
-
-        for (const item of list) {
-            if (plan.messageType) {
-                plan.messageType
-                    .encode(plan.toProto(item) as object, writer.uint32(plan.tag).fork())
-                    .ldelim()
-            } else {
-                plan.write(writer.uint32(plan.tag), plan.toProto(item))
-            }
-        }
-    }
-
     private writeMap(
         writer: protobuf.Writer,
         plan: Proto3RuntimeFieldPlan,
@@ -336,78 +309,120 @@ export class Proto3RuntimeMessageCodec {
         }
     }
 
-    public encode(value: unknown, writer = protobuf.Writer.create()): protobuf.Writer {
-        const source = isUnknownRecord(value) ? value : EMPTY_RECORD
-        const oneofValues = this.oneofs.length > 0 ? this.resolveOneOfValues(source) : []
+    private getConversion(
+        plan: Proto3RuntimeFieldPlan,
+        index: number,
+        variable: string
+    ): string {
+        return plan.toJs
+            ? `${variable} = plans[${index}].toProto(${variable})`
+            : `if (typeof ${variable} === 'bigint') ${variable} = ${variable}.toString()`
+    }
 
-        for (const plan of this.encodePlans) {
-            let fieldValue: unknown
+    private getWrite(
+        plan: Proto3RuntimeFieldPlan,
+        index: number,
+        variable: string
+    ): string {
+        return plan.messageType
+            ? `plans[${index}].messageType.encode(${variable}, writer.uint32(${plan.tag}).fork()).ldelim()`
+            : `writer.uint32(${plan.tag}).${plan.scalarType}(${variable})`
+    }
 
-            if (plan.oneofIndex === -1) {
-                fieldValue = source[this.slotKeys[plan.slot]!]
-            } else {
-                const oneofValue = oneofValues[plan.oneofIndex]
+    private getDefaultCheck(plan: Proto3RuntimeFieldPlan): string {
+        return plan.isLong
+            ? `value === 0 || (typeof value !== 'number' && String(value) === '0')`
+            : `value instanceof Uint8Array ? value.length === 0 : value === '' || value === false || (value === 0 && 1 / value > 0)`
+    }
 
-                if (oneofValue?.plan !== plan) {
-                    continue
-                }
+    private compileListEncode(plan: Proto3RuntimeFieldPlan, index: number): string[] {
+        const loop = 'for (index = 0; index < list.length; index++)'
+        const conversion = this.getConversion(plan, index, 'item')
 
-                fieldValue = oneofValue.value
+        if (plan.isPacked) {
+            return [
+                `writer.uint32(${plan.delimitedTag}).fork()`,
+                `${loop} { item = list[index]; ${conversion}; writer.${plan.scalarType}(item) }`,
+                'writer.ldelim()',
+            ]
+        }
+
+        return [
+            `${loop} { item = list[index]; ${conversion}; ${this.getWrite(plan, index, 'item')} }`,
+        ]
+    }
+
+    private compileEncodeFields(): Proto3RuntimeEncodeFields {
+        const lines = ['let value, list, item, index']
+
+        this.encodePlans.forEach((plan, index) => {
+            if (plan.oneofIndex !== -1) {
+                lines.push(
+                    `value = oneofValues[${plan.oneofIndex}]`,
+                    `if (value !== undefined && value.plan === plans[${index}] && value.value != null) writeSingle(writer, plans[${index}], value.value)`
+                )
+
+                return
             }
 
-            if (fieldValue === undefined || fieldValue === null) {
-                continue
-            }
+            lines.push(`value = source[${JSON.stringify(this.slotKeys[plan.slot])}]`)
 
             if (plan.isMap) {
-                this.writeMap(writer, plan, fieldValue)
+                lines.push(`if (value != null) writeMap(writer, plans[${index}], value)`)
             } else if (plan.isRepeated) {
-                this.writeList(writer, plan, fieldValue)
+                lines.push(
+                    'if (value != null) {',
+                    `list = getList(plans[${index}], value)`,
+                    'if (list.length > 0) {',
+                    ...this.compileListEncode(plan, index),
+                    '}',
+                    '}'
+                )
             } else {
-                this.writeSingle(writer, plan, fieldValue)
+                const write = this.getWrite(plan, index, 'value')
+
+                lines.push(
+                    'if (value != null) {',
+                    this.getConversion(plan, index, 'value'),
+                    plan.omitsDefault
+                        ? `if (!(${this.getDefaultCheck(plan)})) ${write}`
+                        : write,
+                    '}'
+                )
             }
-        }
+        })
+
+        return new Function(
+            'plans',
+            'writeSingle',
+            'getList',
+            'writeMap',
+            `return function (source, writer, oneofValues) {\n${lines.join('\n')}\n}`
+        )(
+            this.encodePlans,
+            (writer: protobuf.Writer, plan: Proto3RuntimeFieldPlan, value: unknown) =>
+                this.writeSingle(writer, plan, value),
+            (plan: Proto3RuntimeFieldPlan, value: unknown) => this.getList(plan, value),
+            (writer: protobuf.Writer, plan: Proto3RuntimeFieldPlan, value: unknown) =>
+                this.writeMap(writer, plan, value)
+        ) as Proto3RuntimeEncodeFields
+    }
+
+    public encode(value: unknown, writer = protobuf.Writer.create()): protobuf.Writer {
+        const source = isUnknownRecord(value) ? value : EMPTY_RECORD
+        const oneofValues =
+            this.oneofs.length > 0 ? this.resolveOneOfValues(source) : NO_ONEOF_VALUES
+
+        this.encodeFields(source, writer, oneofValues)
 
         return writer
-    }
-
-    private readValue(plan: Proto3RuntimeFieldPlan, reader: protobuf.Reader): unknown {
-        if (plan.messageType) {
-            return plan.messageType.decode(reader, reader.uint32())
-        }
-
-        const value = plan.read(reader)
-
-        return plan.toJs ? plan.toJs(value) : value
-    }
-
-    private readList(
-        plan: Proto3RuntimeFieldPlan,
-        reader: protobuf.Reader,
-        wireType: number,
-        values: unknown[]
-    ): void {
-        const list = (values[plan.slot] ??= []) as unknown[]
-
-        if (plan.isPackable && wireType === LENGTH_DELIMITED) {
-            const end = reader.uint32() + reader.pos
-
-            while (reader.pos < end) {
-                list.push(this.readValue(plan, reader))
-            }
-
-            return
-        }
-
-        list.push(this.readValue(plan, reader))
     }
 
     private readMapEntry(
         plan: Proto3RuntimeFieldPlan,
         reader: protobuf.Reader,
-        values: unknown[]
-    ): void {
-        const map = (values[plan.slot] ??= {}) as UnknownRecord
+        map: UnknownRecord
+    ): UnknownRecord {
         const end = reader.uint32() + reader.pos
         let key = plan.keyDefault
         let value = plan.valueDefault
@@ -432,62 +447,123 @@ export class Proto3RuntimeMessageCodec {
         map[plan.isLongKey ? String(key) : (key as string)] = plan.toJs
             ? plan.toJs(value)
             : value
+
+        return map
+    }
+
+    private getRead(plan: Proto3RuntimeFieldPlan, index: number): string {
+        if (plan.messageType) {
+            return `plans[${index}].messageType.decode(reader, reader.uint32())`
+        }
+
+        const read = `reader.${plan.scalarType}()`
+
+        return plan.toJs ? `plans[${index}].toJs(${read})` : read
+    }
+
+    private compileFieldDecode(plan: Proto3RuntimeFieldPlan, index: number): string[] {
+        const slot = `slot${plan.slot}`
+        const read = this.getRead(plan, index)
+
+        if (plan.isMap) {
+            return [`${slot} = readMapEntry(plans[${index}], reader, ${slot} ?? {})`]
+        }
+
+        if (plan.isRepeated) {
+            const lines = [`if (${slot} === undefined) ${slot} = []`]
+
+            if (plan.isPackable) {
+                lines.push(
+                    `if ((tag & 7) === ${LENGTH_DELIMITED}) {`,
+                    'const listEnd = reader.uint32() + reader.pos',
+                    `while (reader.pos < listEnd) ${slot}.push(${read})`,
+                    `} else ${slot}.push(${read})`
+                )
+            } else {
+                lines.push(`${slot}.push(${read})`)
+            }
+
+            return lines
+        }
+
+        if (plan.oneofIndex === -1) {
+            return [`${slot} = ${read}`]
+        }
+
+        return [`${slot} = { $case: ${JSON.stringify(plan.caseName)}, value: ${read} }`]
+    }
+
+    private compileDecodeFields(
+        plans: readonly Proto3RuntimeFieldPlan[]
+    ): Proto3RuntimeDecodeFields {
+        const slots = this.slotKeys.map((_, slot) => `slot${slot}`)
+        const lines = [
+            ...(slots.length > 0 ? [`let ${slots.join(', ')}`] : []),
+            'while (reader.pos < end) {',
+            'const tag = reader.uint32()',
+            'switch (tag >>> 3) {',
+        ]
+
+        plans.forEach((plan, index) => {
+            lines.push(
+                `case ${plan.field.id}: {`,
+                ...this.compileFieldDecode(plan, index),
+                'break',
+                '}'
+            )
+        })
+
+        lines.push(
+            'default:',
+            'reader.skipType(tag & 7)',
+            '}',
+            '}',
+            'const result = {}',
+            'let value'
+        )
+
+        this.slotKeys.forEach((key, slot) => {
+            const store = `result[${JSON.stringify(key)}] = value`
+
+            lines.push(`value = slot${slot}`)
+
+            if (this.slotFields[slot] === undefined) {
+                lines.push(`if (value !== undefined) ${store}`)
+
+                return
+            }
+
+            lines.push(
+                `if (value === undefined) value = strategy.getAbsentValue(fields[${slot}])`,
+                ...(this.setSlots[slot] ? ['else value = new Set(value)'] : []),
+                `if (value !== undefined) ${store}`
+            )
+        })
+
+        lines.push('return result')
+
+        return new Function(
+            'plans',
+            'strategy',
+            'fields',
+            'readMapEntry',
+            `return function (reader, end) {\n${lines.join('\n')}\n}`
+        )(
+            plans,
+            this.absentValueStrategy,
+            this.slotFields,
+            (plan: Proto3RuntimeFieldPlan, reader: protobuf.Reader, map: UnknownRecord) =>
+                this.readMapEntry(plan, reader, map)
+        ) as Proto3RuntimeDecodeFields
     }
 
     public decode(input: protobuf.Reader | Uint8Array, length?: number): UnknownRecord {
         const reader =
             input instanceof protobuf.Reader ? input : protobuf.Reader.create(input)
-        const end = length === undefined ? reader.len : reader.pos + length
-        const values: unknown[] = new Array(this.slotKeys.length)
 
-        while (reader.pos < end) {
-            const tag = reader.uint32()
-            const plan = this.plansById[tag >>> 3]
-
-            if (plan === undefined) {
-                reader.skipType(tag & 7)
-            } else if (plan.isMap) {
-                this.readMapEntry(plan, reader, values)
-            } else if (plan.isRepeated) {
-                this.readList(plan, reader, tag & 7, values)
-            } else if (plan.oneofIndex === -1) {
-                values[plan.slot] = this.readValue(plan, reader)
-            } else {
-                values[plan.slot] = {
-                    $case: plan.caseName,
-                    value: this.readValue(plan, reader),
-                }
-            }
-        }
-
-        return this.resolveJsShape(values)
-    }
-
-    private resolveJsShape(values: unknown[]): UnknownRecord {
-        const result: UnknownRecord = {}
-
-        for (let slot = 0; slot < values.length; slot++) {
-            let value = values[slot]
-
-            if (value === undefined) {
-                const field = this.slotFields[slot]
-
-                if (field === undefined) {
-                    continue
-                }
-
-                value = this.absentValueStrategy.getAbsentValue(field)
-
-                if (value === undefined) {
-                    continue
-                }
-            } else if (this.setSlots[slot]) {
-                value = new Set(value as unknown[])
-            }
-
-            result[this.slotKeys[slot]!] = value
-        }
-
-        return result
+        return this.decodeFields(
+            reader,
+            length === undefined ? reader.len : reader.pos + length
+        )
     }
 }

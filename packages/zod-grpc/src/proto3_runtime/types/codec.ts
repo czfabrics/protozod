@@ -1,3 +1,4 @@
+import type { UnknownRecord } from '@czfabrics/zod-to-proto'
 import type * as protobuf from 'protobufjs'
 
 export type Proto3RuntimeLongValue = {
@@ -24,6 +25,7 @@ export type Proto3RuntimeFieldPlan = {
     isLong: boolean
     omitsDefault: boolean
     messageType: protobuf.Type | undefined
+    scalarType: string
     read: Proto3RuntimeRead
     write: Proto3RuntimeWrite
     toJs: ((value: unknown) => unknown) | undefined
@@ -47,3 +49,14 @@ export type Proto3RuntimeOneOfValue = {
     plan: Proto3RuntimeFieldPlan
     value: unknown
 }
+
+export type Proto3RuntimeEncodeFields = (
+    source: UnknownRecord,
+    writer: protobuf.Writer,
+    oneofValues: readonly (Proto3RuntimeOneOfValue | undefined)[]
+) => void
+
+export type Proto3RuntimeDecodeFields = (
+    reader: protobuf.Reader,
+    end: number
+) => UnknownRecord
