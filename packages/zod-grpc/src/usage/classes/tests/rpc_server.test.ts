@@ -1,3 +1,4 @@
+import { Proto3ProtosetResolver } from '#proto3_protoset/classes/proto3_protoset_resolver'
 import { RpcServer } from '#usage/classes/rpc_server'
 import { RpcService } from '#usage/classes/rpc_service'
 import type { RpcMiddleware } from '#usage/types/rpc_middleware'
@@ -15,7 +16,7 @@ import type { Channel } from 'nice-grpc'
 import { ServerReflectionService } from 'nice-grpc-server-reflection'
 import { ServerReflectionRequest } from 'nice-grpc-server-reflection/lib/proto/grpc/reflection/v1/reflection_pb'
 import type { ServerReflectionResponse } from 'nice-grpc-server-reflection/lib/proto/grpc/reflection/v1/reflection_pb'
-import { afterAll, beforeAll, describe, test } from 'vitest'
+import { afterAll, beforeAll, describe, test, vi } from 'vitest'
 import { z } from 'zod'
 
 type ClientMethod = (request: object) => Promise<unknown>
@@ -254,5 +255,24 @@ describe('RpcServer', () => {
         expect(() => rpcServer.addService(new HealthService())).toThrow(
             'Cannot add "services.health.v1.HealthService" once the services are loaded'
         )
+    })
+
+    test('Testing that a protoset error is thrown when the services are loaded', ({
+        expect,
+    }) => {
+        const failingServer = new RpcServer(createServer())
+        const resolveType = vi
+            .spyOn(Proto3ProtosetResolver.prototype, 'resolveType')
+            .mockImplementation(() => {
+                throw new Error('Unresolvable protoset')
+            })
+
+        failingServer.addService(new HealthService())
+
+        try {
+            expect(() => failingServer.loadServices()).toThrow('Unresolvable protoset')
+        } finally {
+            resolveType.mockRestore()
+        }
     })
 })

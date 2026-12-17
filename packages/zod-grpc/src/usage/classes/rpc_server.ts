@@ -4,7 +4,6 @@ import { zodToRuntime } from '#usage/helpers/zod_to_runtime'
 import type { RuntimeSettings } from '#usage/types/runtime_settings'
 import type { Proto3RawFile } from '@czfabrics/zod-to-proto'
 import type { Server, ServerAddBuilder } from 'nice-grpc'
-import { ServerReflectionService } from 'nice-grpc-server-reflection'
 
 type RpcServerService<TContextExt extends RpcContextExt> = RpcService<
     TContextExt,
@@ -62,6 +61,7 @@ export class RpcServer<TContextExt extends RpcContextExt = {}> {
         this.#isLoaded = true
 
         const runtime = zodToRuntime(this.intoRawFiles(), this.settings)
+        const { reflection } = runtime
 
         for (const service of this.#services) {
             let builder: Server<TContextExt> | ServerAddBuilder<TContextExt> = this.server
@@ -75,9 +75,6 @@ export class RpcServer<TContextExt extends RpcContextExt = {}> {
                 .add(runtime.services[service.fullName]!, service.implementations)
         }
 
-        this.server.add(ServerReflectionService, {
-            serverReflectionInfo: (requests, context) =>
-                runtime.reflection.implementation.serverReflectionInfo(requests, context),
-        })
+        this.server.add(reflection.definition, reflection.implementation)
     }
 }
