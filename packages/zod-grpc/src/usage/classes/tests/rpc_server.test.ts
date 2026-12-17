@@ -274,5 +274,7 @@ describe('RpcServer', () => {
         } finally {
             resolveType.mockRestore()
         }
+
+        expect(() => failingServer.loadServices()).not.toThrow()
     })
 })

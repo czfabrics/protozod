@@ -58,10 +58,10 @@ export class RpcServer<TContextExt extends RpcContextExt = {}> {
             throw new Error('Services are already loaded')
         }
 
-        this.#isLoaded = true
-
         const runtime = zodToRuntime(this.intoRawFiles(), this.settings)
         const { reflection } = runtime
+
+        this.#isLoaded = true
 
         for (const service of this.#services) {
             let builder: Server<TContextExt> | ServerAddBuilder<TContextExt> = this.server
