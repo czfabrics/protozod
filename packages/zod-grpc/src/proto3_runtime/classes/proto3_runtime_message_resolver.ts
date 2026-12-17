@@ -50,7 +50,7 @@ export class Proto3RuntimeMessageResolver {
 
         //// protobufjs drops the codecs on every added field and calls `setup` again on next use
         type.setup = () => {
-            const codec = new Proto3RuntimeMessageCodec(type, this.absentValueStrategy)
+            let codec = new Proto3RuntimeMessageCodec(type, this.absentValueStrategy)
 
             const installCodec = () => {
                 type.encode = (value, writer) => codec.encode(value, writer)
@@ -61,7 +61,14 @@ export class Proto3RuntimeMessageResolver {
 
             //// protobufjs's own `setup` overwrites `encode` and `decode` with its generated codecs
             const setupProtobufjs = () => {
+                const isCodecDropped = !Object.hasOwn(type, 'encode')
+
                 setup()
+
+                if (isCodecDropped) {
+                    codec = new Proto3RuntimeMessageCodec(type, this.absentValueStrategy)
+                }
+
                 installCodec()
 
                 return type

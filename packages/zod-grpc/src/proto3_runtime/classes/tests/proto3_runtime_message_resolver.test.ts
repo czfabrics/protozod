@@ -811,4 +811,21 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
             externalId: 'w-2',
         })
     })
+
+    test('Testing that a field added after setup reaches the codec through fromObject', async ({
+        expect,
+    }) => {
+        const Target = getRoot().lookupType('demo.v1.Target')
+
+        Target.setup()
+        Target.add(new protobuf.Field('label', 99, 'string'))
+        Target.fromObject({ external_id: 'w-3' })
+
+        expect(
+            Target.decode(Target.encode({ externalId: 'w-3', label: 'x' }).finish())
+        ).toStrictEqual({
+            externalId: 'w-3',
+            label: 'x',
+        })
+    })
 })
