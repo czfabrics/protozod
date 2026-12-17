@@ -36,7 +36,7 @@ export type Proto3RuntimeFieldPlan = {
     readKey: Proto3RuntimeRead
     writeKey: Proto3RuntimeWrite
     keyDefault: unknown
-    valueDefault: unknown
+    getValueDefault: () => unknown
 }
 
 export type Proto3RuntimeOneOfPlan = {

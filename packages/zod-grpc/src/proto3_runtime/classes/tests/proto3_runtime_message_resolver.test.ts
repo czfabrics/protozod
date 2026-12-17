@@ -846,12 +846,15 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
 
         const Blobs = root.lookupType('demo.v1.Blobs')
         const keyOnlyEntry = (tag: number) => [tag, 3, 0x0a, 1, 0x61]
-        const decoded = Blobs.decode(
-            Uint8Array.from([...keyOnlyEntry(0x0a), ...keyOnlyEntry(0x12)])
-        ) as unknown as { payloads: { a: unknown }; counters: { a: unknown } }
+        const decode = () =>
+            Blobs.decode(
+                Uint8Array.from([...keyOnlyEntry(0x0a), ...keyOnlyEntry(0x12)])
+            ) as unknown as { payloads: { a: unknown }; counters: { a: unknown } }
+        const decoded = decode()
 
         expect(decoded.payloads.a).toBeInstanceOf(Uint8Array)
         expect(decoded.payloads.a).toHaveLength(0)
+        expect(decoded.payloads.a).not.toBe(decode().payloads.a)
         expect(decoded.counters.a).toBe(0n)
     })
 

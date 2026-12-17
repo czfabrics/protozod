@@ -61,8 +61,6 @@ const PACKED_WIRE_TYPES: Readonly<Record<string, number | undefined>> =
 
 const DEFAULT_VALUES: Readonly<Record<string, unknown>> = protobuf.types.defaults
 
-const EMPTY_BYTES = new Uint8Array()
-
 const LONG_TYPES = new Set(['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64'])
 
 const VARINT_LONG_TYPES = new Set(['int64', 'uint64', 'sint64'])
@@ -229,13 +227,13 @@ export class Proto3RuntimeMessageCodec {
             readKey: READERS[keyType]!,
             writeKey: keyType === 'bool' ? this.writeBoolKey : WRITERS[keyType]!,
             keyDefault: DEFAULT_VALUES[keyType],
-            valueDefault: messageType
-                ? null
+            getValueDefault: messageType
+                ? () => messageType.decode(new Uint8Array())
                 : type === 'bytes'
-                  ? EMPTY_BYTES
+                  ? () => new Uint8Array()
                   : isLong && isBigIntField(field)
-                    ? 0n
-                    : DEFAULT_VALUES[type],
+                    ? () => 0n
+                    : () => DEFAULT_VALUES[type],
         }
     }
 
@@ -461,7 +459,7 @@ export class Proto3RuntimeMessageCodec {
     ): UnknownRecord {
         const end = reader.uint32() + reader.pos
         let key = plan.keyDefault
-        let value = plan.valueDefault
+        let value: unknown
 
         while (reader.pos < end) {
             const tag = reader.uint32()
@@ -480,9 +478,7 @@ export class Proto3RuntimeMessageCodec {
             }
         }
 
-        if (value === null && plan.messageType) {
-            value = plan.messageType.decode(EMPTY_BYTES)
-        }
+        value ??= plan.getValueDefault()
 
         const mapKey = plan.isLongKey ? String(key) : (key as string)
         const mapValue = plan.toJs ? plan.toJs(value) : value
