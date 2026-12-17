@@ -171,7 +171,7 @@ const renderSummary = function (results: BenchResults, microNames: string[]): st
 
     if (methods.length > 0 && results.load.length > 0) {
         parts.push(
-            `- **Transport** (server CPU per request at ${SUMMARY_USERS} users, minus the codec time)\n\n` +
+            `- **Transport** (server CPU per request at ${SUMMARY_USERS} users, minus the server pipeline)\n\n` +
                 summaryTable(transport)
         )
     }
