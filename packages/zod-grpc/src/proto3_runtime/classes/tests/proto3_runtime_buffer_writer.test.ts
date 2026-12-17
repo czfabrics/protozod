@@ -99,4 +99,17 @@ describe('Proto3RuntimeBufferWriter', () => {
 
         expect(actual).toStrictEqual(expected)
     })
+
+    test('Testing that a finished writer starts empty and shares no buffer', ({
+        expect,
+    }) => {
+        const first = new Proto3RuntimeBufferWriter()
+
+        first.uint32(1).finish()
+
+        const second = new Proto3RuntimeBufferWriter().uint32(200)
+
+        expect(first.uint32(7).finish()).toStrictEqual(Buffer.from([7]))
+        expect(second.finish()).toStrictEqual(Buffer.from([200, 1]))
+    })
 })
