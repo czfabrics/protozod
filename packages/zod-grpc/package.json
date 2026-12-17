@@ -84,7 +84,7 @@
     },
     "peerDependencies": {
         "@czfabrics/zod-to-proto": "workspace:^",
-        "zod": "^4.3.5",
+        "zod": "^4.1.0",
         "effect": "^4.2.1",
         "@nestjs/common": "^12.7.0",
         "@nestjs/core": "^12.7.0",
