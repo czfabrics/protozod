@@ -86,3 +86,26 @@ the handler; `local/src/server.ts` used `new RpcServer(new RpcGrpcServer())`.
 | GetProduct   | 37.5 µs                      | 38.8 µs                      | 31.6 µs                         | **17.9 µs**      | —   | —           |
 | ListProducts | 153.7 µs                     | 119.3 µs                     | 44.9 µs                         | **27.6 µs**      | —   | —           |
 | CreateOrder  | 42.2 µs                      | 44.0 µs                      | 33.3 µs                         | **21.4 µs**      | —   | —           |
+
+## `8cc9e15` — `createRpcServer`, grpc-js channelz off
+
+`local/src/server.ts` builds its server with `createRpcServer()` instead of
+`nice-grpc`'s `createServer()`. Against `03aa733`: −1.7, −1.3 and −1.1 µs of
+transport per call, within run-to-run noise (about ±2 µs) but on all three
+methods.
+
+- **Encoding** (server side: decode request + encode response, without Zod)
+
+| Method       | v0.2.0    | v0.3.0    | local        | hono     | pbf      | protobuf-es |
+| ------------ | --------: | --------: | -----------: | -------: | -------: | ----------: |
+| GetProduct   | 3.12 µs   | 5.40 µs   | **0.61 µs**  | 0.93 µs  | 1.41 µs  | 1.36 µs     |
+| ListProducts | 277.4 µs  | 434.2 µs  | **40.0 µs**  | 40.8 µs  | 55.4 µs  | 71.6 µs     |
+| CreateOrder  | 10.9 µs   | 40.4 µs   | **2.34 µs**  | 3.21 µs  | 2.65 µs  | 5.48 µs     |
+
+- **Transport** (server CPU per request at 64 users, minus the codec time)
+
+| Method       | v0.2.0 (nice-grpc + grpc-js) | v0.3.0 (nice-grpc + grpc-js) | local (nice-grpc + grpc-js, no channelz) | hono (node:http) | pbf | protobuf-es |
+| ------------ | ---------------------------: | ---------------------------: | ---------------------------------------: | ---------------: | --: | ----------: |
+| GetProduct   | 39.0 µs                      | 39.6 µs                      | 35.1 µs                                  | **18.0 µs**      | —   | —           |
+| ListProducts | 169.6 µs                     | 125.2 µs                     | 50.3 µs                                  | **27.8 µs**      | —   | —           |
+| CreateOrder  | 42.1 µs                      | 44.3 µs                      | 37.5 µs                                  | **22.4 µs**      | —   | —           |

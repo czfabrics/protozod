@@ -10,7 +10,7 @@ HTTP app with no gRPC, on the same dummy service.
 | -------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | `v0.2.0` | `zodToProto` writes `.proto` files, `protoc` builds the protoset, ts-proto generates the codecs | `nice-grpc` with the generated `ShopServiceDefinition`s, server reflection from the protoset                                                  |
 | `v0.3.0` | nothing beyond typecheck and bundle                                                             | `RpcServer` from `zod-grpc`: `zodToRuntime` builds `protobufjs` codecs at startup, and every request and response is parsed by its Zod schema |
-| `local`  | nothing beyond typecheck and bundle; `packages/` is built once before, untimed                 | the same server as `v0.3.0`, with the workspace's `zod-grpc`, `zod-to-proto` and Zod                                                          |
+| `local`  | nothing beyond typecheck and bundle; `packages/` is built once before, untimed                  | the `v0.3.0` server built by `createRpcServer()`, with the workspace's `zod-grpc`, `zod-to-proto` and Zod                                     |
 | `hono`   | nothing beyond typecheck and bundle                                                             | Hono on `@hono/node-server`, HTTP/1.1: `zValidator` parses the JSON request, the response is parsed by its Zod schema before `c.json`         |
 
 `v0.2.0` reproduces a production service built on 0.2.0: the same ts-proto
@@ -118,7 +118,7 @@ Profiled on the `local` server at `03aa733` (Apple M1), GetProduct costs about
 | -------- | ---------------------------------------------------------------------- |
 | ~26 µs   | `@grpc/grpc-js` on `node:http2`: the floor of a bare gRPC call on Node |
 | ~6 µs    | `nice-grpc`: call context, metadata conversion, async-generator loop   |
-| 1–2.5 µs | grpc-js channelz, on by default: per-call trackers and timestamps      |
+| 1–2.5 µs | grpc-js channelz: per-call trackers, off through `createRpcServer`     |
 | ~1.5 µs  | `zod-grpc`: codec and validation, all of it required work              |
 
 ListProducts pays about 20 µs more inside grpc-js and `node:http2` for its

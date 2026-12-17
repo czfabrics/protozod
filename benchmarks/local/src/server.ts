@@ -1,13 +1,12 @@
 import { startServerProbe } from '../../lib/server_probe'
-import { RpcServer } from '@czfabrics/zod-grpc'
-import { createServer } from 'nice-grpc'
+import { createRpcServer, RpcServer } from '@czfabrics/zod-grpc'
 import { getServiceCopies, getShopServices } from '../../dummy/schemas'
 import { makeShopService } from './shop_service'
 
 const run = async function () {
     const probe = startServerProbe()
 
-    const rpcServer = new RpcServer(createServer())
+    const rpcServer = new RpcServer(createRpcServer())
 
     for (const service of getShopServices(getServiceCopies())) {
         const ShopService = makeShopService(service)
