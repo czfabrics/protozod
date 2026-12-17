@@ -387,6 +387,7 @@ const runLoad = async function (
                 }
 
                 if (message.type === 'result') {
+                    statsAtEnd ??= server.requestStats()
                     resolve(message.result)
                 }
             })
