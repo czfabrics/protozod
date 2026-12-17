@@ -354,41 +354,50 @@ const runLoad = async function (
     let statsAtEnd: Promise<ServerStats> | undefined
 
     const sampler = setInterval(async () => {
-        const stats = await server.requestStats()
+        const stats = await server.requestStats().catch(() => undefined)
 
-        if (measuring) {
+        if (stats !== undefined && measuring) {
             peakRss = Math.max(peakRss, stats.memory.rss)
             peakHeapUsed = Math.max(peakHeapUsed, stats.memory.heapUsed)
         }
     }, 250)
 
-    const result = await new Promise<LoadResult>((resolve, reject) => {
-        load.on('message', (message: { type: string; result: LoadResult }) => {
-            if (message.type === 'measure-start') {
-                measuring = true
-                statsAtStart = server.requestStats()
-            }
+    let result: LoadResult
+    let start: ServerStats
+    let end: ServerStats
 
-            if (message.type === 'measure-end') {
-                statsAtEnd = server.requestStats()
-                void statsAtEnd.then(() => (measuring = false))
-            }
+    try {
+        result = await new Promise<LoadResult>((resolve, reject) => {
+            load.on('message', (message: { type: string; result: LoadResult }) => {
+                if (message.type === 'measure-start') {
+                    measuring = true
+                    statsAtStart = server.requestStats()
+                }
 
-            if (message.type === 'result') {
-                resolve(message.result)
-            }
+                if (message.type === 'measure-end') {
+                    statsAtEnd = server.requestStats()
+                    statsAtEnd.then(
+                        () => (measuring = false),
+                        () => {}
+                    )
+                }
+
+                if (message.type === 'result') {
+                    resolve(message.result)
+                }
+            })
+            load.once(
+                'exit',
+                (code) =>
+                    code !== 0 && reject(new Error(`load generator exited with ${code}`))
+            )
         })
-        load.once(
-            'exit',
-            (code) =>
-                code !== 0 && reject(new Error(`load generator exited with ${code}`))
-        )
-    })
-
-    const [start, end] = await Promise.all([statsAtStart!, statsAtEnd!])
-
-    clearInterval(sampler)
-    await server.stop()
+        ;[start, end] = await Promise.all([statsAtStart!, statsAtEnd!])
+    } finally {
+        clearInterval(sampler)
+        load.kill('SIGKILL')
+        await server.stop()
+    }
 
     const serverCpuSeconds =
         (end.cpu.user + end.cpu.system - start.cpu.user - start.cpu.system) / 1e6
