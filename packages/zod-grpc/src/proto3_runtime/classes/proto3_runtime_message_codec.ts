@@ -507,20 +507,24 @@ export class Proto3RuntimeMessageCodec {
         }
 
         if (plan.isRepeated) {
-            const lines = [`if (${slot} === undefined) ${slot} = []`]
+            const push = [
+                `if (${slot} === undefined) ${slot} = []`,
+                `${slot}.push(${read})`,
+            ]
 
-            if (plan.isPackable) {
-                lines.push(
-                    `if ((tag & 7) === ${LENGTH_DELIMITED}) {`,
-                    'const listEnd = reader.uint32() + reader.pos',
-                    `while (reader.pos < listEnd) ${slot}.push(${read})`,
-                    `} else ${slot}.push(${read})`
-                )
-            } else {
-                lines.push(`${slot}.push(${read})`)
+            if (!plan.isPackable) {
+                return push
             }
 
-            return lines
+            return [
+                `if ((tag & 7) === ${LENGTH_DELIMITED}) {`,
+                'const listEnd = reader.uint32() + reader.pos',
+                `if (${slot} === undefined && reader.pos < listEnd) ${slot} = []`,
+                `while (reader.pos < listEnd) ${slot}.push(${read})`,
+                '} else {',
+                ...push,
+                '}',
+            ]
         }
 
         if (plan.oneofIndex === -1) {

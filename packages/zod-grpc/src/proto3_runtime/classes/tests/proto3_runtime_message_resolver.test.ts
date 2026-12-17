@@ -1,4 +1,7 @@
-import { Proto3RuntimeDefaultAbsentValueStrategy } from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
+import {
+    PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES,
+    Proto3RuntimeDefaultAbsentValueStrategy,
+} from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
 import { Proto3RuntimeEnumResolver } from '#proto3_runtime/classes/proto3_runtime_enum_resolver'
 import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
 import {
@@ -372,6 +375,47 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         expect(bytes.toString('hex')).toBe('0a03010203')
         expect(Scores.decode(Buffer.from('080108020803', 'hex'))).toStrictEqual({
             values: [1, 2, 3],
+        })
+    })
+
+    test('Testing that an empty packed repeated scalar decodes as absent', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy({
+                ...PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES,
+                repeated: 'absent',
+            })
+        )
+
+        const message = Proto3Message.new({
+            name: 'Scores',
+            fields: [
+                Proto3MessageField.new({
+                    key: 'values',
+                    index: 1,
+                    optionalState: 'NONE',
+                    type: Proto3RepeatedType.new({
+                        inner: Proto3Int32Type.new(),
+                        jsType: 'array',
+                    }),
+                    extensions: [],
+                    comments: [],
+                }),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Scores = root.lookupType('demo.v1.Scores')
+
+        expect(Scores.decode(Buffer.from('0a00', 'hex'))).toStrictEqual({
+            values: 'absent',
         })
     })
 
