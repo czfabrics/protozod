@@ -271,7 +271,10 @@ export class Proto3RuntimeBufferWriter extends protobuf.Writer {
 
         this.buffer.copy(result, 0, 0, this.position)
 
-        if (this.buffer.length <= MAX_RETAINED_BUFFER_SIZE) {
+        if (
+            this.buffer.length >= INITIAL_BUFFER_SIZE &&
+            this.buffer.length <= MAX_RETAINED_BUFFER_SIZE
+        ) {
             retainedBuffer = this.buffer
             this.buffer = Buffer.allocUnsafe(0)
         }

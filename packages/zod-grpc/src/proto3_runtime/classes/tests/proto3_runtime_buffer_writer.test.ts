@@ -144,6 +144,19 @@ describe('Proto3RuntimeBufferWriter', () => {
         expect(second.finish()).toStrictEqual(Buffer.from([200, 1]))
     })
 
+    test('Testing that a writer finished twice keeps the retained buffer', ({
+        expect,
+    }) => {
+        const writer = new Proto3RuntimeBufferWriter()
+
+        writer.uint32(1).finish()
+        writer.finish()
+
+        const next = new Proto3RuntimeBufferWriter() as unknown as { buffer: Buffer }
+
+        expect(next.buffer.length).toBeGreaterThanOrEqual(64 * 1024)
+    })
+
     test('Testing that finishing with an open fork throws and frees the writer', ({
         expect,
     }) => {
