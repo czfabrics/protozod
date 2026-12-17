@@ -79,15 +79,19 @@ The same definition is accepted as-is by `nice-grpc`, which also takes what
 
 - `validation`, a middleware checking every request and response against the Zod
   schemas
-- `reflection`, the server reflection service of the file's services, so tools like
+- `reflection`, the server reflection service of the given services, so tools like
   `grpcurl` work without the `.proto` files
 - `protoset`, the encoded `FileDescriptorSet` that `reflection` serves, external
   imports included
 
+`zodToRuntime` also takes a list of `zodToProto` inputs, one per package, as in
+`zodToRuntime([usersRaw, billingRaw])`, and returns one runtime for all of them: every
+service, one `validation`, one `protoset` holding each imported file once and one
+`reflection` listing every service. A package may appear only once in the list.
+
 ```ts
 import { MessageIn } from '{{ siblings.zodToProto.name }}'
-import { zodToRuntime } from '{{ pkg.name }}'
-import { createServer } from 'nice-grpc'
+import { createRpcServer, zodToRuntime } from '{{ pkg.name }}'
 import z from 'zod'
 
 const PostUsersInput = z.object({
@@ -111,7 +115,7 @@ const { services, validation, reflection } = zodToRuntime({
     ],
 })
 
-const server = createServer().use(validation)
+const server = createRpcServer().use(validation)
 
 server.add(services['services.user.v1.UserService']!, {
     PostUsers: async (request: z.output<typeof PostUsersInput>) => {
@@ -149,8 +153,13 @@ them on a `nice-grpc` server, with validation and reflection, without any
 `.proto` file or generated code.
 
 ```ts
-import { RpcServer, RpcService, type RpcMiddleware } from '{{ pkg.name }}'
-import { createServer, ServerError, Status } from 'nice-grpc'
+import {
+    createRpcServer,
+    RpcServer,
+    RpcService,
+    type RpcMiddleware,
+} from '{{ pkg.name }}'
+import { ServerError, Status } from 'nice-grpc'
 import z from 'zod'
 
 type CallUuidExt = { callUuid: string }
@@ -202,7 +211,7 @@ const UserService = AppRpcService.new(
     }
 )
 
-const rpcServer = new RpcServer(createServer().use(setCallUuid))
+const rpcServer = new RpcServer(createRpcServer().use(setCallUuid))
 
 rpcServer.addService(new UserService())
 rpcServer.loadServices()
@@ -227,6 +236,8 @@ await rpcServer.server.listen('0.0.0.0:50051')
   `get` or `delete`.
 - `loadServices()` mounts every service and the reflection service. No service
   can be added after it.
+- `createRpcServer(options)` is `nice-grpc`'s `createServer` with grpc-js
+  channelz off; pass `{ 'grpc.enable_channelz': 1 }` to keep it.
 
 `rpcServer.intoRawFiles()` returns one `zodToProto` input per package, to write
 the `.proto` files a gateway or another client is generated from:
@@ -251,8 +262,14 @@ and `RpcClient` calls it, with no `.proto` file or generated code on either
 side.
 
 ```ts
-import { RpcClient, RpcContract, RpcServer, RpcService } from '{{ pkg.name }}'
-import { createChannel, createServer, Metadata } from 'nice-grpc'
+import {
+    createRpcServer,
+    RpcClient,
+    RpcContract,
+    RpcServer,
+    RpcService,
+} from '{{ pkg.name }}'
+import { createChannel, Metadata } from 'nice-grpc'
 import z from 'zod'
 
 //// shared package
@@ -282,7 +299,7 @@ const UserService = RpcService.implement(
     }
 )
 
-const rpcServer = new RpcServer(createServer())
+const rpcServer = new RpcServer(createRpcServer())
 
 rpcServer.addService(new UserService())
 rpcServer.loadServices()
@@ -323,7 +340,7 @@ methods return an `Effect` or a `Stream`.
 A runnable todo list using it: [`examples/effect-todo`]({{ examples.effect }}).
 
 ```ts
-import { RpcServer } from '{{ pkg.name }}'
+import { createRpcServer, RpcServer } from '{{ pkg.name }}'
 import {
     EffectRpcClient,
     EffectRpcServer,
@@ -331,7 +348,7 @@ import {
     EffectRpcStatusError,
 } from '{{ pkg.name }}/effect'
 import { Context, Effect, Layer } from 'effect'
-import { createChannel, createServer, Status } from 'nice-grpc'
+import { createChannel, Status } from 'nice-grpc'
 
 class UserRepository extends Context.Service<
     UserRepository,
@@ -367,7 +384,7 @@ const UserService = EffectRpcService.withContext<{}, UserRepository>().implement
 
 Layer.launch(
     EffectRpcServer.layer({
-        rpcServer: new RpcServer(createServer()),
+        rpcServer: new RpcServer(createRpcServer()),
         services: [UserService],
         address: '0.0.0.0:50051',
     }).pipe(Layer.provide(UserRepositoryLive))
@@ -475,4 +492,5 @@ class ClientModule {}
 - Streams are `Observable`s, in and out.
 - `NestRpcContext#getMetadata()` gives the call metadata.
 - `new NestRpcTransport({ address, server, settings })` takes a `nice-grpc`
-  server for its `use` middlewares, and the settings given to `zodToProto`.
+  server for its `use` middlewares, `createRpcServer()` by default, and the
+  settings given to `zodToProto`.

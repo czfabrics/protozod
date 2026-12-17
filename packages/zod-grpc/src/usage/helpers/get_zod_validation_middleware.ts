@@ -10,15 +10,22 @@ type ZodMethodSchemas = {
     out?: SomeType
 }
 
-const getMethodSchemas = function (raw: Proto3RawFile): Map<string, ZodMethodSchemas> {
+const getMethodSchemas = function (
+    raws: readonly Proto3RawFile[]
+): Map<string, ZodMethodSchemas> {
     const methodSchemas = new Map<string, ZodMethodSchemas>()
 
-    for (const service of raw.services) {
-        for (const rpcFunction of service.functions) {
-            methodSchemas.set(`/${raw.packageName}.${service.name}/${rpcFunction.name}`, {
-                in: rpcFunction.in?.schema,
-                out: rpcFunction.out?.schema,
-            })
+    for (const raw of raws) {
+        for (const service of raw.services) {
+            for (const rpcFunction of service.functions) {
+                methodSchemas.set(
+                    `/${raw.packageName}.${service.name}/${rpcFunction.name}`,
+                    {
+                        in: rpcFunction.in?.schema,
+                        out: rpcFunction.out?.schema,
+                    }
+                )
+            }
         }
     }
 
@@ -54,9 +61,9 @@ const parseStream = async function* <TValue>(
 }
 
 export const getZodValidationMiddleware = function (
-    raw: Proto3RawFile
+    raws: Proto3RawFile | readonly Proto3RawFile[]
 ): ServerMiddleware {
-    const methodSchemas = getMethodSchemas(raw)
+    const methodSchemas = getMethodSchemas([raws].flat())
 
     return async function* (call, context) {
         const schemas = methodSchemas.get(call.method.path)

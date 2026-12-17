@@ -1,7 +1,6 @@
-import { RpcServer } from '@czfabrics/zod-grpc'
+import { createRpcServer, RpcServer } from '@czfabrics/zod-grpc'
 import { EffectRpcServer, EffectRpcService } from '@czfabrics/zod-grpc/effect'
 import { Effect, Layer } from 'effect'
-import { createServer } from 'nice-grpc'
 import { TodoContract } from './todo_contract'
 import { TodoRepository } from './todo_repository'
 
@@ -34,7 +33,7 @@ const address = process.env['ADDRESS'] ?? '0.0.0.0:50051'
 
 Layer.launch(
     EffectRpcServer.layer({
-        rpcServer: new RpcServer(createServer()),
+        rpcServer: new RpcServer(createRpcServer()),
         services: [TodoService],
         address,
     }).pipe(Layer.provide(TodoRepository.layer))

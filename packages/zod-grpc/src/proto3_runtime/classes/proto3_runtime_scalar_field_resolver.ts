@@ -64,30 +64,6 @@ export class Proto3RuntimeScalarFieldResolver {
         return value
     }
 
-    private hasImplicitPresence(field: protobuf.Field): boolean {
-        return (
-            field.partOf === null &&
-            field.options?.['proto3_optional'] !== true &&
-            !(field.resolvedType instanceof protobuf.Type)
-        )
-    }
-
-    public isOmittedDefault(field: protobuf.Field, protoValue: unknown): boolean {
-        if (!this.hasImplicitPresence(field)) {
-            return false
-        }
-
-        if (this.isLongField(field)) {
-            return String(protoValue) === '0'
-        }
-
-        if (protoValue instanceof Uint8Array) {
-            return protoValue.length === 0
-        }
-
-        return Object.is(protoValue, 0) || protoValue === '' || protoValue === false
-    }
-
     public resolveProtoValue(field: protobuf.Field, value: unknown): unknown {
         if (field.resolvedType instanceof protobuf.Enum && typeof value === 'string') {
             return this.resolveProtoEnumValue(field, field.resolvedType, value)

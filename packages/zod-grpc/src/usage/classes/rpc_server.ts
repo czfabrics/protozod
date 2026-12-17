@@ -4,7 +4,6 @@ import { zodToRuntime } from '#usage/helpers/zod_to_runtime'
 import type { RuntimeSettings } from '#usage/types/runtime_settings'
 import type { Proto3RawFile } from '@czfabrics/zod-to-proto'
 import type { Server, ServerAddBuilder } from 'nice-grpc'
-import { ServerReflection, ServerReflectionService } from 'nice-grpc-server-reflection'
 
 type RpcServerService<TContextExt extends RpcContextExt> = RpcService<
     TContextExt,
@@ -59,15 +58,12 @@ export class RpcServer<TContextExt extends RpcContextExt = {}> {
             throw new Error('Services are already loaded')
         }
 
+        const runtime = zodToRuntime(this.intoRawFiles(), this.settings)
+        const { reflection } = runtime
+
         this.#isLoaded = true
 
-        const runtimes = this.intoRawFiles().map((raw) =>
-            zodToRuntime(raw, this.settings)
-        )
-
         for (const service of this.#services) {
-            const runtime = runtimes.find(({ services }) => service.fullName in services)!
-
             let builder: Server<TContextExt> | ServerAddBuilder<TContextExt> = this.server
 
             for (const middleware of service.context.with) {
@@ -79,15 +75,6 @@ export class RpcServer<TContextExt extends RpcContextExt = {}> {
                 .add(runtime.services[service.fullName]!, service.implementations)
         }
 
-        //// Concatenated FileDescriptorSets decode as one set holding every file
-        const protoset = Buffer.concat(runtimes.map(({ protoset }) => protoset))
-
-        this.server.add(
-            ServerReflectionService,
-            ServerReflection(
-                protoset,
-                this.#services.map(({ fullName }) => fullName)
-            )
-        )
+        this.server.add(reflection.definition, reflection.implementation)
     }
 }

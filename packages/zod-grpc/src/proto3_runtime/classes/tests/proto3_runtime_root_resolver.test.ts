@@ -36,11 +36,12 @@ const getUserMessage = function () {
 
 const getFile = function (
     functions: readonly ReadOnlyProto3RpcFunction[],
-    unscopedMessages: readonly ReadOnlyAnyProto3Message[] = []
+    unscopedMessages: readonly ReadOnlyAnyProto3Message[] = [],
+    packageName = 'services.authentication.v1'
 ) {
     return Proto3File.new({
         syntax: 'proto3',
-        packageName: 'services.authentication.v1',
+        packageName,
         typePrefix: null,
         services: [
             Proto3RpcService.new({
@@ -185,6 +186,27 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
         expect(root.lookup('.google.protobuf.Empty')).not.toBeNull()
     })
 
+    test('Testing that several files share one root and their imports', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const root = resolver.resolveType([
+            getFile([getFunction('GetUsers', getUserMessage())]),
+            getFile(
+                [getFunction('PostUsers', getUserMessage())],
+                [],
+                'services.billing.v1'
+            ),
+        ])
+
+        expect(root.lookupService('services.authentication.v1.UserService')).toBeDefined()
+        expect(root.lookupService('services.billing.v1.UserService')).toBeDefined()
+        expect(root.lookup('.google.protobuf.Empty')).not.toBeNull()
+    })
+
     test('Testing that the resolved root carries the installed codecs', async ({
         expect,
     }) => {
@@ -226,5 +248,39 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
         ])
 
         expect(() => resolver.resolveType(file)).toThrowError(/acme\/custom\.proto/)
+    })
+
+    test('Testing that a package nested in a service of another package is rejected', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        expect(() =>
+            resolver.resolveType([
+                getFile([], [], 'shop'),
+                getFile([], [], 'shop.UserService.v1'),
+            ])
+        ).toThrowError(
+            'Package "shop.UserService.v1" clashes with the service "shop.UserService" of package "shop"'
+        )
+    })
+
+    test('Testing that a package named after a message of another package is rejected', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        expect(() =>
+            resolver.resolveType([
+                getFile([], [], 'shop.User'),
+                getFile([], [getUserMessage()], 'shop'),
+            ])
+        ).toThrowError(
+            'Package "shop.User" clashes with the message "shop.User" of package "shop"'
+        )
     })
 })

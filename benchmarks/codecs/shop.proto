@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+// Field names are camelCase so that pbf maps the handlers' objects as they are; int32 encodes like int64 but keeps protobuf-es off bigint.
+package shop.v1;
+
+message CreateOrderInputShippingAddress {
+  string street = 1;
+  string city = 2;
+  string zipCode = 3;
+  string country = 4;
+}
+
+message CreateOrderOutputItem {
+  string productId = 1;
+  int32 quantity = 2;
+  int32 unitPriceCents = 3;
+}
+
+enum CreateOrderOutputStatus {
+  PENDING = 0;
+  PAID = 1;
+  SHIPPED = 2;
+  DELIVERED = 3;
+  CANCELLED = 4;
+}
+
+message CreateOrderOutput {
+  string id = 1;
+  string customerId = 2;
+  CreateOrderOutputStatus status = 3;
+  repeated CreateOrderOutputItem items = 4;
+  CreateOrderInputShippingAddress shippingAddress = 5;
+  int32 totalCents = 6;
+  string createdAt = 7;
+}
+
+message CreateOrderInputItem {
+  string productId = 1;
+  int32 quantity = 2;
+}
+
+message CreateOrderInput {
+  string customerId = 1;
+  repeated CreateOrderInputItem items = 2;
+  CreateOrderInputShippingAddress shippingAddress = 3;
+  optional string note = 4;
+}
+
+message ListProductsOutputProduct {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  int32 priceCents = 4;
+  string currency = 5;
+  repeated string tags = 6;
+  int32 stock = 7;
+  bool active = 8;
+  double rating = 9;
+}
+
+message ListProductsOutput {
+  repeated ListProductsOutputProduct products = 1;
+  int32 total = 2;
+}
+
+message ListProductsInput {
+  int32 page = 1;
+  int32 pageSize = 2;
+  optional string category = 3;
+}
+
+message GetProductOutputProduct {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  int32 priceCents = 4;
+  string currency = 5;
+  repeated string tags = 6;
+  int32 stock = 7;
+  bool active = 8;
+  double rating = 9;
+}
+
+message GetProductOutput {
+  GetProductOutputProduct product = 1;
+}
+
+message GetProductInput {
+  string id = 1;
+}

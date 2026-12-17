@@ -83,6 +83,22 @@ describe('`Proto3RuntimeResolver` test suite', () => {
         expect(method?.responseStream).toBe(false)
     })
 
+    test('Testing that every message codec is set up before the first call', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const result = resolver.resolveType(getFile(Proto3Empty.useType()))
+        const input = result.root.lookupType(
+            'services.synchronization.v1.PostAsyncTasksInput'
+        )
+
+        expect(Object.hasOwn(input, 'encode')).toBe(true)
+        expect(Object.hasOwn(input, 'decode')).toBe(true)
+    })
+
     test('Testing the request serializer round trip', async ({ expect }) => {
         const resolver = new Proto3RuntimeResolver(
             new Proto3RuntimeDefaultAbsentValueStrategy()
@@ -96,6 +112,30 @@ describe('`Proto3RuntimeResolver` test suite', () => {
 
         expect(bytes).toBeInstanceOf(Buffer)
         expect(method?.requestDeserialize(bytes as Buffer)).toStrictEqual(value)
+    })
+
+    test('Testing that an encode error inside a fork is the one thrown', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const result = resolver.resolveType(getFile(Proto3Empty.useType()))
+        const method = result.services[SERVICE_FULL_NAME]?.['PostAsyncTasks']
+        const input = result.root.lookupType(
+            'services.synchronization.v1.PostAsyncTasksInput'
+        )
+
+        input.encode = (_value, writer) => {
+            writer!.fork()
+
+            throw new Error('Encode failed')
+        }
+
+        expect(() => method?.requestSerialize({ externalId: 'w-1' })).toThrowError(
+            'Encode failed'
+        )
     })
 
     test('Testing that the imported response type resolves', async ({ expect }) => {

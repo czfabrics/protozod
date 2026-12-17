@@ -1,5 +1,5 @@
+import { Proto3ProtosetExternalDescriptorRoot } from '#proto3_protoset/classes/proto3_protoset_external_descriptor_root'
 import { Proto3ProtosetFileResolver } from '#proto3_protoset/classes/proto3_protoset_file_resolver'
-import { getExternalDescriptorRoot } from '#proto3_protoset/helpers/get_external_descriptor_root'
 import type { ReadOnlyProto3File } from '@czfabrics/zod-to-proto'
 import type * as protobuf from 'protobufjs'
 
@@ -10,6 +10,7 @@ type ExternalFile = protobuf.Message & {
 
 export class Proto3ProtosetResolver {
     private readonly fileResolver = new Proto3ProtosetFileResolver()
+    private readonly externalDescriptorRoot = new Proto3ProtosetExternalDescriptorRoot()
 
     private getImportedFiles(
         files: readonly protobuf.Message[],
@@ -39,7 +40,7 @@ export class Proto3ProtosetResolver {
     public resolveType(file: ReadOnlyProto3File): Uint8Array {
         file = file.propagateTypePrefix()
 
-        const { root, files } = getExternalDescriptorRoot()
+        const { root, files } = this.externalDescriptorRoot.get()
         const FileDescriptorSet = root.lookupType('google.protobuf.FileDescriptorSet')
         const generatedFile = this.fileResolver.resolveType(file, root)
         const set = FileDescriptorSet.fromObject({

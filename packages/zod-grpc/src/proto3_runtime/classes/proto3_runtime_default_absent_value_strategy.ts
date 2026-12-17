@@ -26,6 +26,10 @@ export class Proto3RuntimeDefaultAbsentValueStrategy implements Proto3RuntimeAbs
     ) {}
 
     private clone(value: unknown): unknown {
+        if (typeof value !== 'object' || value === null) {
+            return value
+        }
+
         //// `structuredClone` would turn a `Buffer` into a plain `Uint8Array`
         if (value instanceof Uint8Array) {
             const ArrayClass = value.constructor as typeof Uint8Array

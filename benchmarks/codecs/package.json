@@ -1,0 +1,12 @@
+{
+    "name": "@czfabrics/benchmark-codecs",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@bufbuild/protobuf": "2.17.0",
+        "pbf": "5.2.1"
+    },
+    "devDependencies": {
+        "@bufbuild/protoc-gen-es": "2.17.0"
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "name": "@czfabrics/benchmarks",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "install:all": "bun install && bun install --cwd v0.2.0 && bun install --cwd v0.3.0 && bun install --cwd local && bun install --cwd hono && bun install --cwd codecs",
+        "bench": "node run.ts"
+    },
+    "devDependencies": {
+        "@grpc/grpc-js": "1.14.3",
+        "@types/node": "^24.0.0",
+        "esbuild": "0.28.2",
+        "tsx": "4.23.16",
+        "typescript": "7.0.2"
+    }
+}

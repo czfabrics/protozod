@@ -5,6 +5,7 @@ import type { NestRpcMethodExtras } from '#nestjs/types/nest_rpc_method'
 import { NEST_RPC_TRANSPORT } from '#nestjs/types/nest_rpc_transport_id'
 import { RpcServer } from '#usage/classes/rpc_server'
 import { RpcService } from '#usage/classes/rpc_service'
+import { createRpcServer } from '#usage/helpers/create_rpc_server'
 import type { RpcContextExt } from '#usage/types/rpc_context_ext'
 import { RpcContract, type RpcContractFunction } from '#usage/types/rpc_contract'
 import type { RuntimeSettings } from '#usage/types/runtime_settings'
@@ -13,7 +14,7 @@ import {
     type CustomTransportStrategy,
     type MessageHandler,
 } from '@nestjs/microservices'
-import { createServer, type CallContext, type Server as GrpcServer } from 'nice-grpc'
+import type { CallContext, Server as GrpcServer } from 'nice-grpc'
 import { from, lastValueFrom, type Observable } from 'rxjs'
 
 export type NestRpcTransportOptions<TContextExt extends RpcContextExt = {}> = {
@@ -38,7 +39,7 @@ export class NestRpcTransport<TContextExt extends RpcContextExt = {}>
         super()
 
         this.rpcServer = new RpcServer(
-            options.server ?? (createServer() as GrpcServer<TContextExt>),
+            options.server ?? (createRpcServer() as GrpcServer<TContextExt>),
             options.settings
         )
     }

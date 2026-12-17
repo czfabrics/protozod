@@ -28,7 +28,7 @@
         "@czfabrics/zod-to-proto": "workspace:*",
         "effect": "^4.2.1",
         "nice-grpc": "^2.2.0",
-        "zod": "^4.3.5",
+        "zod": "^4.6.7",
       },
     },
     "examples/nestjs-todo": {
@@ -42,7 +42,7 @@
         "nice-grpc": "^2.2.0",
         "reflect-metadata": "^0.2.2",
         "rxjs": "^7.8.2",
-        "zod": "^4.3.5",
+        "zod": "^4.6.7",
       },
     },
     "packages/zod-grpc": {
@@ -75,7 +75,7 @@
         "effect": "^4.2.1",
         "reflect-metadata": "^0.2.2",
         "rxjs": "^7.8.2",
-        "zod": "^4.3.5",
+        "zod": "^4.1.0",
       },
       "optionalPeers": [
         "@nestjs/common",
@@ -102,7 +102,7 @@
         "type-fest": "^5.3.1",
       },
       "peerDependencies": {
-        "zod": "^4.3.5",
+        "zod": "^4.1.0",
       },
     },
   },
@@ -957,7 +957,7 @@
 
     "yocto-queue": ["yocto-queue@0.1.0", "", {}, "sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q=="],
 
-    "zod": ["zod@4.3.5", "", {}, "sha512-k7Nwx6vuWx1IJ9Bjuf4Zt1PEllcwe7cls3VNzm4CQ1/hgtFUK2bRNG3rvnpPUhFjmqJKAKtjV576KnUkHocg/g=="],
+    "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 
     "@grpc/proto-loader/protobufjs": ["protobufjs@7.5.4", "", { "dependencies": { "@protobufjs/aspromise": "^1.1.2", "@protobufjs/base64": "^1.1.2", "@protobufjs/codegen": "^2.0.4", "@protobufjs/eventemitter": "^1.1.0", "@protobufjs/fetch": "^1.1.0", "@protobufjs/float": "^1.0.2", "@protobufjs/inquire": "^1.1.0", "@protobufjs/path": "^1.1.2", "@protobufjs/pool": "^1.1.0", "@protobufjs/utf8": "^1.1.0", "@types/node": ">=13.7.0", "long": "^5.0.0" } }, "sha512-CvexbZtbov6jW2eXAvLukXjXUW1TzFaivC46BpWc/3BpcCysb5Vffu+B3XHMm8lVEuy2Mm4XGex8hBSg1yapPg=="],
 

@@ -1,7 +1,12 @@
-import { Proto3RuntimeDefaultAbsentValueStrategy } from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
+import {
+    PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES,
+    Proto3RuntimeDefaultAbsentValueStrategy,
+} from '#proto3_runtime/classes/proto3_runtime_default_absent_value_strategy'
 import { Proto3RuntimeEnumResolver } from '#proto3_runtime/classes/proto3_runtime_enum_resolver'
 import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
 import {
+    Proto3BoolType,
+    Proto3BytesType,
     Proto3Enum,
     Proto3EnumField,
     Proto3Int32Type,
@@ -15,10 +20,11 @@ import {
     Proto3SInt64Type,
     Proto3StringType,
     Proto3UInt64Type,
+    type ReadOnlyProto3MapValueType,
     type ReadOnlyProto3Message,
 } from '@czfabrics/zod-to-proto'
 import * as protobuf from 'protobufjs'
-import { describe, test } from 'vitest'
+import { describe, test, vi } from 'vitest'
 
 const getTaskMessage = function (name: string) {
     return Proto3Message.new({
@@ -333,7 +339,7 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         ).toStrictEqual(['synchronize_users', 'create_workspace'])
     })
 
-    test('Testing that a repeated scalar keeps the proto3 packed encoding', async ({
+    test('Testing that a repeated scalar keeps the proto3 packed encoding and reads the expanded one', async ({
         expect,
     }) => {
         const resolver = new Proto3RuntimeMessageResolver(
@@ -370,6 +376,50 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
 
         //// proto2 would resolve the same field as expanded, emitting `080108020803`
         expect(bytes.toString('hex')).toBe('0a03010203')
+        expect(Scores.decode(Buffer.from('080108020803', 'hex'))).toStrictEqual({
+            values: [1, 2, 3],
+        })
+    })
+
+    test('Testing that an empty packed repeated scalar decodes as absent', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy({
+                ...PROTO3_RUNTIME_DEFAULT_ABSENT_VALUES,
+                repeated: 'absent',
+            })
+        )
+
+        const message = Proto3Message.new({
+            name: 'Scores',
+            fields: [
+                Proto3MessageField.new({
+                    key: 'values',
+                    index: 1,
+                    optionalState: 'NONE',
+                    type: Proto3RepeatedType.new({
+                        inner: Proto3Int32Type.new(),
+                        jsType: 'array',
+                    }),
+                    extensions: [],
+                    comments: [],
+                }),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Scores = root.lookupType('demo.v1.Scores')
+
+        expect(Scores.decode(Buffer.from('0a00', 'hex'))).toStrictEqual({
+            values: 'absent',
+        })
     })
 
     test('Testing a full round trip in the JS shape', async ({ expect }) => {
@@ -492,6 +542,51 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         expect(Input.decode(Input.encode(value).finish())).toStrictEqual(value)
     })
 
+    test('Testing that short and long 64-bit varints decode to the same numbers', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+        const getField = function (
+            key: string,
+            index: number,
+            inner: Parameters<typeof Proto3RepeatedType.new>[0]['inner']
+        ) {
+            return Proto3MessageField.new({
+                key,
+                index,
+                optionalState: 'NONE',
+                type: Proto3RepeatedType.new({ inner, jsType: 'array' }),
+                extensions: [],
+                comments: [],
+            })
+        }
+
+        const message = Proto3Message.new({
+            name: 'Counters',
+            fields: [
+                getField('signed', 1, Proto3Int64Type.new('number')),
+                getField('zig_zag', 2, Proto3SInt64Type.new()),
+                getField('unsigned', 3, Proto3UInt64Type.new('number')),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Counters = root.lookupType('demo.v1.Counters')
+        const signed = [0, 1, 127, 128, 2 ** 28 - 1, 2 ** 28, -1, Number.MIN_SAFE_INTEGER]
+        const unsigned = [0, 1, 127, 128, 2 ** 28 - 1, 2 ** 28, Number.MAX_SAFE_INTEGER]
+        const value = { signed, zigZag: signed, unsigned }
+
+        expect(Counters.decode(Counters.encode(value).finish())).toStrictEqual(value)
+    })
+
     test('Testing that the last one of member on the wire wins', async ({ expect }) => {
         const Task = getRoot().lookupType('demo.v1.Task')
         const Target = getRoot().lookupType('demo.v1.Target')
@@ -559,6 +654,31 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         expect(Object.keys(decoded.accesses)).toStrictEqual(['team_a'])
     })
 
+    test('Testing that a map key named __proto__ decodes as an entry', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+
+        const value = {
+            userId: 1,
+            role: 'ADMIN',
+            tasks: [],
+            accesses: JSON.parse('{"__proto__": {"level": 7}}'),
+        }
+
+        const decoded = Input.decode(Input.encode(value).finish()) as unknown as {
+            accesses: Record<string, unknown>
+        }
+
+        expect(Object.getPrototypeOf(decoded.accesses)).toBe(Object.prototype)
+        expect(Object.keys(decoded.accesses)).toStrictEqual(['__proto__'])
+        expect(
+            Object.getOwnPropertyDescriptor(decoded.accesses, '__proto__')?.value
+        ).toStrictEqual({
+            level: 7,
+        })
+    })
+
     test('Testing that 64-bit map keys decode back to their decimal value', async ({
         expect,
     }) => {
@@ -611,6 +731,144 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         const decoded = Ledger.decode(Ledger.encode(value).finish())
 
         expect(decoded).toStrictEqual(value)
+    })
+
+    test('Testing that a set field maps a Set to and from its list', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const message = Proto3Message.new({
+            name: 'Tags',
+            fields: [
+                Proto3MessageField.new({
+                    key: 'names',
+                    index: 1,
+                    optionalState: 'NONE',
+                    type: Proto3RepeatedType.new({
+                        inner: Proto3StringType.new(),
+                        jsType: 'set',
+                    }),
+                    extensions: [],
+                    comments: [],
+                }),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Tags = root.lookupType('demo.v1.Tags')
+        const value = { names: new Set(['a', 'b']) }
+
+        expect(Tags.decode(Tags.encode(value).finish())).toStrictEqual(value)
+        expect(() => Tags.encode({ names: ['a'] })).toThrowError(/expected a Set/)
+    })
+
+    test('Testing that a bool map key keeps false apart from true', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const message = Proto3Message.new({
+            name: 'Flags',
+            fields: [
+                Proto3MessageField.new({
+                    key: 'labels',
+                    index: 1,
+                    optionalState: 'NONE',
+                    type: Proto3MapType.new({
+                        key: Proto3BoolType.new(),
+                        value: Proto3StringType.new(),
+                    }),
+                    extensions: [],
+                    comments: [],
+                }),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Flags = root.lookupType('demo.v1.Flags')
+        const value = { labels: { true: 'on', false: 'off' } }
+
+        expect(Flags.decode(Flags.encode(value).finish())).toStrictEqual(value)
+    })
+
+    test('Testing that a map value missing from the wire decodes to its typed default', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const getMapField = (
+            key: string,
+            index: number,
+            value: ReadOnlyProto3MapValueType
+        ) =>
+            Proto3MessageField.new({
+                key,
+                index,
+                optionalState: 'NONE',
+                type: Proto3MapType.new({ key: Proto3StringType.new(), value }),
+                extensions: [],
+                comments: [],
+            })
+
+        const message = Proto3Message.new({
+            name: 'Blobs',
+            fields: [
+                getMapField('payloads', 1, Proto3BytesType.new()),
+                getMapField('counters', 2, Proto3Int64Type.new('bigint')),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Blobs = root.lookupType('demo.v1.Blobs')
+        const keyOnlyEntry = (tag: number) => [tag, 3, 0x0a, 1, 0x61]
+        const decode = () =>
+            Blobs.decode(
+                Uint8Array.from([...keyOnlyEntry(0x0a), ...keyOnlyEntry(0x12)])
+            ) as unknown as { payloads: { a: unknown }; counters: { a: unknown } }
+        const decoded = decode()
+
+        expect(decoded.payloads.a).toBeInstanceOf(Uint8Array)
+        expect(decoded.payloads.a).toHaveLength(0)
+        expect(decoded.payloads.a).not.toBe(decode().payloads.a)
+        expect(decoded.counters.a).toBe(0n)
+    })
+
+    test('Testing that a message map value missing from the wire decodes to an empty message', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+        const keyOnlyEntry = Uint8Array.from([0x2a, 3, 0x0a, 1, 0x61])
+
+        const decoded = Input.decode(keyOnlyEntry) as unknown as {
+            accesses: Record<string, unknown>
+        }
+
+        expect(decoded.accesses).toStrictEqual({ a: { level: 0 } })
     })
 
     test('Testing that the wire format stays untouched by the conversion', async ({
@@ -688,5 +946,52 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         const decoded = Target.decode(Target.encode({ externalId: 'w-9' }).finish())
 
         expect(decoded).toStrictEqual({ externalId: 'w-9' })
+    })
+
+    test('Testing that encoding and decoding skip the protobufjs codegen', async ({
+        expect,
+        onTestFinished,
+    }) => {
+        const setup = vi.spyOn(protobuf.Type.prototype, 'setup')
+        onTestFinished(() => setup.mockRestore())
+
+        const Target = getRoot().lookupType('demo.v1.Target')
+
+        Target.decode(Target.encode({ externalId: 'w-1' }).finish())
+
+        expect(setup).not.toHaveBeenCalled()
+    })
+
+    test('Testing that the protobufjs methods still work beside the codec', async ({
+        expect,
+    }) => {
+        const Target = getRoot().lookupType('demo.v1.Target')
+
+        expect(Target.verify({ external_id: 'w-1' })).toBeNull()
+        expect(Target.toObject(Target.fromObject({ external_id: 'w-1' }))).toStrictEqual({
+            external_id: 'w-1',
+        })
+        expect(
+            Target.decode(Target.encode({ externalId: 'w-2' }).finish())
+        ).toStrictEqual({
+            externalId: 'w-2',
+        })
+    })
+
+    test('Testing that a field added after setup reaches the codec through fromObject', async ({
+        expect,
+    }) => {
+        const Target = getRoot().lookupType('demo.v1.Target')
+
+        Target.setup()
+        Target.add(new protobuf.Field('label', 99, 'string'))
+        Target.fromObject({ external_id: 'w-3' })
+
+        expect(
+            Target.decode(Target.encode({ externalId: 'w-3', label: 'x' }).finish())
+        ).toStrictEqual({
+            externalId: 'w-3',
+            label: 'x',
+        })
     })
 })

@@ -127,6 +127,15 @@ Add new rules below as their own subsection — this file is already imported fr
 - **A new case carries at least one message or call sample**, or the codec tests it
   feeds assert nothing and fail.
 
+## Examples
+
+- **`examples/` follows the README.** A change to a package's `.docs/` that alters how
+  an API is used — a new entry point, a renamed option, a call replaced by another — is
+  unfinished until every example using that API is written the new way, in the same
+  commit.
+- **Grep `examples/` for the call the README stopped showing**, then run
+  `bun run typecheck` from the root, which covers the examples too.
+
 ## Changesets
 
 - **A change a package's users can see is unfinished until `.changeset/` holds a

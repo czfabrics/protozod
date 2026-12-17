@@ -1,12 +1,13 @@
+import { Proto3ProtosetExternalDescriptorRoot } from '#proto3_protoset/classes/proto3_protoset_external_descriptor_root'
 import { Proto3ProtosetResolver } from '#proto3_protoset/classes/proto3_protoset_resolver'
-import { getExternalDescriptorRoot } from '#proto3_protoset/helpers/get_external_descriptor_root'
 import {
     getFullUsageSettings,
     MessageIn,
     Proto3RawFile,
     pz,
 } from '@czfabrics/zod-to-proto'
-import { describe, test } from 'vitest'
+import descriptor from 'protobufjs/ext/descriptor/index.js'
+import { describe, test, vi } from 'vitest'
 import z from 'zod'
 
 type DescriptorSet = {
@@ -78,7 +79,7 @@ const getDescriptorSet = function (
         Proto3RawFile.into(getRawFile(input), getFullUsageSettings())
     )
 
-    const { root } = getExternalDescriptorRoot()
+    const { root } = new Proto3ProtosetExternalDescriptorRoot().get()
     const FileDescriptorSet = root.lookupType('google.protobuf.FileDescriptorSet')
 
     return FileDescriptorSet.toObject(FileDescriptorSet.decode(bytes)) as DescriptorSet
@@ -231,5 +232,21 @@ describe('`Proto3ProtosetResolver` test suite', () => {
         expect(role?.type_name).toBe(
             '.services.synchronization.v1.PostAsyncTasksInputRole.Value'
         )
+    })
+
+    test('Testing that a resolver decodes the external descriptor set once', async ({
+        expect,
+        onTestFinished,
+    }) => {
+        const decode = vi.spyOn(descriptor.FileDescriptorSet, 'decode')
+        onTestFinished(() => decode.mockRestore())
+
+        const resolver = new Proto3ProtosetResolver()
+        const file = Proto3RawFile.into(getRawFile(), getFullUsageSettings())
+
+        resolver.resolveType(file)
+        resolver.resolveType(file)
+
+        expect(decode).toHaveBeenCalledOnce()
     })
 })

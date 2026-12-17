@@ -1,4 +1,4 @@
-import { getExternalDescriptorRoot } from '#proto3_protoset/helpers/get_external_descriptor_root'
+import { Proto3ProtosetExternalDescriptorRoot } from '#proto3_protoset/classes/proto3_protoset_external_descriptor_root'
 import type { ReadmeCase } from '#usage/helpers/tests/readme_cases'
 import { zodToProto } from '@czfabrics/zod-to-proto'
 import { execFileSync } from 'node:child_process'
@@ -46,7 +46,7 @@ export type ReferenceOutput = {
 }
 
 export const decodeDescriptorSet = function (bytes: Uint8Array): DescriptorFile[] {
-    const { root } = getExternalDescriptorRoot()
+    const { root } = new Proto3ProtosetExternalDescriptorRoot().get()
     const FileDescriptorSet = root.lookupType('google.protobuf.FileDescriptorSet')
     const set = FileDescriptorSet.toObject(FileDescriptorSet.decode(bytes), {
         longs: String,
