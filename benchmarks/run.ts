@@ -257,21 +257,25 @@ const runStartupPhase = async function (results: BenchResults, copies: number) {
             push('rssMb', stats.memory.rss / 1e6)
             push('heapUsedMb', stats.memory.heapUsed / 1e6)
 
-            for (const [name, method] of Object.entries(codec.methods)) {
-                const request = Buffer.from(method.requestSerialize(codec.requests[name]))
+            try {
+                for (const [name, method] of Object.entries(codec.methods)) {
+                    const request = Buffer.from(
+                        method.requestSerialize(codec.requests[name])
+                    )
 
-                push(
-                    `firstCall:${name}`,
-                    await callOnce(caller, `/${codec.servicePath}/${name}`, request)
-                )
-                push(
-                    `secondCall:${name}`,
-                    await callOnce(caller, `/${codec.servicePath}/${name}`, request)
-                )
+                    push(
+                        `firstCall:${name}`,
+                        await callOnce(caller, `/${codec.servicePath}/${name}`, request)
+                    )
+                    push(
+                        `secondCall:${name}`,
+                        await callOnce(caller, `/${codec.servicePath}/${name}`, request)
+                    )
+                }
+            } finally {
+                caller.close()
+                await server.stop()
             }
-
-            caller.close()
-            await server.stop()
         }
 
         results.startup[copies] ??= {}
