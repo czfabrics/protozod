@@ -31,6 +31,43 @@ export class Proto3RuntimeRootResolver {
         return [...new Set(importedTypes.map((imported) => imported.importPath))]
     }
 
+    private assertNoPackageClash(fileList: readonly ReadOnlyProto3File[]): void {
+        const symbols = new Map<string, { kind: string; packageName: string }>()
+
+        for (const file of fileList) {
+            const { packageName } = file
+
+            for (const message of file.getDeepMessages()) {
+                symbols.set(`${packageName}.${message.name}`, {
+                    kind: message.internalName,
+                    packageName,
+                })
+            }
+
+            for (const service of file.services) {
+                symbols.set(`${packageName}.${service.name}`, {
+                    kind: 'service',
+                    packageName,
+                })
+            }
+        }
+
+        for (const { packageName } of fileList) {
+            const segments = packageName.split('.')
+
+            for (let length = 1; length <= segments.length; length++) {
+                const prefix = segments.slice(0, length).join('.')
+                const symbol = symbols.get(prefix)
+
+                if (symbol !== undefined) {
+                    throw new Error(
+                        `Package "${packageName}" clashes with the ${symbol.kind} "${prefix}" of package "${symbol.packageName}"`
+                    )
+                }
+            }
+        }
+    }
+
     public resolveType(
         files: ReadOnlyProto3File | readonly ReadOnlyProto3File[]
     ): protobuf.Root {
@@ -39,6 +76,8 @@ export class Proto3RuntimeRootResolver {
             this.absentValueStrategy
         )
         const serviceResolver = new Proto3RuntimeServiceResolver()
+
+        this.assertNoPackageClash(fileList)
 
         const root = new protobuf.Root()
 

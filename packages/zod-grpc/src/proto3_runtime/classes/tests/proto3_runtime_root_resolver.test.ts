@@ -249,4 +249,38 @@ describe('`Proto3RuntimeRootResolver` test suite', () => {
 
         expect(() => resolver.resolveType(file)).toThrowError(/acme\/custom\.proto/)
     })
+
+    test('Testing that a package nested in a service of another package is rejected', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        expect(() =>
+            resolver.resolveType([
+                getFile([], [], 'shop'),
+                getFile([], [], 'shop.UserService.v1'),
+            ])
+        ).toThrowError(
+            'Package "shop.UserService.v1" clashes with the service "shop.UserService" of package "shop"'
+        )
+    })
+
+    test('Testing that a package named after a message of another package is rejected', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeRootResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        expect(() =>
+            resolver.resolveType([
+                getFile([], [], 'shop.User'),
+                getFile([], [getUserMessage()], 'shop'),
+            ])
+        ).toThrowError(
+            'Package "shop.User" clashes with the message "shop.User" of package "shop"'
+        )
+    })
 })
