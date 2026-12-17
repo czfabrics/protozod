@@ -266,6 +266,7 @@ export class Proto3RuntimeBufferWriter extends protobuf.Writer {
     }
 
     public override finish(): Buffer {
+        const openForkCount = this.forkPositions.length
         const result = Buffer.allocUnsafe(this.position)
 
         this.buffer.copy(result, 0, 0, this.position)
@@ -277,6 +278,10 @@ export class Proto3RuntimeBufferWriter extends protobuf.Writer {
 
         this.position = 0
         this.forkPositions.length = 0
+
+        if (openForkCount > 0) {
+            throw new Error(`Cannot finish a writer with ${openForkCount} open fork(s)`)
+        }
 
         return result
     }

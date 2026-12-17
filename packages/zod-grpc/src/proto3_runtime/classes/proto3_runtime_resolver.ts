@@ -18,7 +18,11 @@ export class Proto3RuntimeResolver {
         try {
             type.encode(value as object, writer)
         } catch (error) {
-            writer.finish()
+            try {
+                writer.finish()
+            } catch {
+                //// an encode that threw inside a nested message leaves its fork open
+            }
 
             throw error
         }

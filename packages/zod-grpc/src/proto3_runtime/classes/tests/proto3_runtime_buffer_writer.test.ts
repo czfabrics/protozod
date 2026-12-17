@@ -143,4 +143,17 @@ describe('Proto3RuntimeBufferWriter', () => {
         expect(first.uint32(7).finish()).toStrictEqual(Buffer.from([7]))
         expect(second.finish()).toStrictEqual(Buffer.from([200, 1]))
     })
+
+    test('Testing that finishing with an open fork throws and frees the writer', ({
+        expect,
+    }) => {
+        const writer = new Proto3RuntimeBufferWriter()
+
+        writer.uint32(1).fork().string('a')
+
+        expect(() => writer.finish()).toThrowError(
+            'Cannot finish a writer with 1 open fork(s)'
+        )
+        expect(writer.uint32(7).finish()).toStrictEqual(Buffer.from([7]))
+    })
 })
