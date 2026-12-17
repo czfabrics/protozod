@@ -339,8 +339,7 @@ await rpcServer.server.listen('0.0.0.0:50051')
 - `loadServices()` mounts every service and the reflection service. No service
   can be added after it.
 - `createRpcServer(options)` is `nice-grpc`'s `createServer` with grpc-js
-  channelz off, which saves its per-call bookkeeping; pass
-  `{ 'grpc.enable_channelz': 1 }` to keep it.
+  channelz off; pass `{ 'grpc.enable_channelz': 1 }` to keep it.
 
 `rpcServer.intoRawFiles()` returns one `zodToProto` input per package, to write
 the `.proto` files a gateway or another client is generated from:
