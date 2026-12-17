@@ -12,6 +12,6 @@
         "@czfabrics/zod-to-proto": "workspace:*",
         "effect": "^4.2.1",
         "nice-grpc": "^2.2.0",
-        "zod": "^4.3.5"
+        "zod": "^4.6.7"
     }
 }
