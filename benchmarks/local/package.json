@@ -1,0 +1,9 @@
+{
+    "name": "@czfabrics/benchmark-local",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@grpc/grpc-js": "1.14.3",
+        "nice-grpc": "2.2.0"
+    }
+}

@@ -52,6 +52,45 @@ bun run client   # creates, completes, deletes and lists todos
 Run them with `bun`: the NestJS one needs the decorator metadata that `tsx`
 does not emit.
 
+## Benchmarks
+
+`benchmarks/` serves one dummy shop service with each published version, with
+this checkout and without either: `v0.2.0/` generates `.proto` files with
+`zod-to-proto` then ts-proto code, `v0.3.0/` uses `zod-grpc` at runtime,
+`local/` builds `packages/` first and uses that `zod-grpc`, `hono/` serves JSON
+over HTTP/1.1 with no gRPC. `codecs/` adds the `pbf` and `protobuf-es` codecs to
+the micro-benchmarks only. From the dev shell, which provides the `protoc` that
+`v0.2.0` and `protobuf-es` need:
+
+```sh
+cd benchmarks
+bun run install:all   # installs benchmarks/ and every variant
+node run.ts           # about 12 minutes; --quick takes about 2
+```
+
+| Option                  | Default                                           |
+| ----------------------- | ------------------------------------------------- |
+| `--quick`               | shorter runs and fewer of them                    |
+| `--only`                | `install,build,startup,micro,load`                |
+| `--variants`            | `v0.2.0,v0.3.0,local,hono`; the first is the base |
+| `--codecs`              | `pbf,protobuf-es`: micro only, `''` skips         |
+| `--copies`              | `1,25`: services built and started                |
+| `--build-runs`          | `3`                                               |
+| `--startup-runs`        | `10`                                              |
+| `--micro-budget`        | `1000`: ms per codec operation                    |
+| `--scenarios`           | `GetProduct,ListProducts,CreateOrder,Mixed`       |
+| `--users`               | `1,16,64,256`: concurrent virtual users           |
+| `--duration`/`--warmup` | `10000`/`2000` ms per load run                    |
+| `--workers`             | `3`: load generator threads                       |
+| `--connections`         | `4`: gRPC connections                             |
+| `--sim-users`           | `500`: users with a think time, `0` skips         |
+| `--think-time`          | `100` ms                                          |
+
+The report is printed and written to `benchmarks/results/<date>.{md,json}`.
+Close other heavy processes first: the server and the load generator share the
+machine. What each number measures is in
+[`docs/benchmarks.md`](docs/benchmarks.md).
+
 ## Release
 
 Both packages always share one version: a changeset for either bumps both.

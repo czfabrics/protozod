@@ -1,0 +1,12 @@
+{
+    "name": "@czfabrics/benchmark-v0.3.0",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@czfabrics/zod-grpc": "0.3.0-beta.1",
+        "@czfabrics/zod-to-proto": "0.3.0-beta.1",
+        "@grpc/grpc-js": "1.14.3",
+        "nice-grpc": "2.2.0",
+        "zod": "4.6.7"
+    }
+}
