@@ -95,7 +95,10 @@ const runUser = async function (index: number) {
                 ok++
             }
         } catch (error) {
-            if (startedAt >= config.measureStartEpochMs) {
+            if (
+                startedAt >= config.measureStartEpochMs &&
+                epochNow() <= config.endEpochMs
+            ) {
                 errors++
                 errorSample ??= String(error)
             }
