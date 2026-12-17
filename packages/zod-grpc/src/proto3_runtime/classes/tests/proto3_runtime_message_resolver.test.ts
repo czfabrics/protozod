@@ -6,6 +6,7 @@ import { Proto3RuntimeEnumResolver } from '#proto3_runtime/classes/proto3_runtim
 import { Proto3RuntimeMessageResolver } from '#proto3_runtime/classes/proto3_runtime_message_resolver'
 import {
     Proto3BoolType,
+    Proto3BytesType,
     Proto3Enum,
     Proto3EnumField,
     Proto3Int32Type,
@@ -19,6 +20,7 @@ import {
     Proto3SInt64Type,
     Proto3StringType,
     Proto3UInt64Type,
+    type ReadOnlyProto3MapValueType,
     type ReadOnlyProto3Message,
 } from '@czfabrics/zod-to-proto'
 import * as protobuf from 'protobufjs'
@@ -804,6 +806,53 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         const value = { labels: { true: 'on', false: 'off' } }
 
         expect(Flags.decode(Flags.encode(value).finish())).toStrictEqual(value)
+    })
+
+    test('Testing that a map value missing from the wire decodes to its typed default', async ({
+        expect,
+    }) => {
+        const resolver = new Proto3RuntimeMessageResolver(
+            new Proto3RuntimeDefaultAbsentValueStrategy()
+        )
+
+        const getMapField = (
+            key: string,
+            index: number,
+            value: ReadOnlyProto3MapValueType
+        ) =>
+            Proto3MessageField.new({
+                key,
+                index,
+                optionalState: 'NONE',
+                type: Proto3MapType.new({ key: Proto3StringType.new(), value }),
+                extensions: [],
+                comments: [],
+            })
+
+        const message = Proto3Message.new({
+            name: 'Blobs',
+            fields: [
+                getMapField('payloads', 1, Proto3BytesType.new()),
+                getMapField('counters', 2, Proto3Int64Type.new('bigint')),
+            ],
+            extensions: [],
+            comments: [],
+        })
+
+        const root = new protobuf.Root()
+
+        root.define('demo.v1').add(resolver.resolveType(message))
+        root.resolveAll()
+
+        const Blobs = root.lookupType('demo.v1.Blobs')
+        const keyOnlyEntry = (tag: number) => [tag, 3, 0x0a, 1, 0x61]
+        const decoded = Blobs.decode(
+            Uint8Array.from([...keyOnlyEntry(0x0a), ...keyOnlyEntry(0x12)])
+        ) as unknown as { payloads: { a: unknown }; counters: { a: unknown } }
+
+        expect(decoded.payloads.a).toBeInstanceOf(Uint8Array)
+        expect(decoded.payloads.a).toHaveLength(0)
+        expect(decoded.counters.a).toBe(0n)
     })
 
     test('Testing that the wire format stays untouched by the conversion', async ({

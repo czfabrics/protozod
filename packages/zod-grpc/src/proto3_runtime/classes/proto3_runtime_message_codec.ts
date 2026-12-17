@@ -61,6 +61,8 @@ const PACKED_WIRE_TYPES: Readonly<Record<string, number | undefined>> =
 
 const DEFAULT_VALUES: Readonly<Record<string, unknown>> = protobuf.types.defaults
 
+const EMPTY_BYTES = new Uint8Array()
+
 const LONG_TYPES = new Set(['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64'])
 
 const VARINT_LONG_TYPES = new Set(['int64', 'uint64', 'sint64'])
@@ -227,7 +229,13 @@ export class Proto3RuntimeMessageCodec {
             readKey: READERS[keyType]!,
             writeKey: keyType === 'bool' ? this.writeBoolKey : WRITERS[keyType]!,
             keyDefault: DEFAULT_VALUES[keyType],
-            valueDefault: messageType ? null : DEFAULT_VALUES[type],
+            valueDefault: messageType
+                ? null
+                : type === 'bytes'
+                  ? EMPTY_BYTES
+                  : isLong && isBigIntField(field)
+                    ? 0n
+                    : DEFAULT_VALUES[type],
         }
     }
 
