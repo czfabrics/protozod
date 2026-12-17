@@ -480,6 +480,10 @@ export class Proto3RuntimeMessageCodec {
             }
         }
 
+        if (value === null && plan.messageType) {
+            value = plan.messageType.decode(EMPTY_BYTES)
+        }
+
         const mapKey = plan.isLongKey ? String(key) : (key as string)
         const mapValue = plan.toJs ? plan.toJs(value) : value
 

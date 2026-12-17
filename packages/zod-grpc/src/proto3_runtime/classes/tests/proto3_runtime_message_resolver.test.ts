@@ -855,6 +855,19 @@ describe('`Proto3RuntimeMessageResolver` test suite', () => {
         expect(decoded.counters.a).toBe(0n)
     })
 
+    test('Testing that a message map value missing from the wire decodes to an empty message', async ({
+        expect,
+    }) => {
+        const Input = getRoot().lookupType('demo.v1.Input')
+        const keyOnlyEntry = Uint8Array.from([0x2a, 3, 0x0a, 1, 0x61])
+
+        const decoded = Input.decode(keyOnlyEntry) as unknown as {
+            accesses: Record<string, unknown>
+        }
+
+        expect(decoded.accesses).toStrictEqual({ a: { level: 0 } })
+    })
+
     test('Testing that the wire format stays untouched by the conversion', async ({
         expect,
     }) => {
